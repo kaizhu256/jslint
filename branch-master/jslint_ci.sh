@@ -1031,7 +1031,7 @@ shGitSquashPop() {(set -e
     # commit HEAD immediately after previous $COMMIT
     git commit --allow-empty -am "$MESSAGE" || true
     printf "\n\n\n\n"
-    git --no-pager log -n 4
+    git --no-pager log --decorate -n 4
 )}
 
 shGithubCheckoutRemote() {(set -e
@@ -1075,15 +1075,6 @@ shGithubCheckoutRemote() {(set -e
             git checkout __tmp1 "$FILE"
         fi
     done
-)}
-
-shGithubCiWait() {(set -e
-# This function will run shGithubPrFlow ci_wait.
-#
-# example usage:
-# shGithubCiWait upstream/beta
-# shGithubCiWait upstream/beta dispatch
-    shGithubPrFlow ci_wait "$@"
 )}
 
 shGithubFileDownload() {(set -e
@@ -1185,12 +1176,12 @@ shGithubFileUpload() {(set -e
 shGithubPrFlow() {(set -e
 # This function will run one step of the pull-request and release flow on
 # remote <origin|upstream>, where origin tests the flow on the fork. Every step
-# is safe to re-run except create, since a pull-request is created once.
+# is safe to re-run except branch, which appends another pull-commit.
 #
 # branch <remote> <pr|release> [version] [squash-base]
-#     commit pending changes onto alpha as a pull-commit built from
-#     CHANGELOG.md, and push it to origin as branch-p<date> or
-#     branch-v<version>
+#     append a pull-commit onto alpha, holding any pending changes, built
+#     from CHANGELOG.md, squashed onto [squash-base], by default HEAD, and
+#     push it to origin as branch-p<date> or branch-v<version>
 # create <remote> <pr|release> [issue,issue]
 #     open its pull-request against beta
 # merge | merge_rebase | merge_squash <remote>
@@ -1206,7 +1197,7 @@ shGithubPrFlow() {(set -e
 # all <remote> <pr|release> [version] [squash-base]
 #     branch, create, merge (pr) or merge_squash (release), and cleanup,
 #     resuming by state, and never publish
-# ci_wait <remote>/<branch> [dispatch]
+# ci_wait <remote>/<branch>
 #     wait for the newest github-ci runs on the commit at <remote>/<branch>
 #
 # example usage:
@@ -1219,29 +1210,26 @@ shGithubPrFlow() {(set -e
 # sh jslint_ci.sh shGithubPrFlow publish upstream
     shGithubTokenExport
     # The script passes the 32k command-line limit of windows, so feed it to
-    # node on stdin, keeping the --eval form that jslint lints.
-    node() {(set -e
-        CODE="$3"
-        shift 3
+    # node on stdin, keeping the node --eval form that jslint lints, under a
+    # name the winpty alias of node in git-bash cannot break when sourced.
+    shNodeStdin() {(set -e
+        CODE="$4"
+        shift 4
         printf "%s" "$CODE" | command node --input-type=module - "$@"
     )}
-    node --input-type=module --eval '
+    shNodeStdin node --input-type=module --eval '
 import moduleAssert from "assert";
 import moduleChildProcess from "child_process";
 import moduleFs from "fs";
 (async function () {
-    const msCiInterval = 1000 * (
-        process.env.MY_GITHUB_TOKEN
-        ? 60
-        : 120
-    );
+    const msCiInterval = 60 * 1000;
     const msCiTotal = 30 * 60 * 1000;
     // Argument 1 is "-", the script read from stdin.
     const [
         subcmd, ...argList
     ] = process.argv.slice(2);
     let modePr = "";
-    let prText;
+    let ownerOrigin = "";
     let remote = "";
     async function all() {
 
@@ -1256,12 +1244,7 @@ import moduleFs from "fs";
         let prState;
         let tagLog = "";
         let top;
-        moduleAssert.ok(
-            ["pr", "release"].includes(argList[1]),
-            "shGithubPrFlow all - usage: all <origin|upstream> <pr|release>" +
-            " [version] [squash-base]"
-        );
-        modePr = argList[1];
+        await modeParse();
         if (isRelease) {
             top = await versionTop("", true);
             moduleAssert.ok(
@@ -1351,16 +1334,15 @@ import moduleFs from "fs";
     }
     async function branch() {
 
-// This function will commit pending changes onto alpha as a pull-commit built
-// from CHANGELOG.md, and push it to origin as branch-p<date> for mode pr, or
-// branch-v<version> for mode release.
+// This function will append a pull-commit onto alpha, holding any pending
+// changes, built from CHANGELOG.md, and push it to origin as branch-p<date> for
+// mode pr, or branch-v<version> for mode release.
 
         const issueFile = (
             await gitTry([
                 "grep", "--untracked", "-Eil", "-e", "^ *?(//|#) pr-xxx - "
             ])
         ).split("\n").filter(Boolean);
-        const ownerOrigin = (await repoOf("origin")).split("/")[0];
         const repoRemote = await repoOf(remote);
         let branchPull = "";
         let branchSquash = "HEAD";
@@ -1371,10 +1353,11 @@ import moduleFs from "fs";
         let head;
         let pr;
         let prBranch = "";
+        let prText;
         let prXxx;
-        let preSha;
         let res;
         let tip;
+        let tipAlpha;
         let top;
         let version;
         await modeParse();
@@ -1462,13 +1445,7 @@ import moduleFs from "fs";
                 ` - ${res.status} ${res.text}`
             );
             prBranch = (
-                (
-                    res.json?.state === "open" &&
-                    // Github owners are case-insensitive.
-                    res.json.head?.label?.toLowerCase().startsWith(
-                        `${ownerOrigin.toLowerCase()}:`
-                    )
-                )
+                (res.json?.state === "open" && isOriginHead(res.json))
                 ? res.json.head.label.slice(ownerOrigin.length + 1)
                 : ""
             );
@@ -1526,37 +1503,15 @@ import moduleFs from "fs";
                 ` ${pr?.head.ref} - merge or close it first`
             );
         }
-        // A re-run, with no squash given, rebuilds everything since the last
-        // squash base, rather than stack a duplicate, an origin test merge or
-        // a hand fix on it.
-        preSha = await gitTry([
-            "rev-parse", "--verify", `refs/heads/__pr_${branchMerge()}_pre`
-        ]);
-        if (
-            !argList[3] &&
-            preSha &&
-            preSha !== head &&
-            await isSquashBase(preSha)
-        ) {
-            branchSquash = `__pr_${branchMerge()}_pre`;
-            log(`re-run, squash ${branchSquash}`);
-        }
-        // A pull-commit with nothing in it would push the commits under it
-        // unsquashed, and still exit 0.
-        moduleAssert.ok(
-            (
-                modePr === "release" ||
-                issueFile.length > 0 ||
-                await gitOutput(["rev-parse", branchSquash]) !== head ||
-                await gitOutput(["status", "--porcelain"])
-            ),
-            "shGithubPrFlow branch - nothing to commit - pass a squash-base"
-        );
         // The push goes to origin for either remote, so never over a commit
         // HEAD lacks, such as of a pull-request on the other remote, and the
         // lease on the push keeps it so through the slow test.
         tip = (
             await gitOutput(["ls-remote", "origin", `refs/heads/${branchPull}`])
+        ).split("\t")[0];
+        // The force-push of alpha takes a lease too.
+        tipAlpha = (
+            await gitOutput(["ls-remote", "origin", "refs/heads/alpha"])
         ).split("\t")[0];
         moduleAssert.ok(
             !tip || await gitTryCode([
@@ -1571,9 +1526,8 @@ import moduleFs from "fs";
         moduleAssert.ok(
             await shRun(`
 (set -e
-    . ./jslint_ci.sh
     npm run test2
-    shDirHttplinkValidate
+    sh jslint_ci.sh shDirHttplinkValidate
 )
             `) === 0,
             "shGithubPrFlow branch - test failed"
@@ -1592,18 +1546,21 @@ import moduleFs from "fs";
         commitMessage = commitMessage.trim().replace((/\u0027/g), "$&\"$&\"$&");
         if (await shRun(`
 (set -e
-    . ./jslint_ci.sh
+    export GIT_CONFIG_COUNT=1
+    export GIT_CONFIG_KEY_0=color.ui
+    export GIT_CONFIG_VALUE_0=always
     git reset "${branchSquash}"
     git push . HEAD:__pr_"${branchMerge()}"_pre -f
-    shGitSquashPop alpha \u0027${commitMessage}\u0027
+    sh jslint_ci.sh shGitSquashPop alpha \u0027${commitMessage}\u0027
     [ "$(git rev-parse HEAD)" != \
         "$(git rev-parse __pr_"${branchMerge()}"_pre)" ]
     git push . HEAD:__pr_"${branchMerge()}" -f
     git --no-pager diff "${tip || "HEAD"}"
-    git push --atomic origin +alpha:alpha alpha:"${branchPull}" \
+    git push --atomic origin alpha:alpha alpha:"${branchPull}" \
+        --force-with-lease=refs/heads/alpha:"${tipAlpha}" \
         --force-with-lease=refs/heads/"${branchPull}":"${tip}"
     printf "\n\n\n\n"
-    git --no-pager log -n 4
+    git --no-pager log --decorate -n 4
 )
         `) !== 0) {
             await Promise.all(fileList.map(function ([file, data]) {
@@ -1613,7 +1570,7 @@ import moduleFs from "fs";
             await gitRun(["reset", head]);
             moduleAssert.ok(false, "shGithubPrFlow branch - push failed");
         }
-        prTextPrint();
+        prTextPrint(prText);
     }
     function branchMerge() {
         return (
@@ -1775,42 +1732,17 @@ import moduleFs from "fs";
             });
         }
     }
-    async function ciWait(remoteName, branchName, mode) {
+    async function ciWait(remoteName, branchName) {
 
 // This function will wait for the newest github-ci runs on the commit at
-// <remoteName>/<branchName>. Mode dispatch first triggers workflow ci.yml on
-// <branchName>, then waits only for runs created after that.
+// <remoteName>/<branchName>.
 
         const repo = await repoOf(remoteName);
         const sha = await gitOutput([
             "rev-parse", `refs/remotes/${remoteName}/${branchName}`
         ]);
-        let msDispatch = 0;
-        let result;
-        moduleAssert.ok(
-            !mode || mode === "dispatch",
-            `shGithubPrFlow ci_wait - unknown mode "${mode}"`
-        );
-        if (mode === "dispatch") {
-            result = await githubRequest(
-                "POST",
-                `/repos/${repo}/actions/workflows/ci.yml/dispatches`,
-                {ref: branchName}
-            );
-            moduleAssert.ok(
-                result.status === 204,
-                `shGithubPrFlow ci_wait - dispatch - ${result.status}` +
-                ` ${result.text}`
-            );
-            // Use the clock of github, which stamps the run, minus 5s of skew.
-            msDispatch = Date.parse(result.date) - 5000;
-        }
         await ciPoll({
-            describe: function (runList) {
-                return runList.map(function (run) {
-                    return `${run.name} ${run.status} ${run.conclusion}`;
-                }).join(", ");
-            },
+            describe: runListDescribe,
             isOldOk: true,
             label: `${repo} ${branchName}`,
             name: "ci_wait",
@@ -1824,9 +1756,8 @@ import moduleFs from "fs";
                 // later entry of the same workflow overwrites an earlier one.
                 return Object.values(Object.fromEntries(
                     json.workflow_runs.filter(function (run) {
-                        return (
-                            ["push", "workflow_dispatch"].includes(run.event) &&
-                            Date.parse(run.created_at) >= msDispatch
+                        return ["push", "workflow_dispatch"].includes(
+                            run.event
                         );
                     }).sort(function (aa, bb) {
                         return aa.run_number - bb.run_number;
@@ -1879,10 +1810,8 @@ import moduleFs from "fs";
             ` merged as ${sha} - ${res.status}`
         );
         // Origin is the owner of the head label, as <prGet> finds it, so
-        // a renamed fork is still origin. Github owners are case-insensitive.
-        isOrigin = String(pr.head.label).toLowerCase().startsWith(
-            `${repoOrigin.split("/")[0].toLowerCase()}:`
-        );
+        // a renamed fork is still origin.
+        isOrigin = isOriginHead(pr);
         isRefV = pr.head.ref.startsWith("branch-v");
         // Release only a branch-v* head from origin, so a contributor branch of
         // that name cannot push master.
@@ -1928,17 +1857,28 @@ import moduleFs from "fs";
             }
         }
         await ciWait(remote, "beta");
+        // Each force-push below leases the ref fetched before it, so it never
+        // overwrites a push made since.
+        for (const name of new Set(["origin", remote])) {
+            await gitRun(["fetch", name, "alpha", "beta"]);
+        }
+        // Stop if beta moved during the wait, so cleanup never syncs a beta ci
+        // did not pass.
+        moduleAssert.ok(
+            await gitOutput(["rev-parse", `${remote}/beta`]) === sha,
+            `shGithubPrFlow cleanup - ${remote}/beta moved during its ci`
+        );
         // Keep the backup of the pre-merge alpha on a re-run.
         if (await gitOutput(["rev-parse", "alpha"]) !== sha) {
-            await gitRun(["push", ".", "alpha:__pr_upstream_pre", "-f"]);
+            await gitRun(["push", ".", `alpha:__pr_${remote}_pre`, "-f"]);
         }
         await gitRun(["reset", `${remote}/beta`]);
         await gitRun(["push", ".", "alpha:beta", "-f"]);
-        await gitRun(["push", "origin", "alpha", "beta", "-f"]);
+        await gitRun(["push", "origin", "alpha", "beta", "--force-with-lease"]);
         await ciWait("origin", "alpha");
         await ciWait("origin", "beta");
         if (remote === "upstream") {
-            await gitRun(["push", "upstream", "alpha", "-f"]);
+            await gitRun(["push", "upstream", "alpha", "--force-with-lease"]);
             await ciWait("upstream", "alpha");
         }
         if (isRelease) {
@@ -1948,7 +1888,10 @@ import moduleFs from "fs";
             // release after it.
             await gitRun(["push", ".", "beta:master", "-f"]);
             if (remote === "upstream") {
-                await gitRun(["push", "origin", "master", "-f"]);
+                await gitRun(["fetch", "origin", "master"]);
+                await gitRun([
+                    "push", "origin", "master", "--force-with-lease"
+                ]);
                 await ciWait("origin", "master");
             }
             await gitRun(["push", remote, "master"]);
@@ -1976,7 +1919,7 @@ import moduleFs from "fs";
                 `:refs/heads/${pr.head.ref}`
             ]);
         }
-        await gitRun(["push", ".", "alpha:__pr_upstream", "-f"]);
+        await gitRun(["push", ".", `alpha:__pr_${remote}`, "-f"]);
         if (isRelease) {
             await release();
         }
@@ -1984,17 +1927,16 @@ import moduleFs from "fs";
     async function create() {
 
 // This function will open the pull-request of the branch pushed for HEAD,
-// against beta of <remote>. A pull-request is created once, so a re-run on an
-// open one fails.
+// against beta of <remote>, once, so a re-run finds it open.
 
         // Open only on the head-branch the push of HEAD made, never on one
         // whose content HEAD has moved past since.
         const branchPull = await branchPushed();
         const commitMessage = await gitOutput(["log", "-1", "--format=%B"]);
-        const ownerOrigin = (await repoOf("origin")).split("/")[0];
         const prNumber = Number((/^- PR-(\d+) /).exec(commitMessage)?.[1]);
         const repoRemote = await repoOf(remote);
         let pr;
+        let prText;
         let res;
         await modeParse();
         moduleAssert.ok(
@@ -2007,15 +1949,9 @@ import moduleFs from "fs";
             commitMessage,
             (subcmd === "create" && argList[2]) || ""
         );
-        prTextPrint();
+        prTextPrint(prText);
         pr = (await prGet(branchPull)).open;
         if (pr) {
-            // A re-run of create fails, since it opens nothing, but all goes
-            // on to merge the pull-request that branch kept open.
-            moduleAssert.ok(
-                subcmd === "all",
-                `shGithubPrFlow create - already open - ${pr.html_url}`
-            );
             log(`pull-request already open - ${pr.html_url}`);
             return;
         }
@@ -2096,10 +2032,8 @@ import moduleFs from "fs";
             body: body && JSON.stringify(body),
             headers: {
                 accept: "application/vnd.github+json",
-                "x-github-api-version": "2022-11-28",
-                ...(process.env.MY_GITHUB_TOKEN && {
-                    authorization: `Bearer ${process.env.MY_GITHUB_TOKEN}`
-                })
+                authorization: `Bearer ${process.env.MY_GITHUB_TOKEN}`,
+                "x-github-api-version": "2022-11-28"
             },
             method
         });
@@ -2120,6 +2054,12 @@ import moduleFs from "fs";
             status: res.status,
             text
         };
+    }
+    function isOriginHead(pr) {
+        // Github owners are case-insensitive.
+        return String(pr?.head?.label).toLowerCase().startsWith(
+            `${ownerOrigin.toLowerCase()}:`
+        );
     }
     async function isSquashBase(sha) {
 
@@ -2239,7 +2179,6 @@ import moduleFs from "fs";
 // branch-v release, since github updates a head sha only after a push.
 
         const head = await gitOutput(["rev-parse", "HEAD"]);
-        const ownerOrigin = (await repoOf("origin")).split("/")[0];
         const res = await githubRequest(
             "GET",
             `/repos/${await repoOf(remote)}/pulls` +
@@ -2250,12 +2189,10 @@ import moduleFs from "fs";
             res.status === 200,
             `shGithubPrFlow ${subcmd} - ${res.status} ${res.text}`
         );
-        // Github owners are case-insensitive.
         list = res.json.filter(function (elem) {
             return (
-                String(elem.head.label).toLowerCase().startsWith(
-                    `${ownerOrigin.toLowerCase()}:branch-`
-                ) &&
+                isOriginHead(elem) &&
+                elem.head.ref.startsWith("branch-") &&
                 (elem.head.sha === head || (
                     // A pr branch is named by its day, so a merged one of
                     // that name may be an earlier pull-request.
@@ -2323,24 +2260,27 @@ import moduleFs from "fs";
             title
         };
     }
-    function prTextPrint() {
+    function prTextPrint({
+        description,
+        title
+    }) {
         // Set the block apart from the git log printed just before it.
         process.stderr.write("\n\n\n\n");
         console.error(String(`
 shGithubPrFlow ${subcmd} - title:
 
-${prText.title}
+${title}
 
 shGithubPrFlow ${subcmd} - description:
 
-${prText.description}
+${description}
         `).trim() + "\n");
     }
     async function publish() {
 
 // This function will publish the draft github-release of <remote>/master,
-// which triggers publish.yml, after checking its tag against CHANGELOG.md,
-// package.json and pyproject.toml.
+// after checking its tag against CHANGELOG.md, package.json and pyproject.toml,
+// then wait for the publish.yml run it triggers.
 
         const repoRemote = await repoOf(remote);
         const urlRun = (
@@ -2365,26 +2305,41 @@ ${prText.description}
             `shGithubPrFlow publish - v${top.version} targets` +
             ` ${release.target_commitish}, not ${remote}/master ${sha}`
         );
-        // A re-run after a failed publish.yml re-runs that workflow, not this.
+        // A re-run after a failed publish.yml re-runs that workflow, not this,
+        // but still waits on it.
         if (!release.draft) {
             log(
                 `v${top.version} already published - ${release.html_url}` +
                 ` - re-run a failed publish.yml at ${urlRun}`
             );
-            return;
+        } else {
+            // Publishing binds a tag made since release to the draft.
+            await tagAssertNone(repoRemote, `v${top.version}`);
+            res = await githubRequest(
+                "PATCH",
+                `/repos/${repoRemote}/releases/${release.id}`,
+                {draft: false}
+            );
+            moduleAssert.ok(
+                res.status === 200,
+                `shGithubPrFlow publish - ${res.status} ${res.text}`
+            );
+            log(`published ${res.json.html_url} - publish.yml at ${urlRun}`);
         }
-        // Publishing binds a tag made since release to the draft.
-        await tagAssertNone(repoRemote, `v${top.version}`);
-        res = await githubRequest(
-            "PATCH",
-            `/repos/${repoRemote}/releases/${release.id}`,
-            {draft: false}
-        );
-        moduleAssert.ok(
-            res.status === 200,
-            `shGithubPrFlow publish - ${res.status} ${res.text}`
-        );
-        log(`published ${res.json.html_url} - publish.yml at ${urlRun}`);
+        // Wait for the newest publish.yml run the release started.
+        await ciPoll({
+            describe: runListDescribe,
+            isOldOk: true,
+            label: `${repoRemote} publish.yml v${top.version}`,
+            name: "publish",
+            path: (
+                `/repos/${repoRemote}/actions/workflows/publish.yml/runs` +
+                `?event=release&head_sha=${sha}&per_page=100`
+            ),
+            runListGet: function (json) {
+                return json.workflow_runs.slice(0, 1);
+            }
+        });
     }
     async function release() {
 
@@ -2466,6 +2421,11 @@ ${prText.description}
             `shGithubPrFlow ${subcmd} - cannot parse url of remote ${name}`
         );
         return repo;
+    }
+    function runListDescribe(runList) {
+        return runList.map(function (run) {
+            return `${run.name} ${run.status} ${run.conclusion}`;
+        }).join(", ");
     }
     function shRun(script) {
         return new Promise(function (resolve) {
@@ -2566,16 +2526,21 @@ ${prText.description}
     // Fail closed, so only a finished step exits 0.
     process.exitCode = 1;
     remote = argList[0] || "";
+    ownerOrigin = (await repoOf("origin")).split("/")[0];
+    // Without a token, drafts are invisible and writes fail late.
+    moduleAssert.ok(
+        process.env.MY_GITHUB_TOKEN,
+        `shGithubPrFlow ${subcmd} - needs MY_GITHUB_TOKEN`
+    );
     if (subcmd === "ci_wait") {
         remote = remote.split("/")[0];
         moduleAssert.ok(
-            remote && argList[0].includes("/"),
-            "shGithubPrFlow ci_wait - usage: ci_wait <remote>/<branch>" +
-            " [dispatch]"
+            remote && argList[0].includes("/") && argList.length === 1,
+            "shGithubPrFlow ci_wait - usage: ci_wait <remote>/<branch>"
         );
         // Wait on the commit the remote holds now, not a stale tracking-ref.
         await gitRun(["fetch", remote, argList[0].slice(remote.length + 1)]);
-        await ciWait(remote, argList[0].slice(remote.length + 1), argList[1]);
+        await ciWait(remote, argList[0].slice(remote.length + 1));
     } else {
         const stepDict = {
             all,
@@ -2596,11 +2561,6 @@ ${prText.description}
         moduleAssert.ok(
             ["origin", "upstream"].includes(remote),
             `shGithubPrFlow ${subcmd} - usage: ${subcmd} <origin|upstream> ...`
-        );
-        // Without a token, drafts are invisible and writes fail late.
-        moduleAssert.ok(
-            process.env.MY_GITHUB_TOKEN,
-            `shGithubPrFlow ${subcmd} - needs MY_GITHUB_TOKEN`
         );
         await stepDict[subcmd](subcmd);
     }
@@ -2903,7 +2863,7 @@ import moduleRepl from "repl";
                 switch (match2.split(" ").slice(0, 2).join(" ")) {
                 // syntax-sugar - run git log
                 case "git log":
-                    match2 += " -n 10";
+                    match2 += " --decorate -n 10";
                     break;
                 // syntax-sugar - run ll
                 case "ll":
