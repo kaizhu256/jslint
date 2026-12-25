@@ -1585,8 +1585,10 @@ let dd = 0;
 ({bb, cc} = aa);
 ({
     bb: aa.bb = dd,
-    cc: [aa.cc]
+    cc: [aa.cc],
+    ...aa.dd
 } = aa);
+({bb, ...aa.cc} = aa);
 aa(bb, cc);
                 `),
 
@@ -2442,6 +2444,21 @@ aa("${"a".repeat(80)}");
                 "function aa({bb} = {}, cc = 0) {\n    return bb;\n}"
             ).includes("<dt>parameter</dt><dd>bb, cc</dd>"),
             "Expected parameters 'bb, cc'."
+        );
+
+// PR-xxx - The report lists a destructured catch-variable as an exception.
+
+        assertOrThrow(
+            reportFunction(String(`
+function aa() {
+    try {
+        aa();
+    } catch ({bb}) {
+        aa(bb);
+    }
+}
+            `).trim()).includes("<dt>exception</dt><dd>bb</dd>"),
+            "Expected exception 'bb'."
         );
 
 // PR-516 - Bugfix - The report's function details list block-scoped names and

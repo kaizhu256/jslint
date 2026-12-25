@@ -1322,10 +1322,10 @@ if (
 // ["function aa(){bb:while(aa){aa();}}", "delve", "unused_a", "bb", 15]
 // ["function aa(bb){return;}", "delve", "unused_a", "bb", 13]
 // ["let aa;", "delve", "unused_a", "aa", 5]
+// ["let aa=0;[aa]=0;", "delve", "unused_a", "aa", 5]
 // ["let aa=0;try{aa();}catch(bb){aa();}", "delve", "unused_a", "bb", 26]
 
-                    warn("unused_a", name);
-                } else if (!name.assign...
+                    warn("unu...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
