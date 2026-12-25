@@ -178,6 +178,7 @@
     fileURLToPath,
     filter,
     finally,
+    find,
     flag,
     floor,
     forEach,
@@ -4700,7 +4701,7 @@ function jslint_phase2_lex(state) {
             break;
         case "}":
             if (opener_stack[0]?.id === "{" || opener_stack[0]?.id === "${") {
-                opener_stack.shift();
+                opener_popped = opener_stack.shift();
             }
             break;
         }
@@ -4709,6 +4710,7 @@ function jslint_phase2_lex(state) {
             opener_popped.fart = the_token;
             break;
         case "] =":
+        case "} =":
             opener_popped.assignment = the_token;
             break;
 
@@ -4874,6 +4876,7 @@ function jslint_phase3_parse(state) {
                 match === undefined
 
 // test_cause:
+// ["let{`aa`:aa}=0", "advance", "expected_a_b", "aa", 6]
 // ["{0:0}", "advance", "expected_a_b", "0", 2]
 
                 ? stop("expected_a_b", token_nxt, id, artifact())
@@ -4954,7 +4957,13 @@ function jslint_phase3_parse(state) {
 
                 warn("unexpected_a", right);
             }
-            check_mutation(left);
+
+// PR-xxx - Bugfix - Only '=' takes a pattern, whose targets <name_parse> has
+// checked. '[aa] += bb' and '([aa]) = bb' are SyntaxErrors.
+
+            if (the_token.name_list === undefined) {
+                check_mutation(left);
+            }
             return the_token;
         };
         return the_symbol;
@@ -5021,6 +5030,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["function aa(){}", "block", "empty_block", "{", 14]
+// ["try{}catch({aa}){}", "block", "empty_block", "{", 17]
 
                 warn("empty_block", the_block);
             }
@@ -5033,6 +5043,52 @@ function jslint_phase3_parse(state) {
             advance("}");
         }
         return the_block;
+    }
+
+    function check_constant_key(name, value) {
+
+// This function will warn if <value>, the computed property-name from '[' token
+// <name>, is a constant.
+
+        let key;
+        if (
+            value.id === "(number)" ||
+            value.id === "(string)" ||
+            value.id === "false" ||
+            value.id === "null" ||
+            value.id === "true"
+        ) {
+
+// PR-519 - Warn constant-key computed property-name. One way to write a
+// constant key: '{"aa": bb}', not '{["aa"]: bb}'.
+
+            key = (
+                value.id === "(string)"
+                ? `"${value.value}"`
+                : artifact(value)
+            );
+
+// test_cause:
+// ["aa={[0]:0}", "check_constant_key", "expected_a_b", "[0]", 5]
+// ["aa={[0n]:0}", "check_constant_key", "expected_a_b", "[0n]", 5]
+// ["aa={[0x1_0]:0}", "check_constant_key", "expected_a_b", "[0x1_0]", 5]
+// ["aa={[\"aa\"\n]:0}", "check_constant_key", "expected_a_b", "[\"aa\"]", 5]
+// ["aa={[null]:0}", "check_constant_key", "expected_a_b", "[null]", 5]
+// ["let{[\"aa\"]:aa}=0", "check_constant_key", "expected_a_b", "[\"aa\"]", 5]
+
+// PR-519 - A number key suggests its string, '{"16": bb}' for '{[0x1_0]: bb}',
+// since '{16: bb}' warns too.
+
+            warn("expected_a_b", name, (
+                value.id === "(number)"
+                ? JSON.stringify(String(
+                    key.endsWith("n")
+                    ? BigInt(key.slice(0, -1).replaceAll("_", ""))
+                    : Number(key.replaceAll("_", ""))
+                ))
+                : key
+            ), `[${key}]`);
+        }
     }
 
     function check_left(left, right) {
@@ -5084,20 +5140,22 @@ function jslint_phase3_parse(state) {
 //      e.b
 //      e[b]
 //      v
-//      [destructure]
-//      {destructure}
 
         const the_optional = optional_chain(the_thing);
         if (
             the_thing.arity !== "variable" &&
             the_thing.id !== "." &&
-            the_thing.id !== "[" &&
-            the_thing.id !== "{"
+            (the_thing.id !== "[" || the_thing.arity !== "binary")
         ) {
 
 // test_cause:
 // [" 0=0", "check_mutation", "bad_assignment_a", "0", 2]
 // ["0=0", "check_mutation", "bad_assignment_a", "0", 1]
+// [";([aa])=0", "check_mutation", "bad_assignment_a", "[", 3]
+// [";({aa})=0", "check_mutation", "bad_assignment_a", "{", 3]
+// [";({aa}+=0)", "check_mutation", "bad_assignment_a", "{", 3]
+// [";[aa()]=0", "check_mutation", "bad_assignment_a", "(", 5]
+// [";[aa]+=0", "check_mutation", "bad_assignment_a", "[", 2]
 
             warn("bad_assignment_a", the_thing);
             return false;
@@ -5228,10 +5286,11 @@ function jslint_phase3_parse(state) {
                     option_dict.beta &&
                     !option_dict.unordered &&
                     !option_dict.variable &&
-                    variable_prv &&
+                    name_first(variable_prv) &&
+                    name_first(the_variable) &&
                     (
-                        variable_prv.id + " " + variable_prv.name_list[0].id >
-                        the_variable.id + " " + the_variable.name_list[0].id
+                        variable_prv.id + " " + name_first(variable_prv) >
+                        the_variable.id + " " + name_first(the_variable)
                     )
                 ) {
 
@@ -5244,9 +5303,9 @@ function jslint_phase3_parse(state) {
                         "expected_a_b_before_c_d",
                         the_variable,
                         the_variable.id,
-                        the_variable.name_list[0].id,
+                        name_first(the_variable),
                         variable_prv.id,
-                        variable_prv.name_list[0].id
+                        name_first(variable_prv)
                     );
                 }
                 break;
@@ -5274,6 +5333,15 @@ function jslint_phase3_parse(state) {
                     warn("var_on_top_a_b", the_variable, the_variable.id, bb);
                 }
             }
+        }
+        function name_first({name_list}) {
+
+// PR-xxx - This function will return the id of the first name declared, past
+// any default that comes before it in <name_list>, or undefined for '{} = aa'.
+
+            return name_list.find(function ({id}) {
+                return id !== "=";
+            })?.id;
         }
         switch (the_variable.id) {
         case "const":
@@ -5680,6 +5748,17 @@ function jslint_phase3_parse(state) {
 // ["aa?.0", "infix_dot", "expected_identifier_a", "0", 5]
 
             return stop("expected_identifier_a", name);
+        }
+
+// PR-xxx - Warn 'aa.hasOwnProperty(bb)', which fails on an object without a
+// prototype, or with its own property of that name.
+
+        if (name.id === "hasOwnProperty") {
+
+// test_cause:
+// ["aa.hasOwnProperty", "infix_dot", "expected_a_b", "hasOwnProperty", 4]
+
+            warn("expected_a_b", name, "Object.hasOwn", "hasOwnProperty");
         }
         advance();
         survey(name);
@@ -6565,11 +6644,21 @@ function jslint_phase3_parse(state) {
 // It is an expression statement.
 
             the_statement = parse_expression(0, true);
-            if (the_statement.wrapped && the_statement.id !== "(") {
+            if (
+                the_statement.wrapped &&
+                the_statement.id !== "(" &&
+
+// PR-xxx - Allow object-destructuring-assignment '({aa} = ...);', which needs
+// its parens.
+
+                the_statement.expression?.[0]?.id !== "{"
+            ) {
 
 // test_cause:
 // [" (0)", "parse_statement_single", "unexpected_a", "(", 2]
 // ["(0)", "parse_statement_single", "unexpected_a", "(", 1]
+// ["([aa]=0)", "parse_statement_single", "unexpected_a", "(", 1]
+// ["(aa=0)", "parse_statement_single", "unexpected_a", "(", 1]
 
                 warn("unexpected_a", first);
             }
@@ -6712,41 +6801,78 @@ function jslint_phase3_parse(state) {
         the_function,
         the_function_toplevel
     ) {
+        const closer = (
+            the_function_toplevel
+            ? ")"
+            : token_now.id === "{"
+            ? "}"
+            : "]"
+        );
         const is_assignment = scope_declared === undefined;
-        const is_lbrace = token_now.id === "{";
+        const is_lbrace = closer === "}";
         const sub_list = [];
         const the_destructure = token_now;
         let optional;
         function name_parse() {
-            let name = token_nxt;
-            switch (name.id) {
-            case "...":
+
+// This function will parse one target, then its optional default.
+
+            const ii = name_list.length;
+            const is_ellipsis = token_nxt.id === "...";
+            let key;
+            let name;
+            let value;
+            if (is_ellipsis) {
                 advance("...");
-                name = token_nxt;
-                name.ellipsis = true;
-                if (name.id === "...") {
+                token_nxt.ellipsis = true;
+                if (token_nxt.id === "...") {
 
 // test_cause:
 // ["let[... ...]=0", "name_parse", "unexpected_a_after_b", "...", 9]
 
-                    return stop("unexpected_a_after_b", name, name.id, "...");
+                    return stop(
+                        "unexpected_a_after_b",
+                        token_nxt,
+                        token_nxt.id,
+                        "..."
+                    );
                 }
-                if (optional) {
+            }
+            name = token_nxt;
+            if (is_lbrace) {
+                key = name;
+                advance();
+                if (key.id === "[") {
+
+// PR-xxx - Allow property-names like '{[aa]: bb} = cc' and '{"a-b": aa} = cc'.
+// A computed one goes into <name_list>, like a default.
 
 // test_cause:
-// ["function aa(aa=0,...){}", "name_parse", "required_a_optional_b", "aa", 21]
+// ["let{[aa]:aa}=0", "name_parse", "(live)", "", 0]
 
-                    warn("required_a_optional_b", name, name.id, optional.id);
+                    value = parse_expression(0);
+                    name_list.push({
+                        expression: value,
+                        id: "="
+                    });
+                    advance("]");
+                    check_constant_key(key, value);
+                } else {
+                    survey(key);
                 }
+                if (!key.identifier || token_nxt.id === ":") {
 
 // test_cause:
-// ["let[...aa]=0", "name_parse", "(live)", "", 0]
-// ["let{...aa}=0", "name_parse", "(live)", "", 0]
+// ["let{aa:[aa]}=0", "name_parse", "(live)", "", 0]
+// ["let{aa:{aa}}=0", "name_parse", "(live)", "", 0]
 
-                name_parse();
-                return true;
-            case "[":
-            case "{":
+                    advance(":");
+                    the_destructure.open = true;
+                    token_nxt.name_alias = key;
+                    name = token_nxt;
+                }
+            }
+            if (name.id === "[" || name.id === "{") {
                 if (the_function?.id === "=>" && !option_dict.fart) {
 
 // test_cause:
@@ -6755,20 +6881,12 @@ function jslint_phase3_parse(state) {
 
                     warn("use_function_not_fart", the_function);
                 }
-                if (optional) {
-
-// test_cause:
-// ["function aa(aa=0,[]){}", "name_parse", "required_a_optional_b", "aa", 18]
-// ["function aa(aa=0,{}){}", "name_parse", "required_a_optional_b", "aa", 18]
-
-                    warn("required_a_optional_b", name, name.id, optional.id);
-                }
 
 // test_cause:
 // ["let[[aa]]=0", "name_parse", "(live)", "", 0]
 // ["let[{aa}]=0", "name_parse", "(live)", "", 0]
 
-                advance(token_nxt.id);
+                advance();
                 prefix_destructure(
                     scope_declared,     // scope_declared
                     role,               // role
@@ -6777,54 +6895,56 @@ function jslint_phase3_parse(state) {
                     the_function,       // the_function
                     false               // the_function_toplevel
                 );
-                return;
-            }
-            if (!name.identifier) {
+            } else if (is_assignment && name === token_nxt) {
+
+// PR-xxx - Allow member-expression like 'aa.bb' or 'aa[bb]' as target in
+// destructuring-assignment '[aa.bb] = ...', which declares nothing.
+
+                name = parse_expression(20);
+                if (name.arity === "variable") {
+
+// test_cause:
+// [";[aa]=0", "name_parse", "(live)", "", 0]
+
+                    name_declare(
+                        scope_declared,         // scope_declared
+                        role,                   // role
+                        readonly,               // readonly
+                        name_list,              // name_list
+                        name,                   // name
+                        true                    // assigned
+                    );
+                    sub_list.push(name);
+                } else if (check_mutation(name)) {
+
+// test_cause:
+// [";[aa.aa]=0", "name_parse", "(live)", "", 0]
+// [";[aa[0]]=0", "name_parse", "(live)", "", 0]
+
+                    name_list.push(name);
+                }
+            } else {
+                if (!name.identifier) {
 
 // test_cause:
 // ["function aa(...0){}", "name_parse", "expected_identifier_a", "0", 16]
 // ["function aa(0){}", "name_parse", "expected_identifier_a", "0", 13]
 // ["function aa([0]){}", "name_parse", "expected_identifier_a", "0", 14]
-// ["function aa({0}){}", "name_parse", "expected_identifier_a", "0", 14]
 // ["function aa({aa:0}){}", "name_parse", "expected_identifier_a", "0", 17]
 // ["let[...0]=0", "name_parse", "expected_identifier_a", "0", 8]
 // ["let[0]=0", "name_parse", "expected_identifier_a", "0", 5]
-// ["let{0}=0", "name_parse", "expected_identifier_a", "0", 5]
+// ["let{aa:...aa}=0", "name_parse", "expected_identifier_a", "...", 8]
 
-                return stop("expected_identifier_a", name);
-            }
-            if (is_lbrace) {
-                survey(name);
-            }
-            advance(token_nxt.id);
-            if (is_lbrace && token_nxt.id === ":") {
-                advance(":");
-                if (!the_function_toplevel) {
-                    the_destructure.open = true;
+                    return stop("expected_identifier_a", name);
                 }
-                if (token_nxt.id === "...") {
-
-// test_cause:
-// ["let{aa:...aa}=0", "name_parse", "unexpected_a", "...", 8]
-
-                    return stop("unexpected_a", token_nxt);
+                if (name === token_nxt) {
+                    advance();
                 }
-                if (!token_nxt.identifier) {
-
-// test_cause:
-// ["let{aa:[aa]}=0", "name_parse", "(live)", "", 0]
-// ["let{aa:{aa}}=0", "name_parse", "(live)", "", 0]
-
-                    name_parse();
-                    return;
-                }
-                token_nxt.name_alias = name;
-                name = token_nxt;
                 name_declare(
                     scope_declared,     // scope_declared
                     role,               // role
                     readonly,           // readonly
-                    sub_list,           // name_list
+                    name_list,          // name_list
                     name,               // name
 
 // 3.var.3 - Mark 'assigned', the variable, during destructuring.
@@ -6832,38 +6952,15 @@ function jslint_phase3_parse(state) {
 
                     true                // assigned
                 );
-                advance(token_nxt.id);
-                return;
+                sub_list.push(name);
             }
-            name_declare(
-                scope_declared,         // scope_declared
-                role,                   // role
-                readonly,               // readonly
-                sub_list,               // name_list
-                name,                   // name
-
-// 3.var.3 - Mark 'assigned', the variable, during destructuring.
-// 4.par.3 - Mark 'assigned', the function-parameter, during destructuring.
-
-                true                    // assigned
-            );
             if (token_nxt.id === "=") {
-                optional = the_function_toplevel && token_now;
-                advance("=");
-                if (!the_function_toplevel) {
-                    the_destructure.open = true;
-                }
-                name.expression = parse_expression(0);
-                if (is_assignment) {
-
-// PR-514 - Bugfix - No <post_s_var> walks a default in '[aa = bb] = ...', so
-// 'bb' was never used. It is pushed wrapped in an array, which has no <arity>,
-// so <prefix_lbracket> walks it and never looks it up as a target.
+                if (is_ellipsis) {
 
 // test_cause:
-// [";[aa=0]=0", "name_parse", "(live)", "", 0]
+// ["let[...aa=0]=0", "name_parse", "unexpected_a", "=", 10]
 
-                    name_list.push([name.expression]);
+                    warn("unexpected_a", token_nxt);
                 }
 
 // test_cause:
@@ -6872,25 +6969,61 @@ function jslint_phase3_parse(state) {
 // ["let[aa=bb]=0;let bb", "name_parse", "(live)", "", 0]
 // ["let{aa=bb}=0;let bb", "name_parse", "(live)", "", 0]
 
-                return;
-            }
-            if (optional) {
+                optional = the_function_toplevel && name;
+                advance("=");
+                if (!the_function_toplevel) {
+                    the_destructure.open = true;
+                }
+
+// PR-xxx - Allow a default on any target, like '{aa: bb = 0}' or
+// '{aa: {bb} = {}}'. It goes into <name_list> before the names of its target,
+// under id "=", for <post_s_var> and <prefix_lbracket> to walk in that order.
+
+                name_list.splice(ii, 0, {
+                    expression: parse_expression(0),
+                    id: "="
+                });
+            } else if (optional) {
 
 // test_cause:
+// ["function aa(aa=0,...b){}", "name_parse", "required_a_optional_b", "aa", 21]
+// ["function aa(aa=0,[bb]){}", "name_parse", "required_a_optional_b", "aa", 18]
 // ["function aa(aa=0,bb){}", "name_parse", "required_a_optional_b", "aa", 18]
+// ["function aa(aa=0,{bb}){}", "name_parse", "required_a_optional_b", "aa", 18]
 
                 warn("required_a_optional_b", name, name.id, optional.id);
             }
+            return is_ellipsis;
         }
         while (true) {
-            if (!is_lbrace && !the_function_toplevel && token_nxt.id === ",") {
+            while (
+                !is_lbrace && !the_function_toplevel && token_nxt.id === ","
+            ) {
+
+// PR-xxx - Allow more than one hole in a row, like '[aa, , , bb]'.
 
 // test_cause:
 // ["([,aa])=>0", "prefix_destructure", "(live)", "", 0]
-// [";[,aa]=0", "prefix_destructure", "(live)", "", 0]
+// [";[,,aa]=0", "prefix_destructure", "(live)", "", 0]
 // ["let[,aa]=0", "prefix_destructure", "(live)", "", 0]
 
                 advance(",");
+            }
+            if (token_nxt.id === closer) {
+
+// PR-xxx - Warn empty pattern '{} = aa' and trailing comma '{aa,} = bb', and do
+// not stop.
+
+// test_cause:
+// ["function aa(aa,){}", "prefix_destructure", "unexpected_a", ",", 15]
+// ["function aa({}){}", "prefix_destructure", "unexpected_a", "{", 13]
+// ["let[,]=0", "prefix_destructure", "unexpected_a", ",", 5]
+// ["let[]=0", "prefix_destructure", "unexpected_a", "[", 4]
+// ["let{aa,}=0", "prefix_destructure", "unexpected_a", ",", 7]
+// ["let{}=0", "prefix_destructure", "unexpected_a", "{", 4]
+
+                warn("unexpected_a", token_now);
+                break;
             }
             if (the_function_toplevel) {
                 the_function.parameter_count += 1;
@@ -6913,7 +7046,6 @@ function jslint_phase3_parse(state) {
             }
             advance(",");
         }
-        name_list.push(...sub_list);
         if (the_function_toplevel) {
             return the_destructure;
         }
@@ -6928,11 +7060,42 @@ function jslint_phase3_parse(state) {
 // PR-501 - Fix false-warning about ordering in nested-object-destructuring.
 
             check_ordered(role, sub_list);
-            advance("}");
-            return the_destructure;
         }
-        advance("]");
+        advance(closer);
         return the_destructure;
+    }
+
+    function prefix_destructure_assignment(the_token) {
+
+// This function will parse '[aa] = ...' or '{aa} = ...', from after its opener,
+// into <the_token>, its '='.
+
+        let element;
+        the_token.name_list = [];       // 3. name_list for "[aa] = ..."
+
+// PR-500 - Unify ES2015-destructure-logic. - [aa] = ...;
+
+        element = prefix_destructure(
+            undefined,                  // scope_declared
+            "variable",                 // role
+            false,                      // readonly
+            the_token.name_list,        // name_list
+            undefined,                  // the_function
+            false                       // the_function_toplevel
+        );
+
+// PR-514 - Walk defaults and member-targets as expressions, and leave only
+// variables in <name_list> for <post_a_assignment> to look up.
+
+        element.expression = the_token.name_list.filter(function (name) {
+            return name.arity !== "variable";
+        });
+        the_token.name_list = the_token.name_list.filter(function (name) {
+            return name.arity === "variable";
+        });
+        advance("=");
+        symbol("=").led_infix(element);
+        return the_token;
     }
 
     function prefix_ellipsis() {
@@ -7349,7 +7512,6 @@ function jslint_phase3_parse(state) {
             let extra;
             let full;
             let id;
-            let key;
             let name = token_nxt;
             let the_colon;
             let value;
@@ -7414,43 +7576,7 @@ function jslint_phase3_parse(state) {
                     )
                     : "[]"
                 );
-                if (
-                    value.id === "(number)" ||
-                    value.id === "(string)" ||
-                    value.id === "false" ||
-                    value.id === "null" ||
-                    value.id === "true"
-                ) {
-
-// PR-519 - Warn constant-key computed property-name. One way to write a
-// constant key: '{"aa": bb}', not '{["aa"]: bb}'.
-
-                    key = (
-                        value.id === "(string)"
-                        ? `"${value.value}"`
-                        : artifact(value)
-                    );
-
-// test_cause:
-// ["aa={[0]:0}", "property_parse", "expected_a_b", "[0]", 5]
-// ["aa={[0n]:0}", "property_parse", "expected_a_b", "[0n]", 5]
-// ["aa={[0x1_0]:0}", "property_parse", "expected_a_b", "[0x1_0]", 5]
-// ["aa={[\"aa\"\n]:0}", "property_parse", "expected_a_b", "[\"aa\"]", 5]
-// ["aa={[null]:0}", "property_parse", "expected_a_b", "[null]", 5]
-
-// PR-519 - A number key suggests its string, '{"16": bb}' for '{[0x1_0]: bb}',
-// since '{16: bb}' warns too.
-
-                    warn("expected_a_b", name, (
-                        value.id === "(number)"
-                        ? JSON.stringify(String(
-                            key.endsWith("n")
-                            ? BigInt(key.slice(0, -1).replaceAll("_", ""))
-                            : Number(key.replaceAll("_", ""))
-                        ))
-                        : key
-                    ), `[${key}]`);
-                }
+                check_constant_key(name, value);
                 if (typeof extra === "string" || token_nxt.id === "(") {
 
 // test_cause:
@@ -7586,6 +7712,12 @@ function jslint_phase3_parse(state) {
             return value;
         }
         the_brace.expression = [];
+        if (the_brace.assignment) {
+
+// PR-xxx - Add ES2015-feature object-destructuring-assignment '({aa} = ...);'.
+
+            return prefix_destructure_assignment(the_brace.assignment);
+        }
         if (token_nxt.id !== "}") {
 
 // Parse/loop through each property in {...}.
@@ -7623,36 +7755,10 @@ function jslint_phase3_parse(state) {
     }
 
     function prefix_lbracket() {
-        let element;
-        let the_token = token_now;
+        const the_token = token_now;
         the_token.expression = [];
         if (the_token.assignment) {
-            the_token = token_now.assignment;
-            the_token.name_list = [];   // 3. name_list for "[aa] = ..."
-
-// PR-500 - Unify ES2015-destructure-logic. - [aa] = ...;
-
-            element = prefix_destructure(
-                undefined,              // scope_declared
-                "variable",             // role
-                false,                  // readonly
-                the_token.name_list,    // name_list
-                undefined,              // the_function
-                false                   // the_function_toplevel
-            );
-
-// PR-514 - Walk defaults as expressions, and leave only variables in
-// <name_list> for <post_a_assignment> to look up.
-
-            element.expression = the_token.name_list.filter(function (name) {
-                return name.arity !== "variable";
-            });
-            the_token.name_list = the_token.name_list.filter(function (name) {
-                return name.arity === "variable";
-            });
-            advance("=");
-            symbol("=").led_infix(element);
-            return the_token;
+            return prefix_destructure_assignment(the_token.assignment);
         }
         if (token_nxt.id !== "]") {
 
@@ -8929,6 +9035,7 @@ function jslint_phase3_parse(state) {
             ignored = "ignore";
             the_catch = token_nxt;
             the_try.catch = the_catch;
+            the_catch.name_list = [];   // 6. name_list for "catch ({aa})"
             advance("catch");
 
 // PR-504 - Add hidden scope_block for:
@@ -8937,39 +9044,54 @@ function jslint_phase3_parse(state) {
             scope_block = scope_block_push(the_catch, true);
             if (token_nxt.id === "(") {
                 advance("(");
-                if (!token_nxt.identifier) {
+                if (token_nxt.id === "[" || token_nxt.id === "{") {
+
+// PR-xxx - Allow destructured catch-variable 'catch ({aa})'.
+
+// test_cause:
+// ["try{}catch([aa]){}", "stmt_try", "(live)", "", 0]
+
+                    ignored = undefined;
+                    advance();
+                    prefix_destructure(
+                        scope_block,            // scope_declared
+                        "exception",            // role
+                        true,                   // readonly
+                        the_catch.name_list,    // name_list
+                        undefined,              // the_function
+                        false                   // the_function_toplevel
+                    );
+                } else {
+                    if (!token_nxt.identifier) {
 
 // test_cause:
 // ["try{}catch(){}", "stmt_try", "expected_identifier_a", ")", 12]
 
-                    return stop("expected_identifier_a", token_nxt);
-                }
-                if (token_nxt.id !== "ignore") {
-                    ignored = undefined;
-                    the_catch.name = token_nxt;
-                    name_declare(
+                        return stop("expected_identifier_a", token_nxt);
+                    }
+                    if (token_nxt.id !== "ignore") {
+                        ignored = undefined;
+                        the_catch.name = token_nxt;
+                        name_declare(
 
 // 3.cat.1 - Mark 'declared', the catch-variable, before catch-block.
 
-                        scope_block,    // scope_declared
-                        "exception",    // role
+                            scope_block,    // scope_declared
+                            "exception",    // role
 
 // 3.cat.4 - Mark 'readonly', the catch-variable, before catch-block.
 
-                        true,           // readonly
-                        [],             // name_list
-                        token_nxt,      // name
+                            true,           // readonly
+                            the_catch.name_list,    // name_list
+                            token_nxt,      // name
 
 // 3.cat.3 - Mark 'assigned', the catch-variable, before catch-block.
 
-                        true            // assigned
-                    );
-
-// 3.cat.2 - Mark 'alive', the catch-variable, before catch-block.
-
-                    token_nxt.alive = true;
+                            true            // assigned
+                        );
+                    }
+                    advance();
                 }
-                advance();
                 advance(")");
             }
 
@@ -9230,6 +9352,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["String({0:0})", "survey", "unexpected_a", "0", 9]
+// ["let{0:aa}=0", "survey", "unexpected_a", "0", 5]
 
             warn("unexpected_a", name);
             return name.value;
@@ -9240,7 +9363,11 @@ function jslint_phase3_parse(state) {
             }
             break;
         case "`":
-            if (name.value.length === 1) {
+
+// PR-xxx - A template property-name '{`aa`: bb} = cc' has no value yet, and
+// <name_parse> stops after it.
+
+            if (name.value?.length === 1) {
                 id = name.value[0].value;
                 if (!jslint_rgx_identifier.test(id)) {
                     return id;
@@ -9252,6 +9379,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["String({+:0})", "survey", "expected_identifier_a", "+", 9]
+// ["let{+:aa}=0", "survey", "expected_identifier_a", "+", 5]
 
                 return stop("expected_identifier_a", name);
             }
@@ -9698,6 +9826,7 @@ function jslint_phase4_walk(state) {
         if (the_variable.readonly) {
 
 // test_cause:
+// ["const aa=0;({aa}=0)", "check_assignable", "bad_assignment_a", "aa", 14]
 // ["const aa=0;++aa", "check_assignable", "bad_assignment_a", "aa", 14]
 // ["const aa=0;aa++", "check_assignable", "bad_assignment_a", "aa", 12]
 // ["const aa=0;aa+=0", "check_assignable", "bad_assignment_a", "aa", 12]
@@ -9706,6 +9835,7 @@ function jslint_phase4_walk(state) {
 // function aa(){}
 // aa=0
 // ", "check_assignable", "bad_assignment_a", "aa", 1]
+// ["try{}catch({aa}){aa=0}", "check_assignable", "bad_assignment_a", "aa", 18]
 
             warn("bad_assignment_a", name);
             return false;
@@ -10379,6 +10509,10 @@ function jslint_phase4_walk(state) {
 // - catch-variable
 
             scope_block = scope_block_push(thing.catch, false);
+
+// 3.cat.2 - Mark 'alive', the catch-variable, before catch-block.
+
+            post_s_var(thing.catch);
 
 // Recurse walk_statement.
 
@@ -12406,6 +12540,8 @@ pyNj+JctcQLXenBOCms46aMkenIx45WpXqxxVJQLz/vgpmAVa0fmDv6Pue9xVTBPfVxCUGfj\
         );
         html += detail("parameter", name_list.map(function ({id}) {
             return id;
+        }).filter(function (id) {
+            return id !== "=";
         }).sort());
         html += detail("variable", id_list(function (entry) {
             return is_own(entry) && entry.role === "variable";
