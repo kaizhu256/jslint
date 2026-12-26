@@ -11,7 +11,8 @@
 - jslint - Add html and css linting back into jslint.
 
 # v2026.12.30
-- none
+- jslint - Destructuring - Allow a default on any target 'function aa({bb} = {})', a member-target '[aa.bb] = cc', a statement '({aa} = bb)', a computed or string key '{[aa]: bb} = cc', and catch-variable 'catch ({aa})'.
+- jslint - Warn 'aa.hasOwnProperty(bb)', naming 'Object.hasOwn(aa, bb)'.
 
 # v2026.11.29
 - jslint-ecma - Add ES2015-feature computed property-name '{[aa]: bb}', '{[aa]() {}}', '{get [aa]() {}}', string-key method '{"a-b"() {}}' and accessor, and 'super.aa' under option this, and warn a constant key '{["aa"]: bb}'; not yet in destructuring.
