@@ -1993,11 +1993,18 @@ aa();
             ],
             property: [
 
+// Test variable named like a property of Object.prototype does not crash.
+
+                "/*global constructor*/\nconstructor.aa();",
+
 // PR-519 - Allow computed property-name, string-key method and accessor, and a
 // subscript of an array- or object-literal.
 
                 (`
 /*jslint getset*/
+String({function: function () {
+    return;
+}});
 String({get "a-b"() {
     return;
 }});

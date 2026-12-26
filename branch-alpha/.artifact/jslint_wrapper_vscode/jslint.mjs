@@ -4842,6 +4842,22 @@ function jslint_phase3_parse(state) {
         warn_at,
         warning_list
     } = state;
+
+// The methods that may be called on a literal, like '"".at(0)'.
+
+    const literal_method_dict = Object.assign(empty(), {
+        "(regexp)": ["exec", "test"],
+        "(string)": [
+            "at", "charCodeAt", "includes", "indexOf", "isWellFormed",
+            "match", "repeat", "replace", "toLowerCase", "toUpperCase",
+            "toWellFormed"
+        ],
+        "[": [
+            "at", "concat", "every", "filter", "find", "findIndex", "flat",
+            "flatMap", "forEach", "includes", "join", "map", "reduce",
+            "some", "toReversed", "toSorted"
+        ]
+    });
     let anon = "anonymous";     // The guessed name for anonymous functions.
     let mode_var;               // "var" if using var; "let" if using let.
     let scope_block;            // The current block-scope.
@@ -5067,6 +5083,25 @@ function jslint_phase3_parse(state) {
             advance("}");
         }
         return the_block;
+    }
+
+    function check_await(the_await) {
+
+// This function will warn <the_await> outside an async function, else mark that
+// the function has one.
+
+        if (scope_function.async === 0 && scope_function !== token_global) {
+
+// test_cause:
+// ["()=>{for await(aa of aa){}}", "check_await", "unexpected_a", "await", 10]
+// ["function aa(){aa=await 0}", "check_await", "unexpected_a", "await", 18]
+// ["function aa(){await 0}", "check_await", "unexpected_a", "await", 15]
+
+            warn("unexpected_a", the_await);
+        }
+        if (scope_function.async === 1) {
+            scope_function.async = 2;
+        }
     }
 
     function check_constant_key(name, value) {
@@ -5384,6 +5419,28 @@ function jslint_phase3_parse(state) {
         }
     }
 
+    function check_shorthand(name, value) {
+
+// This function will warn '{aa: aa}', since '{aa}' is shorter.
+
+// PR-xxx - Warn '{aa: aa}' in a destructuring-pattern, like in an
+// object-literal.
+
+        if (
+            name.identifier &&
+            name !== value &&
+            name.id === value.id &&
+            name.id !== "function"
+        ) {
+
+// test_cause:
+// ["aa={aa:aa}", "check_shorthand", "unexpected_a", ": aa", 8]
+// ["let{aa:aa}=0", "check_shorthand", "unexpected_a", ": aa", 8]
+
+            warn("unexpected_a", value, ": " + name.id);
+        }
+    }
+
     function condition() {
 
 // Parse the condition part of a do, if, while.
@@ -5548,12 +5605,14 @@ function jslint_phase3_parse(state) {
         return the_symbol;
     }
 
-    function constant_Function() {
+    function constant_eval() {
         if (!option_dict.eval) {
 
 // test_cause:
-// [" Function", "constant_Function", "unexpected_a", "Function", 2]
-// ["Function", "constant_Function", "unexpected_a", "Function", 1]
+// [" Function", "constant_eval", "unexpected_a", "Function", 2]
+// [" eval", "constant_eval", "unexpected_a", "eval", 2]
+// ["Function", "constant_eval", "unexpected_a", "Function", 1]
+// ["eval", "constant_eval", "unexpected_a", "eval", 1]
 
             warn("unexpected_a", token_now);
         } else if (token_nxt.id !== "(") {
@@ -5562,34 +5621,7 @@ function jslint_phase3_parse(state) {
 // ["
 // /*jslint eval*/
 // Function
-// ", "constant_Function", "expected_a_before_b", "(end)", 8]
-
-            warn("expected_a_before_b", token_nxt, "(", artifact());
-        }
-        return token_now;
-    }
-
-    function constant_arguments() {
-
-// test_cause:
-// [" arguments", "constant_arguments", "unexpected_a", "arguments", 2]
-// ["arguments", "constant_arguments", "unexpected_a", "arguments", 1]
-
-        warn("unexpected_a", token_now);
-        return token_now;
-    }
-
-    function constant_eval() {
-        if (!option_dict.eval) {
-
-// test_cause:
-// [" eval", "constant_eval", "unexpected_a", "eval", 2]
-// ["eval", "constant_eval", "unexpected_a", "eval", 1]
-
-            warn("unexpected_a", token_now);
-        } else if (token_nxt.id !== "(") {
-
-// test_cause:
+// ", "constant_eval", "expected_a_before_b", "(end)", 8]
 // ["/*jslint eval*/\neval", "constant_eval", "expected_a_before_b", "(end)", 4]
 
             warn("expected_a_before_b", token_nxt, "(", artifact());
@@ -5600,7 +5632,9 @@ function jslint_phase3_parse(state) {
     function constant_ignore() {
 
 // test_cause:
+// [" arguments", "constant_ignore", "unexpected_a", "arguments", 2]
 // [" ignore", "constant_ignore", "unexpected_a", "ignore", 2]
+// ["arguments", "constant_ignore", "unexpected_a", "arguments", 1]
 // ["ignore", "constant_ignore", "unexpected_a", "ignore", 1]
 
         warn("unexpected_a", token_now);
@@ -5690,49 +5724,7 @@ function jslint_phase3_parse(state) {
     function infix_dot(left) {
         const the_token = token_now;
         let name = token_nxt;
-        if (
-            (
-                left.id !== "(string)" ||
-                (
-                    name.id !== "at" &&
-                    name.id !== "charCodeAt" &&
-                    name.id !== "includes" &&
-                    name.id !== "indexOf" &&
-                    name.id !== "isWellFormed" &&
-                    name.id !== "match" &&
-                    name.id !== "repeat" &&
-                    name.id !== "replace" &&
-                    name.id !== "toLowerCase" &&
-                    name.id !== "toUpperCase" &&
-                    name.id !== "toWellFormed"
-                )
-            ) &&
-            (
-                left.id !== "[" ||
-                (
-                    name.id !== "at" &&
-                    name.id !== "concat" &&
-                    name.id !== "every" &&
-                    name.id !== "filter" &&
-                    name.id !== "find" &&
-                    name.id !== "findIndex" &&
-                    name.id !== "flat" &&
-                    name.id !== "flatMap" &&
-                    name.id !== "forEach" &&
-                    name.id !== "includes" &&
-                    name.id !== "join" &&
-                    name.id !== "map" &&
-                    name.id !== "reduce" &&
-                    name.id !== "some" &&
-                    name.id !== "toReversed" &&
-                    name.id !== "toSorted"
-                )
-            ) &&
-            (
-                left.id !== "(regexp)" ||
-                (name.id !== "exec" && name.id !== "test")
-            )
-        ) {
+        if (!literal_method_dict[left.id]?.includes(name.id)) {
 
 // test_cause:
 // ["((aa)=>0).aa", "check_left", "unexpected_a", ".", 10]
@@ -6816,17 +6808,7 @@ function jslint_phase3_parse(state) {
 
 // PR-370 - Add top-level-await support.
 
-        if (scope_function.async === 0 && scope_function !== token_global) {
-
-// test_cause:
-// ["function aa(){aa=await 0}", "prefix_await", "unexpected_a", "await", 18]
-// ["function aa(){await 0}", "prefix_await", "unexpected_a", "await", 15]
-
-            warn("unexpected_a", the_await);
-        }
-        if (scope_function.async === 1) {
-            scope_function.async = 2;
-        }
+        check_await(the_await);
         the_await.expression = parse_expression(150);
         if (the_await.arity === "statement") {
 
@@ -6883,8 +6865,8 @@ function jslint_phase3_parse(state) {
                 }
             }
             name = token_nxt;
+            key = name;
             if (is_lbrace && !is_ellipsis) {
-                key = name;
                 advance();
                 if (key.id === "[") {
 
@@ -6992,6 +6974,7 @@ function jslint_phase3_parse(state) {
 
                         true                // assigned
                     );
+                    check_shorthand(key, name);
                     sub_list.push(name);
                 }
             }
@@ -7421,7 +7404,13 @@ function jslint_phase3_parse(state) {
 
             if (
                 syntax_dict[token_nxt.id] &&
-                syntax_dict[token_nxt.id].fud_stmt
+                syntax_dict[token_nxt.id].fud_stmt &&
+
+// PR-xxx - Allow async and import to start an expression, like
+// '() => async () => 0' and '() => import("aa")'.
+
+                token_nxt.id !== "async" &&
+                token_nxt.id !== "import"
             ) {
 
 // test_cause:
@@ -7536,6 +7525,19 @@ function jslint_phase3_parse(state) {
 
 // This function will parse the method or accessor named <full> at <name>.
 
+            if (token_nxt.id !== "(") {
+
+// PR-xxx - Bugfix - Stop on a name after an accessor's computed key, like
+// '{get [aa] bb() {}}'.
+
+// test_cause:
+// ["aa={get [aa]aa(){}}", "property_method", "expected_a_b", "aa", 13]
+// ["aa={get aa aa(){}}", "property_method", "expected_a_b", "aa", 12]
+// ["aa={get aa.aa}", "property_method", "expected_a_b", ".", 11]
+// ["aa={get aa}", "property_method", "expected_a_b", "}", 11]
+
+                return stop("expected_a_b", token_nxt, "(", artifact());
+            }
             return prefix_function(
                 {
                     arity: "unary",
@@ -7555,7 +7557,6 @@ function jslint_phase3_parse(state) {
             let full;
             let id;
             let name = token_nxt;
-            let the_colon;
             let value;
             if (!name.identifier && name.id === "`") {
 
@@ -7666,6 +7667,7 @@ function jslint_phase3_parse(state) {
                     warn("duplicate_a", name);
                 }
                 seen[id] = true;
+                full = id;
             }
             if (
                 name.id === "(string)" &&
@@ -7686,30 +7688,7 @@ function jslint_phase3_parse(state) {
 
                 warn("expected_a_b", name, id, `"${id}"`);
             }
-            if (
-                !name.identifier &&
-                token_nxt.id !== "(" &&
-                typeof extra !== "string"
-            ) {
-
-// test_cause:
-// ["aa={\"aa\":0}", "property_parse", "(live)", "", 0]
-
-                advance(":");
-                value = parse_expression(0);
-                value.name_alias = name;
-                return value;
-            }
-            if (token_nxt.id === "}" || token_nxt.id === ",") {
-                if (typeof extra === "string") {
-
-// test_cause:
-// ["aa={get aa}", "property_parse", "(live)", "", 0]
-
-                    advance("(");
-                }
-                value = parse_expression(Infinity, true);
-            } else if (token_nxt.id === "(") {
+            if (typeof extra === "string" || token_nxt.id === "(") {
 
 // test_cause:
 // ["aa={\"a-a\"(){}}", "property_parse", "(live)", "", 0]
@@ -7720,37 +7699,23 @@ function jslint_phase3_parse(state) {
 
 // PR-519 - Allow string-key method '{"aa"() {}}'.
 
-                value = property_method(name, (
-                    typeof extra === "string"
-                    ? full
-                    : id
-                ));
+                value = property_method(name, full);
+                value.extra = extra;
+            } else if (
+                name.identifier &&
+                (token_nxt.id === "}" || token_nxt.id === ",")
+            ) {
+                value = parse_expression(Infinity, true);
             } else {
-                if (typeof extra === "string") {
 
 // test_cause:
-// ["aa={get aa.aa}", "property_parse", "(live)", "", 0]
+// ["aa={\"aa\":0}", "property_parse", "(live)", "", 0]
 
-                    advance("(");
-                }
-                the_colon = token_nxt;
                 advance(":");
                 value = parse_expression(0);
-                if (
-                    value.id === name.id &&
-                    value.id !== "function"
-                ) {
-
-// test_cause:
-// ["aa={aa:aa}", "property_parse", "unexpected_a", ": aa", 7]
-
-                    warn("unexpected_a", the_colon, ": " + name.id);
-                }
+                check_shorthand(name, value);
             }
             value.name_alias = name;
-            if (typeof extra === "string") {
-                value.extra = extra;
-            }
             return value;
         }
         the_brace.expression = [];
@@ -8315,20 +8280,7 @@ function jslint_phase3_parse(state) {
 
                 warn("expected_a", the_for, "for await...of");
             }
-            if (scope_function.async === 0 && scope_function !== token_global) {
-
-// test_cause:
-// ["()=>{for await(aa of aa){}}", "stmt_for", "unexpected_a", "await", 10]
-
-                warn("unexpected_a", token_nxt);
-            }
-            if (scope_function.async === 1) {
-
-// test_cause:
-// ["async function aa(bb){for await(aa of bb){}}", "stmt_for", "(live)", "", 0]
-
-                scope_function.async = 2;
-            }
+            check_await(token_nxt);
             advance("await");
         }
         advance("(");
@@ -8600,7 +8552,36 @@ function jslint_phase3_parse(state) {
 
     function stmt_import() {
         const the_import = token_now;
-        let name;
+        function import_declare() {
+
+// This function will declare <token_now>, an import-name.
+
+            if (token_now.id === "ignore") {
+
+// test_cause:
+// ["import ignore from \"aa\"", "import_declare", "unexpected_a", "ignore", 8]
+// ["import {ignore} from \"a\"", "import_declare", "unexpected_a", "ignore", 9]
+
+                warn("unexpected_a", token_now);
+            }
+            name_declare(
+
+// 1.imp.1 - Mark 'declared', the import-name, during import-statement.
+
+                scope_function,     // scope_declared
+                "variable",         // role
+
+// 1.imp.4 - Mark 'readonly', the import-name, during import-statement.
+
+                true,               // readonly
+                the_import.name_list,       // name_list
+                token_now,          // name
+
+// 1.imp.3 - Mark 'assigned', the import-name, during import-statement.
+
+                true                // assigned
+            );
+        }
         the_import.name_list = [];      // 4. name_list for "import ..."
         state.mode_module = true;
         while (true) {
@@ -8629,32 +8610,8 @@ function jslint_phase3_parse(state) {
                 }
             }
             if (token_nxt.identifier) {
-                name = token_nxt;
                 advance();
-                if (name.id === "ignore") {
-
-// test_cause:
-// ["import ignore from \"aa\"", "stmt_import", "unexpected_a", "ignore", 8]
-
-                    warn("unexpected_a", name);
-                }
-                name_declare(
-
-// 1.imp.1 - Mark 'declared', the import-name, during import-statement.
-
-                    scope_function,     // scope_declared
-                    "variable",         // role
-
-// 1.imp.4 - Mark 'readonly', the import-name, during import-statement.
-
-                    true,               // readonly
-                    the_import.name_list,       // name_list
-                    name,               // name
-
-// 1.imp.3 - Mark 'assigned', the import-name, during import-statement.
-
-                    true                // assigned
-                );
+                import_declare();
             } else {
                 advance("{");
                 if (token_nxt.id !== "}") {
@@ -8666,7 +8623,6 @@ function jslint_phase3_parse(state) {
 
                             return stop("expected_identifier_a", token_nxt);
                         }
-                        name = token_nxt;
                         advance();
                         if (token_nxt.id === "as") {
                             advance("as");
@@ -8677,33 +8633,9 @@ function jslint_phase3_parse(state) {
 
                                 return stop("expected_identifier_a", token_nxt);
                             }
-                            name = token_nxt;
                             advance();
                         }
-                        if (name.id === "ignore") {
-
-// test_cause:
-// ["import {ignore} from \"aa\"", "stmt_import", "unexpected_a", "ignore", 9]
-
-                            warn("unexpected_a", name);
-                        }
-                        name_declare(
-
-// 1.imp.1 - Mark 'declared', the import-name, during import-statement.
-
-                            scope_function,     // scope_declared
-                            "variable", // role
-
-// 1.imp.4 - Mark 'readonly', the import-name, during import-statement.
-
-                            true,       // readonly
-                            the_import.name_list,       // name_list
-                            name,       // name
-
-// 1.imp.3 - Mark 'assigned', the import-name, during import-statement.
-
-                            true        // assigned
-                        );
+                        import_declare();
                         if (token_nxt.id !== ",") {
                             break;
                         }
@@ -9557,10 +9489,10 @@ function jslint_phase3_parse(state) {
     constant("(number)", "number");
     constant("(regexp)", "regexp");
     constant("(string)", "string");
-    constant("Function", "function", constant_Function);
+    constant("Function", "function", constant_eval);
     constant("Infinity", "number", Infinity);
     constant("NaN", "number", NaN);
-    constant("arguments", "object", constant_arguments);
+    constant("arguments", "object", constant_ignore);
     constant("eval", "function", constant_eval);
     constant("false", "boolean", false);
     constant("ignore", "undefined", constant_ignore);
@@ -9747,19 +9679,6 @@ function jslint_phase3_parse(state) {
             return option_dict.beta && name && name.id;
         })
     );
-
-// Cleanup block_stack, function_stack.
-
-    jslint_assert(
-        block_stack.length === 1,
-        `block_stack.length=${block_stack.length}.`
-    );
-    jslint_assert(
-        function_stack.length === 1,
-        `function_stack.length=${function_stack.length}.`
-    );
-    block_stack.length = 0;
-    function_stack.length = 0;
 }
 
 function jslint_phase4_walk(state) {
@@ -9977,17 +9896,28 @@ function jslint_phase4_walk(state) {
             }
 
 // test_cause:
+// ["()=>async", "name_lookup", "undeclared_a", "async", 5]
+// ["()=>import(aa)", "name_lookup", "undeclared_a", "aa", 12]
 // ["(function aa(){})aa", "name_lookup", "undeclared_a", "aa", 18]
+// [";({aa:{bb}[0]}=0)", "name_lookup", "undeclared_a", "bb", 8]
+// [";[[aa].bb]=0", "name_lookup", "undeclared_a", "aa", 4]
 // [";[[aa][0]]=0", "name_lookup", "undeclared_a", "aa", 4]
 // [";[aa()]=0", "name_lookup", "undeclared_a", "aa", 3]
+// [";[aa?0:0]=0", "name_lookup", "undeclared_a", "aa", 3]
 // [";[async]=0", "name_lookup", "undeclared_a", "async", 3]
 // ["aa", "name_lookup", "undeclared_a", "aa", 1]
 // ["async.aa()", "name_lookup", "undeclared_a", "async", 1]
 // ["class aa{}", "name_lookup", "undeclared_a", "aa", 7]
 // ["for([,aa]of 0){}", "name_lookup", "undeclared_a", "aa", 7]
+// ["for([aa]()of 0){}", "name_lookup", "undeclared_a", "aa", 6]
+// ["for([aa]?.bb of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["for([aa][0]of 0){}", "name_lookup", "undeclared_a", "aa", 6]
+// ["for([aa]``of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["for({aa=0}of 0){}", "name_lookup", "undeclared_a", "aa", 6]
+// ["for({aa}()of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["for({aa}=0;;){}", "name_lookup", "undeclared_a", "aa", 6]
+// ["for({aa}?.bb of 0){}", "name_lookup", "undeclared_a", "aa", 6]
+// ["for({aa}``of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["
 // function aa(){function bb(){}}
 // bb
@@ -10382,7 +10312,7 @@ function jslint_phase4_walk(state) {
             if (the_new !== undefined) {
 
 // PR-517 - deadcode-confirmed - A branch for 'new Function' never showed its
-// warning. Without option eval, <constant_Function> has already warned on the
+// warning. Without option eval, <constant_eval> has already warned on the
 // same 'Function' token, and <warn> drops a second warning on one token.
 //
 // deadcode-revive - Let a token carry more than one warning.
@@ -11185,12 +11115,10 @@ function jslint_phase4_walk(state) {
     preaction("unary", "~", pre_a_bitwise);
     preaction("variable", "(all)", pre_v_var);
 
-// Init block_stack, function_stack.
+// Phase 3 leaves only <token_global> in block_stack and function_stack.
 
-    block_stack.length = 0;
-    function_stack.length = 0;
-    scope_block = scope_block_push(token_global, false);
-    scope_function = scope_function_push(token_global, false);
+    scope_block = token_global;
+    scope_function = token_global;
 
 // Walk the token_tree.
 

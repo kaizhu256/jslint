@@ -1101,26 +1101,27 @@ await Promise.all(fixtureList.map(async function ([
         warn_at,
         warning_list
     } = state;
+
+// The methods that may be called on a literal, like '"".at(0)'.
+
+    const literal_method_dict = Object.assign(empty(), {
+        "(regexp)": ["exec", "test"],
+        "(string)": [
+            "at", "charCodeAt", "includes", "indexOf", "isWellFormed",
+            "match", "repeat", "replace", "toLowerCase", "toUpperCase",
+            "toWellFormed"
+        ],
+        "[": [
+            "at", "concat", "every", "filter", "find", "findIndex", "flat",
+            "flatMap", "forEach", "includes", "join", "map", "reduce",
+            "some", "toReversed", "toSorted"
+        ]
+    });
     let anon = "anonymous";     // The guessed name for anonymous functions.
     let mode_var;               // "var" if using var; "let" if using let.
     let scope_block;            // The current block-scope.
     let scope_function;         // The current function-scope.
-    let token_ii = 0;           // The index of the next token in &lt;token_list&gt;.
-    let token_now = token_global;       // The current token being examined in
-                                        // ... the parse.
-    let token_nxt = token_global;       // The next token to be examined in
-                                        // ... &lt;token_list&gt;.
-    let token_prv = token_global;       // The previous token examined.
-
-    function advance(id, match) {
-
-// Produce the next token.
-
-// Attempt to give helpful names to anonymous functions.
-
-        if (
-            token_now.identifier &amp;&amp;
-            token_now.id !== "function" &amp;&...
+    let token_ii = 0;           // The index of the next token in &lt;tok...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
