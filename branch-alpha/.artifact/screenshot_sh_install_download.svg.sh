@@ -9,5 +9,5 @@ printf '> #!/bin/sh
 
 echo "% Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                      Dload  Upload   Total   Spent    Left  Speed
-100  422k  100  422k    0     0   422k      0  0:00:01 --:--:--  0:00:01  422k"
+100  419k  100  419k    0     0   419k      0  0:00:01 --:--:--  0:00:01  419k"
 )
