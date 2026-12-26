@@ -1,6 +1,7 @@
 # Changelog
 
 # Todo
+- jslint - Review negative complexity of linting regexp.
 - jslint - Review infix-operator binding-powers.
 - jslint - Review negative complexity of switch-statement over if/else.
 - jslint-cli - Lint every file argument, as 'node jslint.mjs aa.mjs bb.mjs' now lints 'aa.mjs' and silently skips 'bb.mjs'.

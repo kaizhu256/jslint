@@ -1965,6 +1965,7 @@ export default Object.freeze(async function () {
                 "String(String.aa ?? (String.bb === String.cc));",
                 "String(String.raw`${String.aa === String.bb}`);",
                 "let aa = 0;\naa &&= String.aa === String.bb;\nString(aa);",
+                "let aa;\naa ??= \"aa\";\nString(aa);",
                 "let aa;\naa ??= String.aa === String.bb;\nString(aa);",
                 "let aa;\naa ||= String.aa === String.bb;\nString(aa);"
             ],
@@ -1990,6 +1991,7 @@ export default Object.freeze(async function () {
 // PR-xxx - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.
 
                 "String(String?.[0] || String[0]);",
+                "String(String?.in / 0);",
                 "delete String?.[0];",
                 "delete String?.aa;"
             ],

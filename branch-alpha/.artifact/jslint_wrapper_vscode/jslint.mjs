@@ -4568,7 +4568,14 @@ function jslint_phase2_lex(state) {
 
             warn("expected_a_before_b", token_prv, "0", ".");
         }
-        if (token_prv_expr.id === "." && the_token.identifier) {
+
+// PR-xxx - Bugfix - A keyword after '?.' is a name too, so the slash in
+// 'aa?.in / bb' is a division.
+
+// test_cause:
+// ["aa?.in/aa", "token_create", "(live)", "", 0]
+
+        if ([".", "?."].includes(token_prv_expr.id) && the_token.identifier) {
             the_token.dot = true;
         }
 
@@ -5116,7 +5123,10 @@ function jslint_phase3_parse(state) {
 
         const id = left.id;
         if (!(
-            left.identifier ||
+
+// PR-xxx - Bugfix - Warn 'new Aa?.()', a SyntaxError.
+
+            (left.identifier && !(left.id === "new" && right.optional)) ||
             left.arity === "ternary" ||
             (
                 left.arity === "binary" &&
@@ -5167,9 +5177,10 @@ function jslint_phase3_parse(state) {
         } else if (the_optional) {
 
 // PR-514 - Bugfix - An optional-chain is never an assignment target, so
-// 'aa?.bb.cc = 0' and 'aa?.[bb] = 0' are SyntaxErrors too.
+// 'aa?.bb.cc = 0' and 'aa?.[bb] = 0' are SyntaxErrors too, even in parens.
 
 // test_cause:
+// [";(aa?.[aa])=0", "check_mutation", "bad_assignment_a", "?.", 7]
 // ["aa?.[aa]=0", "check_mutation", "bad_assignment_a", "?.", 5]
 // ["aa?.aa.aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
 
@@ -5751,7 +5762,7 @@ function jslint_phase3_parse(state) {
     }
 
     function infix_grave(left) {
-        const the_optional = optional_chain(left);
+        const the_optional = !left.wrapped && optional_chain(left);
         const the_tick = prefix_tick(true);
         if (the_optional) {
 
@@ -5826,6 +5837,7 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // ["(aa+aa)()", "check_left", "unexpected_a", "(", 8]
 // ["0()", "check_left", "unexpected_a", "(", 2]
+// ["new aa?.()", "check_left", "unexpected_a", "(", 9]
 
             check_left(left, the_paren);
         }
@@ -5867,6 +5879,29 @@ function jslint_phase3_parse(state) {
             }
         }
         return the_paren;
+    }
+
+    function infix_ternary(left) {
+        const the_token = token_now;
+        let second;
+
+// PR-514 - Bugfix - Both branches are an AssignmentExpression in the spec, so
+// parse the second like the third. 'aa ? bb = 0 : cc' used to stop at '='.
+
+        second = parse_expression(10);
+        advance(":");
+        token_now.arity = "ternary";
+        the_token.arity = "ternary";
+        the_token.expression = [left, second, parse_expression(10)];
+        if (token_nxt.id !== ")") {
+
+// test_cause:
+// ["0?0:0", "infix_ternary", "use_open", "?", 2]
+// ["aa=0?aa=0:0", "infix_ternary", "use_open", "?", 5]
+
+            warn("use_open", the_token);
+        }
+        return the_token;
     }
 
     function infixr(bp, id) {
@@ -6126,33 +6161,30 @@ function jslint_phase3_parse(state) {
     function optional_chain(thing) {
 
 // PR-514 - This function will return the '?.' token, or the '[' or '(' token
-// marked <optional> after a '?.', of an unwrapped optional-chain ending at
-// <thing>. The spec forbids such a chain as an assignment target, the callee
-// of 'new' and the tag of a template.
+// marked <optional> after a '?.', of an optional-chain ending at <thing>. The
+// spec forbids such a chain as an assignment target, and unless wrapped, as the
+// callee of 'new' and the tag of a template.
 
-        while (thing && !thing.wrapped) {
-            if (thing.id === "?." || thing.optional === true) {
-                return thing;
-            }
-            if (thing.arity !== "binary") {
-                return;
-            }
-            switch (thing.id) {
-            case "(":
-            case "[":
-                thing = thing.expression[0];
-                break;
-            case ".":
-                thing = thing.expression;
-                break;
-            default:
+        while (thing.id !== "?." && !thing.optional) {
+            if (
+                thing.arity !== "binary" ||
+                !["(", ".", "["].includes(thing.id)
+            ) {
 
 // test_cause:
 // ["aa+aa=0", "optional_chain", "(live)", "", 0]
 
                 return;
             }
+            thing = thing.expression[0] || thing.expression;
+
+// Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
+
+            if (thing.wrapped) {
+                return;
+            }
         }
+        return thing;
     }
 
     function parse_comma_list(parse_item) {
@@ -7795,7 +7827,7 @@ function jslint_phase3_parse(state) {
                 right = syntax_dict[token_now.id].led_infix(right);
             }
         }
-        if (optional_chain(right)) {
+        if (!right.wrapped && optional_chain(right)) {
 
 // PR-514 - Bugfix - Rbp 160 lets an optional-chain into the callee, since '?.'
 // binds at 170.
@@ -9371,36 +9403,6 @@ function jslint_phase3_parse(state) {
         return the_symbol;
     }
 
-    function ternary(id1, id2) {
-
-// Create a ternary operator.
-
-        const the_symbol = symbol(id1, 30);
-        the_symbol.led_infix = function parse_ternary_led(left) {
-            const the_token = token_now;
-            let second;
-
-// PR-514 - Bugfix - Both branches are an AssignmentExpression in the spec, so
-// parse the second like the third. 'aa ? bb = 0 : cc' used to stop at '='.
-
-            second = parse_expression(10);
-            advance(id2);
-            token_now.arity = "ternary";
-            the_token.arity = "ternary";
-            the_token.expression = [left, second, parse_expression(10)];
-            if (token_nxt.id !== ")") {
-
-// test_cause:
-// ["0?0:0", "parse_ternary_led", "use_open", "?", 2]
-// ["aa=0?aa=0:0", "parse_ternary_led", "use_open", "?", 5]
-
-                warn("use_open", the_token);
-            }
-            return the_token;
-        };
-        return the_symbol;
-    }
-
 // Now we parse JavaScript.
 // Begin defining the language.
 
@@ -9465,6 +9467,7 @@ function jslint_phase3_parse(state) {
     infix(170, "=>", infix_fart_unwrapped);
     infix(170, "?.", infix_dot);
     infix(170, "[", infix_lbracket);
+    infix(30, "?", infix_ternary);
     infix(35, "??");
     infix(40, "||");
     infix(50, "&&");
@@ -9539,7 +9542,6 @@ function jslint_phase3_parse(state) {
     symbol("void");
     symbol("yield");
     symbol("}");
-    ternary("?", ":");
 
     scope_block = scope_block_push(token_global, true);
     scope_function = token_global;
@@ -9900,9 +9902,12 @@ function jslint_phase4_walk(state) {
             right = syntax_dict[thing.expression[1].id];
             if (
                 right &&
+
+// PR-xxx - Bugfix - Allow 'aa ??= "bb"', like 'aa = "bb"'.
+
+                !["&&=", "??=", "||="].includes(thing.id) &&
                 (
-                    right.id === "function" ||
-                    right.id === "=>" ||
+                    ["=>", "function"].includes(right.id) ||
                     (
                         right.constant &&
                         right.id !== "(number)" &&
@@ -10016,7 +10021,7 @@ function jslint_phase4_walk(state) {
 
 // PR-499 - Relax warning for ES2025-feature RegExp.escape().
 
-                if (!thing.name || thing.name.id !== "escape") {
+                if (thing.name.id !== "escape") {
 
 // test_cause:
 // ["aa=RegExp.aa", "post_b_binary", "weird_expression_a", ".", 10]
@@ -10086,26 +10091,6 @@ function jslint_phase4_walk(state) {
                 );
             }
 
-            if (thing.id === "??") {
-
-// PR-514 - Bugfix - An unwrapped '&&' or '||' operand of '??' is a SyntaxError,
-// since the spec's CoalesceExpression takes a BitwiseORExpression on each side.
-// '??' binds loosest of the three, so only a '??' node can hold one.
-
-                thing.expression.forEach(function (thang) {
-                    if (
-                        (thang.id === "&&" || thang.id === "||") &&
-                        !thang.wrapped
-                    ) {
-
-// test_cause:
-// ["aa&&bb??cc", "post_b_binary", "wrap_subexpression_a_b", "??", 3]
-// ["aa??bb||cc", "post_b_binary", "wrap_subexpression_a_b", "??", 7]
-
-                        warn("wrap_subexpression_a_b", thang, thang.id, "??");
-                    }
-                });
-            }
             if (
                 thing.expression[0].constant === true &&
                 right.constant === true
@@ -10141,7 +10126,11 @@ function jslint_phase4_walk(state) {
             is_weird(left) ||
             is_equal(left, right) ||
             left.constant === true ||
-            (thing.id === "&&" && right.constant === true)
+            (thing.id === "&&" && right.constant === true) ||
+
+// PR-xxx - Bugfix - Warn 'aa === bb ?? cc', since a boolean is never nullish.
+
+            (thing.id === "??" && relationop[left.id] === true)
         ) {
 
 // test_cause:
@@ -10157,6 +10146,7 @@ function jslint_phase4_walk(state) {
 // ["
 // aa=aa.function&&aa.function
 // ", "post_b_logical", "weird_condition_a", "&&", 15]
+// ["aa=aa<bb??0", "post_b_logical", "weird_condition_a", "??", 9]
 // ["aa=bb``&&bb``", "post_b_logical", "weird_condition_a", "&&", 8]
 // ["
 // aa=function aa(){}&&function aa(){}
@@ -10427,10 +10417,11 @@ function jslint_phase4_walk(state) {
     }
 
     function post_t_ternary(thing) {
+        const [test, yes, no] = thing.expression;
         if (
-            is_weird(thing.expression[0]) ||
-            thing.expression[0].constant === true ||
-            is_equal(thing.expression[1], thing.expression[2])
+            is_weird(test) ||
+            test.constant === true ||
+            is_equal(yes, no)
         ) {
 
 // test_cause:
@@ -10438,53 +10429,37 @@ function jslint_phase4_walk(state) {
 // ["let aa=(aa?`0`:`0`)", "post_t_ternary", "unexpected_a", "?", 11]
 
             warn("unexpected_a", thing);
-        } else if (is_equal(thing.expression[0], thing.expression[1])) {
+        } else if (is_equal(test, yes)) {
 
 // test_cause:
 // ["let aa;let bb=(aa?aa:0);", "post_t_ternary", "expected_a_b", "?", 18]
 
             warn("expected_a_b", thing, "||", "?");
-        } else if (is_equal(thing.expression[0], thing.expression[2])) {
+        } else if (is_equal(test, no)) {
 
 // test_cause:
 // ["let aa;let bb=(aa?0:aa);", "post_t_ternary", "expected_a_b", "?", 18]
 
             warn("expected_a_b", thing, "&&", "?");
-        } else if (
-            thing.expression[1].id === "true" &&
-            thing.expression[2].id === "false"
-        ) {
+        } else if (yes.id === "true" && no.id === "false") {
 
 // test_cause:
 // ["let aa;let bb=(aa?true:false);", "post_t_ternary", "expected_a_b", "?", 18]
 
             warn("expected_a_b", thing, "Boolean(...)", "?");
-        } else if (
-            thing.expression[1].id === "false" &&
-            thing.expression[2].id === "true"
-        ) {
+        } else if (yes.id === "false" && no.id === "true") {
 
 // test_cause:
 // ["let aa;let bb=(aa?false:true);", "post_t_ternary", "expected_a_b", "?", 18]
 
             warn("expected_a_b", thing, "!", "?");
-        } else if (
-            thing.expression[0].wrapped !== true &&
-            (
-                thing.expression[0].id === "||" ||
-                thing.expression[0].id === "&&"
-            )
-        ) {
+        } else if (!test.wrapped && ["&&", "??", "||"].includes(test.id)) {
 
 // test_cause:
 // ["(aa&&!aa?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
+// ["(aa??bb?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
 
-            warn(
-                "wrap_subexpression_a_b",
-                thing.expression[0],
-                thing.expression[0].id,
-                "?"
-            );
+            warn("wrap_subexpression_a_b", test, test.id, "?");
         }
     }
 
@@ -10675,6 +10650,28 @@ function jslint_phase4_walk(state) {
         warn("unexpected_a", thing);
     }
 
+    function pre_b_logical(thing) {
+        thing.expression.forEach(function (thang) {
+            if (
+                ["&&", "||"].includes(thang.id) &&
+                thang.id !== thing.id &&
+                !thang.wrapped
+            ) {
+
+// PR-514 - Bugfix - An unwrapped '&&' or '||' operand of '??' is a SyntaxError,
+// since the spec's CoalesceExpression takes a BitwiseORExpression on each side.
+// '??' binds loosest of the three, so only a '??' node can hold one.
+
+// test_cause:
+// ["0&&0||0", "pre_b_logical", "wrap_subexpression_a_b", "||", 2]
+// ["aa&&bb??cc", "pre_b_logical", "wrap_subexpression_a_b", "??", 3]
+// ["aa??bb||cc", "pre_b_logical", "wrap_subexpression_a_b", "??", 7]
+
+                warn("wrap_subexpression_a_b", thang, thang.id, thing.id);
+            }
+        });
+    }
+
     function pre_b_noteq(thing) {
 
 // test_cause:
@@ -10691,18 +10688,6 @@ function jslint_phase4_walk(state) {
 
             warn("unexpected_a", thing);
         }
-    }
-
-    function pre_b_or(thing) {
-        thing.expression.forEach(function (thang) {
-            if (thang.id === "&&" && !thang.wrapped) {
-
-// test_cause:
-// ["0&&0||0", "pre_b_or", "wrap_subexpression_a_b", "||", 2]
-
-                warn("wrap_subexpression_a_b", thang, "&&", "||");
-            }
-        });
     }
 
     function pre_s_for(thing) {
@@ -10951,10 +10936,11 @@ function jslint_phase4_walk(state) {
     preaction("binary", "(all)", pre_b_binary);
     preaction("binary", "==", pre_b_eqeq);
     preaction("binary", "=>", pre_s_function);
+    preaction("binary", "??", pre_b_logical);
     preaction("binary", "in", pre_b_in);
     preaction("binary", "instanceof", pre_b_instanceof);
     preaction("binary", "of", pre_b_of);
-    preaction("binary", "||", pre_b_or);
+    preaction("binary", "||", pre_b_logical);
     preaction("statement", "for", pre_s_for);
     preaction("statement", "function", pre_s_function);
     preaction("unary", "function", pre_s_function);
@@ -11305,12 +11291,8 @@ function jslint_phase5_whitage(state) {
             return;
         }
         if (
-            left.id === "." ||
-            left.id === "?." ||
-            left.id === "..." ||
-            right.id === "," ||
-            right.id === ";" ||
-            right.id === ":" ||
+            [".", "...", "?."].includes(left.id) ||
+            [",", ":", ";"].includes(right.id) ||
             (
                 right.arity === "binary" &&
                 (right.id === "(" || right.id === "[")
@@ -11394,15 +11376,10 @@ function jslint_phase5_whitage(state) {
         }
         if (
             left.arity === "ternary" ||
-            left.id === "case" ||
-            left.id === "catch" ||
-            left.id === "else" ||
-            left.id === "finally" ||
-            left.id === "while" ||
-            left.id === "await" ||
-            right.id === "catch" ||
-            right.id === "else" ||
-            right.id === "finally" ||
+            [
+                "await", "case", "catch", "else", "finally", "while"
+            ].includes(left.id) ||
+            ["catch", "else", "finally"].includes(right.id) ||
             (right.id === "while" && !right.statement) ||
             (left.id === ")" && right.id === "{")
         ) {
