@@ -5073,6 +5073,10 @@ function jslint_phase3_parse(state) {
             warn("unexpected_a", the_await);
         }
         if (scope_function.async === 1) {
+
+// test_cause:
+// ["async()=>{for await(aa of aa){}}", "check_await", "(live)", "", 0]
+
             scope_function.async = 2;
         }
     }
@@ -5397,25 +5401,26 @@ function jslint_phase3_parse(state) {
         }
     }
 
-    function check_shorthand(name, value) {
+    function check_shorthand(the_colon, name, value) {
 
-// This function will warn '{aa: aa}', since '{aa}' is shorter.
+// This function will warn '{aa: aa}', since '{aa}' is shorter. It warns at
+// <the_colon>, so <value> can still have a warning of its own.
 
 // PR-xxx - Warn '{aa: aa}' in a destructuring-pattern, like in an
 // object-literal.
 
         if (
+            the_colon &&
             name.identifier &&
-            name !== value &&
             name.id === value.id &&
             name.id !== "function"
         ) {
 
 // test_cause:
-// ["aa={aa:aa}", "check_shorthand", "unexpected_a", ": aa", 8]
-// ["let{aa:aa}=0", "check_shorthand", "unexpected_a", ": aa", 8]
+// ["aa={aa:aa}", "check_shorthand", "unexpected_a", ": aa", 7]
+// ["let{aa:aa}=0", "check_shorthand", "unexpected_a", ": aa", 7]
 
-            warn("unexpected_a", value, ": " + name.id);
+            warn("unexpected_a", the_colon, ": " + name.id);
         }
     }
 
@@ -6827,6 +6832,7 @@ function jslint_phase3_parse(state) {
             let is_member = false;
             let key;
             let name;
+            let the_colon;
             let value;
             if (is_ellipsis) {
                 advance("...");
@@ -6873,6 +6879,7 @@ function jslint_phase3_parse(state) {
 // ["let{aa:{aa}}=0", "name_parse", "(live)", "", 0]
 
                     advance(":");
+                    the_colon = token_now;
                     the_destructure.open = true;
                     name = token_nxt;
                 }
@@ -6954,7 +6961,7 @@ function jslint_phase3_parse(state) {
 
                         true                // assigned
                     );
-                    check_shorthand(key, name);
+                    check_shorthand(the_colon, key, name);
                     sub_list.push(name);
                 }
             }
@@ -7384,10 +7391,10 @@ function jslint_phase3_parse(state) {
                 syntax_dict[token_nxt.id] &&
                 syntax_dict[token_nxt.id].fud_stmt &&
 
-// PR-xxx - Allow async and import to start an expression, like
-// '() => async () => 0' and '() => import("aa")'.
+// PR-xxx - Allow a keyword that can also start an expression, like
+// '() => async () => 0', 'async () => await aa' and '() => import("aa")'.
 
-                token_nxt.id !== "async" &&
+                !syntax_dict[token_nxt.id].nud_prefix &&
                 token_nxt.id !== "import"
             ) {
 
@@ -7401,6 +7408,13 @@ function jslint_phase3_parse(state) {
                     "=>"
                 );
             }
+
+// test_cause:
+// ["()=>async()=>0", "prefix_function", "(live)", "", 0]
+// ["()=>function(){}", "prefix_function", "(live)", "", 0]
+// ["()=>import(aa)", "prefix_function", "(live)", "", 0]
+// ["async()=>await aa", "prefix_function", "(live)", "", 0]
+
             the_function.expression = parse_expression(0);
         } else if (mode_fart) {
 
@@ -7535,6 +7549,7 @@ function jslint_phase3_parse(state) {
             let full;
             let id;
             let name = token_nxt;
+            let the_colon;
             let value;
             if (!name.identifier && name.id === "`") {
 
@@ -7690,8 +7705,9 @@ function jslint_phase3_parse(state) {
 // ["aa={\"aa\":0}", "property_parse", "(live)", "", 0]
 
                 advance(":");
+                the_colon = token_now;
                 value = parse_expression(0);
-                check_shorthand(name, value);
+                check_shorthand(the_colon, name, value);
             }
             value.name_alias = name;
             return value;
@@ -9766,8 +9782,8 @@ function jslint_phase4_walk(state) {
 
 // PR-510 - deadcode-confirmed - Both callers pass a token already known to be
 // a variable. <pre_v_var> is registered as a preaction on arity "variable",
-// and <post_a_assignment> walks an assignment token's <name_list>, which only
-// <name_declare> calls with role "variable" fill. That role sets <arity>.
+// and <post_a_assignment> walks an assignment token's <name_list>, where
+// <prefix_destructure_assignment> keeps only tokens of arity "variable".
 //
 // deadcode-revive - <name_declare> pushes into the list it is given before
 // it checks the role, so a list built under another role holds names with no
