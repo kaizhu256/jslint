@@ -1313,10 +1313,10 @@ function jslint(
         );
     }
 
-    function is_weird(thing) {
+    function is_weird({arity, id}) {
         return (
-            ["(regexp)", "=>", "function", "{"].includes(thing.id) ||
-            (thing.id === "[" && thing.arity === "unary")
+            ["(regexp)", "=>", "function", "{"].includes(id) ||
+            (id === "[" && arity === "unary")
         );
     }
 
