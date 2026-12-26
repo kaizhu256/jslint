@@ -1691,7 +1691,7 @@ body {
 <pre><span class="lineno"><a href="#line_1526" id="line_1526"> 1526.</a></span><span class="count                ">      6</span><span>                    return source;</span></pre>
 <pre><span class="lineno"><a href="#line_1527" id="line_1527"> 1527.</a></span><span class="count                ">      6</span><span>                }),</span></pre>
 <pre><span class="lineno"><a href="#line_1528" id="line_1528"> 1528.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1529" id="line_1529"> 1529.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow member-targets in destructuring-assignment.</span></pre>
+<pre><span class="lineno"><a href="#line_1529" id="line_1529"> 1529.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow member-targets in destructuring-assignment.</span></pre>
 <pre><span class="lineno"><a href="#line_1530" id="line_1530"> 1530.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1531" id="line_1531"> 1531.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_1532" id="line_1532"> 1532.</a></span><span class="count                ">      1</span><span>let aa = [0, 1];</span></pre>
@@ -1708,7 +1708,7 @@ body {
 <pre><span class="lineno"><a href="#line_1543" id="line_1543"> 1543.</a></span><span class="count                ">      1</span><span>bb();</span></pre>
 <pre><span class="lineno"><a href="#line_1544" id="line_1544"> 1544.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_1545" id="line_1545"> 1545.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1546" id="line_1546"> 1546.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow string and computed property-names in destructuring.</span></pre>
+<pre><span class="lineno"><a href="#line_1546" id="line_1546"> 1546.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow string and computed property-names in destructuring.</span></pre>
 <pre><span class="lineno"><a href="#line_1547" id="line_1547"> 1547.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1548" id="line_1548"> 1548.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_1549" id="line_1549"> 1549.</a></span><span class="count                ">      1</span><span>let aa = function (bb, {</span></pre>
@@ -1720,7 +1720,7 @@ body {
 <pre><span class="lineno"><a href="#line_1555" id="line_1555"> 1555.</a></span><span class="count                ">      1</span><span>aa();</span></pre>
 <pre><span class="lineno"><a href="#line_1556" id="line_1556"> 1556.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_1557" id="line_1557"> 1557.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1558" id="line_1558"> 1558.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow a default on any target, and read a name declared before it.</span></pre>
+<pre><span class="lineno"><a href="#line_1558" id="line_1558"> 1558.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow a default on any target, and read a name declared before it.</span></pre>
 <pre><span class="lineno"><a href="#line_1559" id="line_1559"> 1559.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1560" id="line_1560"> 1560.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_1561" id="line_1561"> 1561.</a></span><span class="count                ">      1</span><span>let aa = function ({</span></pre>
@@ -1735,7 +1735,7 @@ body {
 <pre><span class="lineno"><a href="#line_1570" id="line_1570"> 1570.</a></span><span class="count                ">      1</span><span>aa();</span></pre>
 <pre><span class="lineno"><a href="#line_1571" id="line_1571"> 1571.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_1572" id="line_1572"> 1572.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1573" id="line_1573"> 1573.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow computed property-name in destructuring-assignment.</span></pre>
+<pre><span class="lineno"><a href="#line_1573" id="line_1573"> 1573.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow computed property-name in destructuring-assignment.</span></pre>
 <pre><span class="lineno"><a href="#line_1574" id="line_1574"> 1574.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1575" id="line_1575"> 1575.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_1576" id="line_1576"> 1576.</a></span><span class="count                ">      1</span><span>let aa = {};</span></pre>
@@ -1747,7 +1747,7 @@ body {
 <pre><span class="lineno"><a href="#line_1582" id="line_1582"> 1582.</a></span><span class="count                ">      1</span><span>aa(bb);</span></pre>
 <pre><span class="lineno"><a href="#line_1583" id="line_1583"> 1583.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_1584" id="line_1584"> 1584.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1585" id="line_1585"> 1585.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow object-destructuring-assignment.</span></pre>
+<pre><span class="lineno"><a href="#line_1585" id="line_1585"> 1585.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow object-destructuring-assignment.</span></pre>
 <pre><span class="lineno"><a href="#line_1586" id="line_1586"> 1586.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1587" id="line_1587"> 1587.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_1588" id="line_1588"> 1588.</a></span><span class="count                ">      1</span><span>let aa = {};</span></pre>
@@ -1790,7 +1790,7 @@ body {
 <pre><span class="lineno"><a href="#line_1625" id="line_1625"> 1625.</a></span><span class="count                ">      1</span><span>aa();</span></pre>
 <pre><span class="lineno"><a href="#line_1626" id="line_1626"> 1626.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_1627" id="line_1627"> 1627.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1628" id="line_1628"> 1628.</a></span><span class="count                ">      1</span><span>// PR-xxx - Bugfix - Order a declaration by its first name in the source, 'cc',</span></pre>
+<pre><span class="lineno"><a href="#line_1628" id="line_1628"> 1628.</a></span><span class="count                ">      1</span><span>// PR-522 - Bugfix - Order a declaration by its first name in the source, 'cc',</span></pre>
 <pre><span class="lineno"><a href="#line_1629" id="line_1629"> 1629.</a></span><span class="count                ">      1</span><span>// not by its first nested name 'aa'.</span></pre>
 <pre><span class="lineno"><a href="#line_1630" id="line_1630"> 1630.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1631" id="line_1631"> 1631.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
@@ -2124,7 +2124,7 @@ body {
 <pre><span class="lineno"><a href="#line_1959" id="line_1959"> 1959.</a></span><span class="count                ">      1</span><span>            ],</span></pre>
 <pre><span class="lineno"><a href="#line_1960" id="line_1960"> 1960.</a></span><span class="count                ">      1</span><span>            nullish: [</span></pre>
 <pre><span class="lineno"><a href="#line_1961" id="line_1961"> 1961.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1962" id="line_1962"> 1962.</a></span><span class="count                ">      1</span><span>// PR-xxx - Bugfix - Allow comparison beside '??', and in logical-assignment and</span></pre>
+<pre><span class="lineno"><a href="#line_1962" id="line_1962"> 1962.</a></span><span class="count                ">      1</span><span>// PR-522 - Bugfix - Allow comparison beside '??', and in logical-assignment and</span></pre>
 <pre><span class="lineno"><a href="#line_1963" id="line_1963"> 1963.</a></span><span class="count                ">      1</span><span>// tagged-template, like '||', '=' and call.</span></pre>
 <pre><span class="lineno"><a href="#line_1964" id="line_1964"> 1964.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1965" id="line_1965"> 1965.</a></span><span class="count                ">      1</span><span>                "String(String.aa ?? (String.bb === String.cc));",</span></pre>
@@ -2155,7 +2155,7 @@ body {
 <pre><span class="lineno"><a href="#line_1990" id="line_1990"> 1990.</a></span><span class="count                ">      1</span><span>                "String((String?.aa)``);",</span></pre>
 <pre><span class="lineno"><a href="#line_1991" id="line_1991"> 1991.</a></span><span class="count                ">      1</span><span>                "String().aa?.bb?.cc();",</span></pre>
 <pre><span class="lineno"><a href="#line_1992" id="line_1992"> 1992.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1993" id="line_1993"> 1993.</a></span><span class="count                ">      1</span><span>// PR-xxx - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.</span></pre>
+<pre><span class="lineno"><a href="#line_1993" id="line_1993"> 1993.</a></span><span class="count                ">      1</span><span>// PR-522 - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.</span></pre>
 <pre><span class="lineno"><a href="#line_1994" id="line_1994"> 1994.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1995" id="line_1995"> 1995.</a></span><span class="count                ">      1</span><span>                "String(String?.[0] || String[0]);",</span></pre>
 <pre><span class="lineno"><a href="#line_1996" id="line_1996"> 1996.</a></span><span class="count                ">      1</span><span>                "String(String?.in / 0);",</span></pre>
@@ -2335,7 +2335,7 @@ body {
 <pre><span class="lineno"><a href="#line_2170" id="line_2170"> 2170.</a></span><span class="count                ">      1</span><span>}</span></pre>
 <pre><span class="lineno"><a href="#line_2171" id="line_2171"> 2171.</a></span><span class="count                ">      1</span><span>                `),</span></pre>
 <pre><span class="lineno"><a href="#line_2172" id="line_2172"> 2172.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2173" id="line_2173"> 2173.</a></span><span class="count                ">      1</span><span>// PR-xxx - Allow destructured catch-variable, and walk its default.</span></pre>
+<pre><span class="lineno"><a href="#line_2173" id="line_2173"> 2173.</a></span><span class="count                ">      1</span><span>// PR-522 - Allow destructured catch-variable, and walk its default.</span></pre>
 <pre><span class="lineno"><a href="#line_2174" id="line_2174"> 2174.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2175" id="line_2175"> 2175.</a></span><span class="count                ">      1</span><span>                (`</span></pre>
 <pre><span class="lineno"><a href="#line_2176" id="line_2176"> 2176.</a></span><span class="count                ">      1</span><span>try {</span></pre>
@@ -2636,7 +2636,7 @@ body {
 <pre><span class="lineno"><a href="#line_2471" id="line_2471"> 2471.</a></span><span class="count                ">      4</span><span>            ).replace((/&lt;dl&gt;/g), "\n&lt;dl&gt;");</span></pre>
 <pre><span class="lineno"><a href="#line_2472" id="line_2472"> 2472.</a></span><span class="count                ">      4</span><span>        }</span></pre>
 <pre><span class="lineno"><a href="#line_2473" id="line_2473"> 2473.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2474" id="line_2474"> 2474.</a></span><span class="count                ">      1</span><span>// PR-xxx - The report lists parameter names only, not the defaults kept</span></pre>
+<pre><span class="lineno"><a href="#line_2474" id="line_2474"> 2474.</a></span><span class="count                ">      1</span><span>// PR-522 - The report lists parameter names only, not the defaults kept</span></pre>
 <pre><span class="lineno"><a href="#line_2475" id="line_2475"> 2475.</a></span><span class="count                ">      1</span><span>// beside them in &lt;name_list&gt;.</span></pre>
 <pre><span class="lineno"><a href="#line_2476" id="line_2476"> 2476.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2477" id="line_2477"> 2477.</a></span><span class="count                ">      1</span><span>        assertOrThrow(</span></pre>
@@ -2646,7 +2646,7 @@ body {
 <pre><span class="lineno"><a href="#line_2481" id="line_2481"> 2481.</a></span><span class="count                ">      1</span><span>            "Expected parameters 'bb, cc'."</span></pre>
 <pre><span class="lineno"><a href="#line_2482" id="line_2482"> 2482.</a></span><span class="count                ">      1</span><span>        );</span></pre>
 <pre><span class="lineno"><a href="#line_2483" id="line_2483"> 2483.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2484" id="line_2484"> 2484.</a></span><span class="count                ">      1</span><span>// PR-xxx - The report lists a destructured catch-variable as an exception.</span></pre>
+<pre><span class="lineno"><a href="#line_2484" id="line_2484"> 2484.</a></span><span class="count                ">      1</span><span>// PR-522 - The report lists a destructured catch-variable as an exception.</span></pre>
 <pre><span class="lineno"><a href="#line_2485" id="line_2485"> 2485.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2486" id="line_2486"> 2486.</a></span><span class="count                ">      1</span><span>        assertOrThrow(</span></pre>
 <pre><span class="lineno"><a href="#line_2487" id="line_2487"> 2487.</a></span><span class="count                ">      1</span><span>            reportFunction(String(`</span></pre>
@@ -3035,7 +3035,7 @@ body {
 <pre><span class="lineno"><a href="#line_2870" id="line_2870"> 2870.</a></span><span class="count                ">      1</span><span>        "test empty-pattern handling-behavior"</span></pre>
 <pre><span class="lineno"><a href="#line_2871" id="line_2871"> 2871.</a></span><span class="count                ">      1</span><span>    ), function () {</span></pre>
 <pre><span class="lineno"><a href="#line_2872" id="line_2872"> 2872.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2873" id="line_2873"> 2873.</a></span><span class="count                ">      1</span><span>// PR-xxx - An empty pattern has no name to order, before or after a named one.</span></pre>
+<pre><span class="lineno"><a href="#line_2873" id="line_2873"> 2873.</a></span><span class="count                ">      1</span><span>// PR-522 - An empty pattern has no name to order, before or after a named one.</span></pre>
 <pre><span class="lineno"><a href="#line_2874" id="line_2874"> 2874.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2875" id="line_2875"> 2875.</a></span><span class="count                ">      1</span><span>        [</span></pre>
 <pre><span class="lineno"><a href="#line_2876" id="line_2876"> 2876.</a></span><span class="count                ">      1</span><span>            "let zz = 0;\nlet {} = zz;",</span></pre>

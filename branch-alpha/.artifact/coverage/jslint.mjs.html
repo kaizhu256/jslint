@@ -1466,7 +1466,7 @@ body {
 <pre><span class="lineno"><a href="#line_1301" id="line_1301"> 1301.</a></span><span class="count                ">   1775</span><span>            aa.id !== "(" &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_1302" id="line_1302"> 1302.</a></span><span class="count                ">   1675</span><span>            aa.arity !== "assignment" &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_1303" id="line_1303"> 1303.</a></span><span class="count                ">   1674</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_1304" id="line_1304"> 1304.</a></span><span class="count                ">   1674</span><span>// PR-xxx - Bugfix - Compare names by &lt;id&gt;, so a property named function is not</span></pre>
+<pre><span class="lineno"><a href="#line_1304" id="line_1304"> 1304.</a></span><span class="count                ">   1674</span><span>// PR-522 - Bugfix - Compare names by &lt;id&gt;, so a property named function is not</span></pre>
 <pre><span class="lineno"><a href="#line_1305" id="line_1305"> 1305.</a></span><span class="count                ">   1674</span><span>// weird, and compare &lt;optional&gt;, so 'aa[bb]' does not equal 'aa?.[bb]'.</span></pre>
 <pre><span class="lineno"><a href="#line_1306" id="line_1306"> 1306.</a></span><span class="count                ">   1674</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_1307" id="line_1307"> 1307.</a></span><span class="count                ">   1674</span><span>            aa.name?.id === bb.name?.id &amp;&amp;</span></pre>
@@ -4734,7 +4734,7 @@ body {
 <pre><span class="lineno"><a href="#line_4569" id="line_4569"> 4569.</a></span><span class="count                ">      5</span><span>            warn("expected_a_before_b", token_prv, "0", ".");</span></pre>
 <pre><span class="lineno"><a href="#line_4570" id="line_4570"> 4570.</a></span><span class="count                ">      5</span><span>        }</span></pre>
 <pre><span class="lineno"><a href="#line_4571" id="line_4571"> 4571.</a></span><span class="count                "> 296175</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4572" id="line_4572"> 4572.</a></span><span class="count                "> 296175</span><span>// PR-xxx - Bugfix - A keyword after '?.' is a name too, so the slash in</span></pre>
+<pre><span class="lineno"><a href="#line_4572" id="line_4572"> 4572.</a></span><span class="count                "> 296175</span><span>// PR-522 - Bugfix - A keyword after '?.' is a name too, so the slash in</span></pre>
 <pre><span class="lineno"><a href="#line_4573" id="line_4573"> 4573.</a></span><span class="count                "> 296175</span><span>// 'aa?.in / bb' is a division.</span></pre>
 <pre><span class="lineno"><a href="#line_4574" id="line_4574"> 4574.</a></span><span class="count                "> 296175</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_4575" id="line_4575"> 4575.</a></span><span class="count                "> 296175</span><span>// test_cause:</span></pre>
@@ -4813,7 +4813,7 @@ body {
 <pre><span class="lineno"><a href="#line_4648" id="line_4648"> 4648.</a></span><span class="count                ">     65</span><span>            break;</span></pre>
 <pre><span class="lineno"><a href="#line_4649" id="line_4649"> 4649.</a></span><span class="count                ">  12562</span><span>        case "}":</span></pre>
 <pre><span class="lineno"><a href="#line_4650" id="line_4650"> 4650.</a></span><span class="count                ">  12562</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4651" id="line_4651"> 4651.</a></span><span class="count                ">  12562</span><span>// PR-xxx - A dangling '}' closes nothing, so forget the last opener. Else</span></pre>
+<pre><span class="lineno"><a href="#line_4651" id="line_4651"> 4651.</a></span><span class="count                ">  12562</span><span>// PR-522 - A dangling '}' closes nothing, so forget the last opener. Else</span></pre>
 <pre><span class="lineno"><a href="#line_4652" id="line_4652"> 4652.</a></span><span class="count                ">  12562</span><span>// 'let bb} = aa' marked an earlier, closed '{' as a pattern.</span></pre>
 <pre><span class="lineno"><a href="#line_4653" id="line_4653"> 4653.</a></span><span class="count                ">  12562</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_4654" id="line_4654"> 4654.</a></span><span class="count                ">  12562</span><span>            opener_popped = empty();</span></pre>
@@ -4827,7 +4827,7 @@ body {
 <pre><span class="lineno"><a href="#line_4662" id="line_4662"> 4662.</a></span><span class="count                ">     51</span><span>            opener_popped.fart = the_token;</span></pre>
 <pre><span class="lineno"><a href="#line_4663" id="line_4663"> 4663.</a></span><span class="count                ">     51</span><span>            break;</span></pre>
 <pre><span class="lineno"><a href="#line_4664" id="line_4664"> 4664.</a></span><span class="count                "> 296175</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4665" id="line_4665"> 4665.</a></span><span class="count                "> 296175</span><span>// PR-xxx - Mark the '{' of '{aa}.bb', since it starts an expression, not a</span></pre>
+<pre><span class="lineno"><a href="#line_4665" id="line_4665"> 4665.</a></span><span class="count                "> 296175</span><span>// PR-522 - Mark the '{' of '{aa}.bb', since it starts an expression, not a</span></pre>
 <pre><span class="lineno"><a href="#line_4666" id="line_4666"> 4666.</a></span><span class="count                "> 296175</span><span>// destructuring-pattern.</span></pre>
 <pre><span class="lineno"><a href="#line_4667" id="line_4667"> 4667.</a></span><span class="count                "> 296175</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_4668" id="line_4668"> 4668.</a></span><span class="count                ">     20</span><span>        case "] (":</span></pre>
@@ -5108,7 +5108,7 @@ body {
 <pre><span class="lineno"><a href="#line_4943" id="line_4943"> 4943.</a></span><span class="count                ">      4</span><span>                warn("unexpected_a", right);</span></pre>
 <pre><span class="lineno"><a href="#line_4944" id="line_4944"> 4944.</a></span><span class="count                ">   5404</span><span>            }</span></pre>
 <pre><span class="lineno"><a href="#line_4945" id="line_4945"> 4945.</a></span><span class="count                ">   5404</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4946" id="line_4946"> 4946.</a></span><span class="count                ">   5404</span><span>// PR-xxx - Bugfix - Only '=' takes a pattern, whose targets &lt;name_parse&gt; has</span></pre>
+<pre><span class="lineno"><a href="#line_4946" id="line_4946"> 4946.</a></span><span class="count                ">   5404</span><span>// PR-522 - Bugfix - Only '=' takes a pattern, whose targets &lt;name_parse&gt; has</span></pre>
 <pre><span class="lineno"><a href="#line_4947" id="line_4947"> 4947.</a></span><span class="count                ">   5404</span><span>// checked. '[aa] += bb' and '([aa]) = bb' are SyntaxErrors.</span></pre>
 <pre><span class="lineno"><a href="#line_4948" id="line_4948"> 4948.</a></span><span class="count                ">   5404</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_4949" id="line_4949"> 4949.</a></span><span class="count                ">   5404</span><span>            if (the_token.name_list === undefined) {</span></pre>
@@ -5513,10 +5513,10 @@ body {
 <pre><span class="lineno"><a href="#line_5348" id="line_5348"> 5348.</a></span><span class="count                ">   2835</span><span>        }</span></pre>
 <pre><span class="lineno"><a href="#line_5349" id="line_5349"> 5349.</a></span><span class="count                ">   6827</span><span>        function name_first({name_list}) {</span></pre>
 <pre><span class="lineno"><a href="#line_5350" id="line_5350"> 5350.</a></span><span class="count                ">   6827</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_5351" id="line_5351"> 5351.</a></span><span class="count                ">   6827</span><span>// PR-xxx - This function will return the id of the first name declared, past</span></pre>
+<pre><span class="lineno"><a href="#line_5351" id="line_5351"> 5351.</a></span><span class="count                ">   6827</span><span>// PR-522 - This function will return the id of the first name declared, past</span></pre>
 <pre><span class="lineno"><a href="#line_5352" id="line_5352"> 5352.</a></span><span class="count                ">   6827</span><span>// any default that comes before it in &lt;name_list&gt;, or undefined for '{} = aa'.</span></pre>
 <pre><span class="lineno"><a href="#line_5353" id="line_5353"> 5353.</a></span><span class="count                ">   6827</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_5354" id="line_5354"> 5354.</a></span><span class="count                ">   6827</span><span>// PR-xxx - Bugfix - A statement '(let);' has no &lt;name_list&gt;.</span></pre>
+<pre><span class="lineno"><a href="#line_5354" id="line_5354"> 5354.</a></span><span class="count                ">   6827</span><span>// PR-522 - Bugfix - A statement '(let);' has no &lt;name_list&gt;.</span></pre>
 <pre><span class="lineno"><a href="#line_5355" id="line_5355"> 5355.</a></span><span class="count                ">   6827</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_5356" id="line_5356"> 5356.</a></span><span class="count                ">   6827</span><span>// test_cause:</span></pre>
 <pre><span class="lineno"><a href="#line_5357" id="line_5357"> 5357.</a></span><span class="count                ">   6827</span><span>// ["let aa;(let)", "name_first", "(live)", "", 0]</span></pre>
@@ -5546,7 +5546,7 @@ body {
 <pre><span class="lineno"><a href="#line_5381" id="line_5381"> 5381.</a></span><span class="count                ">   5283</span><span>// This function will warn '{aa: aa}', since '{aa}' is shorter. It warns at</span></pre>
 <pre><span class="lineno"><a href="#line_5382" id="line_5382"> 5382.</a></span><span class="count                ">   5283</span><span>// &lt;the_colon&gt;, so &lt;value&gt; can still have a warning of its own.</span></pre>
 <pre><span class="lineno"><a href="#line_5383" id="line_5383"> 5383.</a></span><span class="count                ">   5283</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_5384" id="line_5384"> 5384.</a></span><span class="count                ">   5283</span><span>// PR-xxx - Warn '{aa: aa}' in a destructuring-pattern, like in an</span></pre>
+<pre><span class="lineno"><a href="#line_5384" id="line_5384"> 5384.</a></span><span class="count                ">   5283</span><span>// PR-522 - Warn '{aa: aa}' in a destructuring-pattern, like in an</span></pre>
 <pre><span class="lineno"><a href="#line_5385" id="line_5385"> 5385.</a></span><span class="count                ">   5283</span><span>// object-literal.</span></pre>
 <pre><span class="lineno"><a href="#line_5386" id="line_5386"> 5386.</a></span><span class="count                ">   5283</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_5387" id="line_5387"> 5387.</a></span><span class="count                ">   5283</span><span>        if (</span></pre>
@@ -5889,7 +5889,7 @@ body {
 <pre><span class="lineno"><a href="#line_5724" id="line_5724"> 5724.</a></span><span class="count                ">      6</span><span>            return stop("expected_identifier_a", name);</span></pre>
 <pre><span class="lineno"><a href="#line_5725" id="line_5725"> 5725.</a></span><span class="count                ">  13254</span><span>        }</span></pre>
 <pre><span class="lineno"><a href="#line_5726" id="line_5726"> 5726.</a></span><span class="count                ">  13254</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_5727" id="line_5727"> 5727.</a></span><span class="count                ">  13254</span><span>// PR-xxx - Warn 'aa.hasOwnProperty(bb)', which fails on an object without a</span></pre>
+<pre><span class="lineno"><a href="#line_5727" id="line_5727"> 5727.</a></span><span class="count                ">  13254</span><span>// PR-522 - Warn 'aa.hasOwnProperty(bb)', which fails on an object without a</span></pre>
 <pre><span class="lineno"><a href="#line_5728" id="line_5728"> 5728.</a></span><span class="count                ">  13254</span><span>// prototype, or with its own property of that name.</span></pre>
 <pre><span class="lineno"><a href="#line_5729" id="line_5729"> 5729.</a></span><span class="count                ">  13254</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_5730" id="line_5730"> 5730.</a></span><span class="count                ">  13254</span><span>        if (name.id === "hasOwnProperty") {</span></pre>
@@ -6800,11 +6800,11 @@ body {
 <pre><span class="lineno"><a href="#line_6635" id="line_6635"> 6635.</a></span><span class="count                ">  12299</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6636" id="line_6636"> 6636.</a></span><span class="count                ">  12299</span><span>            !(the_symbol.id === "import" &amp;&amp; token_nxt.id === "(") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6637" id="line_6637"> 6637.</a></span><span class="count                ">  12298</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6638" id="line_6638"> 6638.</a></span><span class="count                ">  12298</span><span>// PR-xxx - Allow variable named async to start a statement, like 'async.aa();'.</span></pre>
+<pre><span class="lineno"><a href="#line_6638" id="line_6638"> 6638.</a></span><span class="count                ">  12298</span><span>// PR-522 - Allow variable named async to start a statement, like 'async.aa();'.</span></pre>
 <pre><span class="lineno"><a href="#line_6639" id="line_6639"> 6639.</a></span><span class="count                ">  12298</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6640" id="line_6640"> 6640.</a></span><span class="count                ">  12298</span><span>            !(the_symbol.id === "async" &amp;&amp; token_nxt.id !== "function") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6641" id="line_6641"> 6641.</a></span><span class="count                ">  12291</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6642" id="line_6642"> 6642.</a></span><span class="count                ">  12291</span><span>// PR-xxx - Allow 'for ({aa} = bb; ...)', where '{' cannot start a block.</span></pre>
+<pre><span class="lineno"><a href="#line_6642" id="line_6642"> 6642.</a></span><span class="count                ">  12291</span><span>// PR-522 - Allow 'for ({aa} = bb; ...)', where '{' cannot start a block.</span></pre>
 <pre><span class="lineno"><a href="#line_6643" id="line_6643"> 6643.</a></span><span class="count                ">  12291</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6644" id="line_6644"> 6644.</a></span><span class="count                ">  12291</span><span>            !(first.for_init &amp;&amp; first.id === "{")</span></pre>
 <pre><span class="lineno"><a href="#line_6645" id="line_6645"> 6645.</a></span><span class="count                ">  12289</span><span>        ) {</span></pre>
@@ -6821,7 +6821,7 @@ body {
 <pre><span class="lineno"><a href="#line_6656" id="line_6656"> 6656.</a></span><span class="count                ">  11390</span><span>                the_statement.wrapped &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6657" id="line_6657"> 6657.</a></span><span class="count                ">  11390</span><span>                the_statement.id !== "(" &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6658" id="line_6658"> 6658.</a></span><span class="count                ">  11390</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6659" id="line_6659"> 6659.</a></span><span class="count                ">  11390</span><span>// PR-xxx - Allow object-destructuring-assignment '({aa} = ...);', which needs</span></pre>
+<pre><span class="lineno"><a href="#line_6659" id="line_6659"> 6659.</a></span><span class="count                ">  11390</span><span>// PR-522 - Allow object-destructuring-assignment '({aa} = ...);', which needs</span></pre>
 <pre><span class="lineno"><a href="#line_6660" id="line_6660"> 6660.</a></span><span class="count                ">  11390</span><span>// its parens.</span></pre>
 <pre><span class="lineno"><a href="#line_6661" id="line_6661"> 6661.</a></span><span class="count                ">  11390</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6662" id="line_6662"> 6662.</a></span><span class="count                ">  11390</span><span>                the_statement.expression?.[0]?.id !== "{"</span></pre>
@@ -6901,7 +6901,7 @@ body {
 <pre><span class="lineno"><a href="#line_6736" id="line_6736"> 6736.</a></span><span class="count                ">    177</span><span>        const the_function = token_nxt.fart || token_nxt;</span></pre>
 <pre><span class="lineno"><a href="#line_6737" id="line_6737"> 6737.</a></span><span class="count                ">     15</span><span>        if (token_nxt.id !== "function" &amp;&amp; !token_nxt.fart) {</span></pre>
 <pre><span class="lineno"><a href="#line_6738" id="line_6738"> 6738.</a></span><span class="count                ">      7</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6739" id="line_6739"> 6739.</a></span><span class="count                ">      7</span><span>// PR-xxx - Allow variable named async, like '[async] = aa'.</span></pre>
+<pre><span class="lineno"><a href="#line_6739" id="line_6739"> 6739.</a></span><span class="count                ">      7</span><span>// PR-522 - Allow variable named async, like '[async] = aa'.</span></pre>
 <pre><span class="lineno"><a href="#line_6740" id="line_6740"> 6740.</a></span><span class="count                ">      7</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6741" id="line_6741"> 6741.</a></span><span class="count                ">      7</span><span>// test_cause:</span></pre>
 <pre><span class="lineno"><a href="#line_6742" id="line_6742"> 6742.</a></span><span class="count                ">      7</span><span>// [";[async]=0", "prefix_async", "(live)", "", 0]</span></pre>
@@ -7018,7 +7018,7 @@ body {
 <pre><span class="lineno"><a href="#line_6853" id="line_6853"> 6853.</a></span><span class="count                ">   1235</span><span>                advance();</span></pre>
 <pre><span class="lineno"><a href="#line_6854" id="line_6854"> 6854.</a></span><span class="count                ">   1235</span><span>                if (key.id === "[") {</span></pre>
 <pre><span class="lineno"><a href="#line_6855" id="line_6855"> 6855.</a></span><span class="count                ">   1235</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6856" id="line_6856"> 6856.</a></span><span class="count                ">   1235</span><span>// PR-xxx - Allow property-names like '{[aa]: bb} = cc' and '{"a-b": aa} = cc'.</span></pre>
+<pre><span class="lineno"><a href="#line_6856" id="line_6856"> 6856.</a></span><span class="count                ">   1235</span><span>// PR-522 - Allow property-names like '{[aa]: bb} = cc' and '{"a-b": aa} = cc'.</span></pre>
 <pre><span class="lineno"><a href="#line_6857" id="line_6857"> 6857.</a></span><span class="count                ">   1235</span><span>// A computed one goes into &lt;name_list&gt;, like a default.</span></pre>
 <pre><span class="lineno"><a href="#line_6858" id="line_6858"> 6858.</a></span><span class="count                ">   1235</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6859" id="line_6859"> 6859.</a></span><span class="count                ">   1235</span><span>// test_cause:</span></pre>
@@ -7050,7 +7050,7 @@ body {
 <pre><span class="lineno"><a href="#line_6885" id="line_6885"> 6885.</a></span><span class="count                ">   4197</span><span>                (name.id === "[" || name.id === "{") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6886" id="line_6886"> 6886.</a></span><span class="count                ">    415</span><span>                !name.is_operand &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_6887" id="line_6887"> 6887.</a></span><span class="count                ">    410</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6888" id="line_6888"> 6888.</a></span><span class="count                ">    410</span><span>// PR-xxx - The rest in braces takes no pattern. '({...{aa}} = bb)' is a</span></pre>
+<pre><span class="lineno"><a href="#line_6888" id="line_6888"> 6888.</a></span><span class="count                ">    410</span><span>// PR-522 - The rest in braces takes no pattern. '({...{aa}} = bb)' is a</span></pre>
 <pre><span class="lineno"><a href="#line_6889" id="line_6889"> 6889.</a></span><span class="count                ">    410</span><span>// SyntaxError.</span></pre>
 <pre><span class="lineno"><a href="#line_6890" id="line_6890"> 6890.</a></span><span class="count                ">    410</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6891" id="line_6891"> 6891.</a></span><span class="count                ">    410</span><span>                !(is_lbrace &amp;&amp; is_ellipsis)</span></pre>
@@ -7079,7 +7079,7 @@ body {
 <pre><span class="lineno"><a href="#line_6914" id="line_6914"> 6914.</a></span><span class="count                ">   3789</span><span>            } else {</span></pre>
 <pre><span class="lineno"><a href="#line_6915" id="line_6915"> 6915.</a></span><span class="count                ">   3789</span><span>                if (is_assignment &amp;&amp; name === token_nxt) {</span></pre>
 <pre><span class="lineno"><a href="#line_6916" id="line_6916"> 6916.</a></span><span class="count                ">   3789</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6917" id="line_6917"> 6917.</a></span><span class="count                ">   3789</span><span>// PR-xxx - Allow member-expression like 'aa.bb' or 'aa[bb]' as target in</span></pre>
+<pre><span class="lineno"><a href="#line_6917" id="line_6917"> 6917.</a></span><span class="count                ">   3789</span><span>// PR-522 - Allow member-expression like 'aa.bb' or 'aa[bb]' as target in</span></pre>
 <pre><span class="lineno"><a href="#line_6918" id="line_6918"> 6918.</a></span><span class="count                ">   3789</span><span>// destructuring-assignment '[aa.bb] = ...', which declares nothing.</span></pre>
 <pre><span class="lineno"><a href="#line_6919" id="line_6919"> 6919.</a></span><span class="count                ">   3789</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6920" id="line_6920"> 6920.</a></span><span class="count                ">   3789</span><span>// test_cause:</span></pre>
@@ -7129,7 +7129,7 @@ body {
 <pre><span class="lineno"><a href="#line_6964" id="line_6964"> 6964.</a></span><span class="count                ">   4185</span><span>            }</span></pre>
 <pre><span class="lineno"><a href="#line_6965" id="line_6965"> 6965.</a></span><span class="count                ">   4185</span><span>            if (is_ellipsis) {</span></pre>
 <pre><span class="lineno"><a href="#line_6966" id="line_6966"> 6966.</a></span><span class="count                ">     29</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6967" id="line_6967"> 6967.</a></span><span class="count                ">     29</span><span>// PR-xxx - Allow a rest after a default, like '(aa = 0, ...bb)', since a rest</span></pre>
+<pre><span class="lineno"><a href="#line_6967" id="line_6967"> 6967.</a></span><span class="count                ">     29</span><span>// PR-522 - Allow a rest after a default, like '(aa = 0, ...bb)', since a rest</span></pre>
 <pre><span class="lineno"><a href="#line_6968" id="line_6968"> 6968.</a></span><span class="count                ">     29</span><span>// is never required. It takes no default, so stop on '...aa = 0'.</span></pre>
 <pre><span class="lineno"><a href="#line_6969" id="line_6969"> 6969.</a></span><span class="count                ">     29</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_6970" id="line_6970"> 6970.</a></span><span class="count                ">     29</span><span>// test_cause:</span></pre>
@@ -7151,7 +7151,7 @@ body {
 <pre><span class="lineno"><a href="#line_6986" id="line_6986"> 6986.</a></span><span class="count                ">    138</span><span>                    the_destructure.open = true;</span></pre>
 <pre><span class="lineno"><a href="#line_6987" id="line_6987"> 6987.</a></span><span class="count                ">    138</span><span>                }</span></pre>
 <pre><span class="lineno"><a href="#line_6988" id="line_6988"> 6988.</a></span><span class="count                ">    138</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_6989" id="line_6989"> 6989.</a></span><span class="count                ">    138</span><span>// PR-xxx - Allow a default on any target, like '{aa: bb = 0}' or</span></pre>
+<pre><span class="lineno"><a href="#line_6989" id="line_6989"> 6989.</a></span><span class="count                ">    138</span><span>// PR-522 - Allow a default on any target, like '{aa: bb = 0}' or</span></pre>
 <pre><span class="lineno"><a href="#line_6990" id="line_6990"> 6990.</a></span><span class="count                ">    138</span><span>// '{aa: {bb} = {}}'. It goes into &lt;name_list&gt; before the names of its target,</span></pre>
 <pre><span class="lineno"><a href="#line_6991" id="line_6991"> 6991.</a></span><span class="count                ">    138</span><span>// under id "=", so that it is walked before them.</span></pre>
 <pre><span class="lineno"><a href="#line_6992" id="line_6992"> 6992.</a></span><span class="count                ">    138</span><span></span></pre>
@@ -7174,7 +7174,7 @@ body {
 <pre><span class="lineno"><a href="#line_7009" id="line_7009"> 7009.</a></span><span class="count                ">   2969</span><span>                !is_lbrace &amp;&amp; !the_function &amp;&amp; token_nxt.id === ","</span></pre>
 <pre><span class="lineno"><a href="#line_7010" id="line_7010"> 7010.</a></span><span class="count                ">     10</span><span>            ) {</span></pre>
 <pre><span class="lineno"><a href="#line_7011" id="line_7011"> 7011.</a></span><span class="count                ">     10</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_7012" id="line_7012"> 7012.</a></span><span class="count                ">     10</span><span>// PR-xxx - Allow more than one hole in a row, like '[aa, , , bb]'.</span></pre>
+<pre><span class="lineno"><a href="#line_7012" id="line_7012"> 7012.</a></span><span class="count                ">     10</span><span>// PR-522 - Allow more than one hole in a row, like '[aa, , , bb]'.</span></pre>
 <pre><span class="lineno"><a href="#line_7013" id="line_7013"> 7013.</a></span><span class="count                ">     10</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7014" id="line_7014"> 7014.</a></span><span class="count                ">     10</span><span>// test_cause:</span></pre>
 <pre><span class="lineno"><a href="#line_7015" id="line_7015"> 7015.</a></span><span class="count                ">     10</span><span>// ["([,aa])=&gt;0", "prefix_destructure", "(live)", "", 0]</span></pre>
@@ -7185,7 +7185,7 @@ body {
 <pre><span class="lineno"><a href="#line_7020" id="line_7020"> 7020.</a></span><span class="count                ">     10</span><span>            }</span></pre>
 <pre><span class="lineno"><a href="#line_7021" id="line_7021"> 7021.</a></span><span class="count                ">      8</span><span>            if (token_nxt.id === closer) {</span></pre>
 <pre><span class="lineno"><a href="#line_7022" id="line_7022"> 7022.</a></span><span class="count                ">      8</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_7023" id="line_7023"> 7023.</a></span><span class="count                ">      8</span><span>// PR-xxx - Warn empty pattern '{} = aa' and trailing comma '{aa,} = bb', and do</span></pre>
+<pre><span class="lineno"><a href="#line_7023" id="line_7023"> 7023.</a></span><span class="count                ">      8</span><span>// PR-522 - Warn empty pattern '{} = aa' and trailing comma '{aa,} = bb', and do</span></pre>
 <pre><span class="lineno"><a href="#line_7024" id="line_7024"> 7024.</a></span><span class="count                ">      8</span><span>// not stop.</span></pre>
 <pre><span class="lineno"><a href="#line_7025" id="line_7025"> 7025.</a></span><span class="count                ">      8</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7026" id="line_7026"> 7026.</a></span><span class="count                ">      8</span><span>// test_cause:</span></pre>
@@ -7554,7 +7554,7 @@ body {
 <pre><span class="lineno"><a href="#line_7389" id="line_7389"> 7389.</a></span><span class="count                ">     46</span><span>                syntax_dict[token_nxt.id] &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_7390" id="line_7390"> 7390.</a></span><span class="count                ">     46</span><span>                syntax_dict[token_nxt.id].fud_stmt &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_7391" id="line_7391"> 7391.</a></span><span class="count                ">     46</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_7392" id="line_7392"> 7392.</a></span><span class="count                ">     46</span><span>// PR-xxx - Allow a keyword that can also start an expression, like</span></pre>
+<pre><span class="lineno"><a href="#line_7392" id="line_7392"> 7392.</a></span><span class="count                ">     46</span><span>// PR-522 - Allow a keyword that can also start an expression, like</span></pre>
 <pre><span class="lineno"><a href="#line_7393" id="line_7393"> 7393.</a></span><span class="count                ">     46</span><span>// '() =&gt; async () =&gt; 0', 'async () =&gt; await aa' and '() =&gt; import("aa")'.</span></pre>
 <pre><span class="lineno"><a href="#line_7394" id="line_7394"> 7394.</a></span><span class="count                ">     46</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7395" id="line_7395"> 7395.</a></span><span class="count                ">     46</span><span>                !syntax_dict[token_nxt.id].nud_prefix &amp;&amp;</span></pre>
@@ -7681,7 +7681,7 @@ body {
 <pre><span class="lineno"><a href="#line_7516" id="line_7516"> 7516.</a></span><span class="count                ">     41</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7517" id="line_7517"> 7517.</a></span><span class="count                ">      4</span><span>            if (token_nxt.id !== "(") {</span></pre>
 <pre><span class="lineno"><a href="#line_7518" id="line_7518"> 7518.</a></span><span class="count                ">      4</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_7519" id="line_7519"> 7519.</a></span><span class="count                ">      4</span><span>// PR-xxx - Bugfix - Stop on a name after an accessor's computed key, like</span></pre>
+<pre><span class="lineno"><a href="#line_7519" id="line_7519"> 7519.</a></span><span class="count                ">      4</span><span>// PR-522 - Bugfix - Stop on a name after an accessor's computed key, like</span></pre>
 <pre><span class="lineno"><a href="#line_7520" id="line_7520"> 7520.</a></span><span class="count                ">      4</span><span>// '{get [aa] bb() {}}'.</span></pre>
 <pre><span class="lineno"><a href="#line_7521" id="line_7521"> 7521.</a></span><span class="count                ">      4</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7522" id="line_7522"> 7522.</a></span><span class="count                ">      4</span><span>// test_cause:</span></pre>
@@ -7877,7 +7877,7 @@ body {
 <pre><span class="lineno"><a href="#line_7712" id="line_7712"> 7712.</a></span><span class="count                ">    799</span><span>        the_brace.expression = [];</span></pre>
 <pre><span class="lineno"><a href="#line_7713" id="line_7713"> 7713.</a></span><span class="count                ">     10</span><span>        if (the_brace.assignment) {</span></pre>
 <pre><span class="lineno"><a href="#line_7714" id="line_7714"> 7714.</a></span><span class="count                ">     10</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_7715" id="line_7715"> 7715.</a></span><span class="count                ">     10</span><span>// PR-xxx - Add ES2015-feature object-destructuring-assignment '({aa} = ...);'.</span></pre>
+<pre><span class="lineno"><a href="#line_7715" id="line_7715"> 7715.</a></span><span class="count                ">     10</span><span>// PR-522 - Add ES2015-feature object-destructuring-assignment '({aa} = ...);'.</span></pre>
 <pre><span class="lineno"><a href="#line_7716" id="line_7716"> 7716.</a></span><span class="count                ">     10</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_7717" id="line_7717"> 7717.</a></span><span class="count                ">     10</span><span>            return prefix_destructure_assignment(the_brace.assignment);</span></pre>
 <pre><span class="lineno"><a href="#line_7718" id="line_7718"> 7718.</a></span><span class="count                ">    789</span><span>        }</span></pre>
@@ -8310,7 +8310,7 @@ body {
 <pre><span class="lineno"><a href="#line_8145" id="line_8145"> 8145.</a></span><span class="count                ">     20</span><span>                the_thing = parse_statement_single();</span></pre>
 <pre><span class="lineno"><a href="#line_8146" id="line_8146"> 8146.</a></span><span class="count                ">     20</span><span>                if (the_thing.id !== "function") {</span></pre>
 <pre><span class="lineno"><a href="#line_8147" id="line_8147"> 8147.</a></span><span class="count                ">     20</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_8148" id="line_8148"> 8148.</a></span><span class="count                ">     20</span><span>// PR-xxx - Bugfix - Stop on 'export async', instead of crash.</span></pre>
+<pre><span class="lineno"><a href="#line_8148" id="line_8148"> 8148.</a></span><span class="count                ">     20</span><span>// PR-522 - Bugfix - Stop on 'export async', instead of crash.</span></pre>
 <pre><span class="lineno"><a href="#line_8149" id="line_8149"> 8149.</a></span><span class="count                ">     20</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_8150" id="line_8150"> 8150.</a></span><span class="count                ">     20</span><span>// test_cause:</span></pre>
 <pre><span class="lineno"><a href="#line_8151" id="line_8151"> 8151.</a></span><span class="count                ">     20</span><span>// ["export async", "stmt_export", "unexpected_a", "async", 8]</span></pre>
@@ -8546,7 +8546,7 @@ body {
 <pre><span class="lineno"><a href="#line_8381" id="line_8381"> 8381.</a></span><span class="count                ">     93</span><span>                the_variable = parse_statement_single();</span></pre>
 <pre><span class="lineno"><a href="#line_8382" id="line_8382"> 8382.</a></span><span class="count                ">     93</span><span>                the_for.for_of = the_variable;</span></pre>
 <pre><span class="lineno"><a href="#line_8383" id="line_8383"> 8383.</a></span><span class="count                ">     93</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_8384" id="line_8384"> 8384.</a></span><span class="count                ">     93</span><span>// PR-xxx - Bugfix - Stop on 'for (let aa bb) {}', instead of crash.</span></pre>
+<pre><span class="lineno"><a href="#line_8384" id="line_8384"> 8384.</a></span><span class="count                ">     93</span><span>// PR-522 - Bugfix - Stop on 'for (let aa bb) {}', instead of crash.</span></pre>
 <pre><span class="lineno"><a href="#line_8385" id="line_8385"> 8385.</a></span><span class="count                ">     93</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_8386" id="line_8386"> 8386.</a></span><span class="count                ">     93</span><span>                the_operator = the_variable.operator || token_nxt;</span></pre>
 <pre><span class="lineno"><a href="#line_8387" id="line_8387"> 8387.</a></span><span class="count                ">     93</span><span>                break;</span></pre>
@@ -8562,7 +8562,7 @@ body {
 <pre><span class="lineno"><a href="#line_8397" id="line_8397"> 8397.</a></span><span class="count                ">     93</span><span>                    !token_nxt.is_operand</span></pre>
 <pre><span class="lineno"><a href="#line_8398" id="line_8398"> 8398.</a></span><span class="count                ">     93</span><span>                ) {</span></pre>
 <pre><span class="lineno"><a href="#line_8399" id="line_8399"> 8399.</a></span><span class="count                ">     93</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_8400" id="line_8400"> 8400.</a></span><span class="count                ">     93</span><span>// PR-xxx - Allow a destructuring-pattern as target, like</span></pre>
+<pre><span class="lineno"><a href="#line_8400" id="line_8400"> 8400.</a></span><span class="count                ">     93</span><span>// PR-522 - Allow a destructuring-pattern as target, like</span></pre>
 <pre><span class="lineno"><a href="#line_8401" id="line_8401"> 8401.</a></span><span class="count                ">     93</span><span>// 'for ({aa = 0} of bb)'.</span></pre>
 <pre><span class="lineno"><a href="#line_8402" id="line_8402"> 8402.</a></span><span class="count                ">     93</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_8403" id="line_8403"> 8403.</a></span><span class="count                ">     93</span><span>// test_cause:</span></pre>
@@ -9200,7 +9200,7 @@ body {
 <pre><span class="lineno"><a href="#line_9035" id="line_9035"> 9035.</a></span><span class="count                ">     71</span><span>                advance("(");</span></pre>
 <pre><span class="lineno"><a href="#line_9036" id="line_9036"> 9036.</a></span><span class="count                ">     71</span><span>                if (token_nxt.id === "[" || token_nxt.id === "{") {</span></pre>
 <pre><span class="lineno"><a href="#line_9037" id="line_9037"> 9037.</a></span><span class="count                ">     71</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_9038" id="line_9038"> 9038.</a></span><span class="count                ">     71</span><span>// PR-xxx - Allow destructured catch-variable 'catch ({aa})'.</span></pre>
+<pre><span class="lineno"><a href="#line_9038" id="line_9038"> 9038.</a></span><span class="count                ">     71</span><span>// PR-522 - Allow destructured catch-variable 'catch ({aa})'.</span></pre>
 <pre><span class="lineno"><a href="#line_9039" id="line_9039"> 9039.</a></span><span class="count                ">     71</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_9040" id="line_9040"> 9040.</a></span><span class="count                ">     71</span><span>// test_cause:</span></pre>
 <pre><span class="lineno"><a href="#line_9041" id="line_9041"> 9041.</a></span><span class="count                ">     71</span><span>// ["try{}catch([aa]){}", "stmt_try", "(live)", "", 0]</span></pre>
@@ -9500,7 +9500,7 @@ body {
 <pre><span class="lineno"><a href="#line_9335" id="line_9335"> 9335.</a></span><span class="count                ">    143</span><span>            break;</span></pre>
 <pre><span class="lineno"><a href="#line_9336" id="line_9336"> 9336.</a></span><span class="count                ">      3</span><span>        case "`":</span></pre>
 <pre><span class="lineno"><a href="#line_9337" id="line_9337"> 9337.</a></span><span class="count                ">      3</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_9338" id="line_9338"> 9338.</a></span><span class="count                ">      3</span><span>// PR-xxx - A template property-name '{`aa`: bb} = cc' has no value yet, and</span></pre>
+<pre><span class="lineno"><a href="#line_9338" id="line_9338"> 9338.</a></span><span class="count                ">      3</span><span>// PR-522 - A template property-name '{`aa`: bb} = cc' has no value yet, and</span></pre>
 <pre><span class="lineno"><a href="#line_9339" id="line_9339"> 9339.</a></span><span class="count                ">      3</span><span>// &lt;name_parse&gt; stops after it.</span></pre>
 <pre><span class="lineno"><a href="#line_9340" id="line_9340"> 9340.</a></span><span class="count                ">      3</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_9341" id="line_9341"> 9341.</a></span><span class="count                ">      3</span><span>            if (name.value?.length === 1) {</span></pre>
@@ -10014,7 +10014,7 @@ body {
 <pre><span class="lineno"><a href="#line_9849" id="line_9849"> 9849.</a></span><span class="count                ">    457</span><span>                role: "variable",</span></pre>
 <pre><span class="lineno"><a href="#line_9850" id="line_9850"> 9850.</a></span><span class="count                ">    457</span><span>                scope_declared: token_global,</span></pre>
 <pre><span class="lineno"><a href="#line_9851" id="line_9851"> 9851.</a></span><span class="count                ">    457</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_9852" id="line_9852"> 9852.</a></span><span class="count                ">    457</span><span>// PR-xxx - Bugfix - Mark 'used', the global-variable, since a file may only</span></pre>
+<pre><span class="lineno"><a href="#line_9852" id="line_9852"> 9852.</a></span><span class="count                ">    457</span><span>// PR-522 - Bugfix - Mark 'used', the global-variable, since a file may only</span></pre>
 <pre><span class="lineno"><a href="#line_9853" id="line_9853"> 9853.</a></span><span class="count                ">    457</span><span>// assign it. Else unused_a crashed, having no line to warn at.</span></pre>
 <pre><span class="lineno"><a href="#line_9854" id="line_9854"> 9854.</a></span><span class="count                ">    457</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_9855" id="line_9855"> 9855.</a></span><span class="count                ">    457</span><span>                used: true</span></pre>
@@ -10076,7 +10076,7 @@ body {
 <pre><span class="lineno"><a href="#line_9911" id="line_9911"> 9911.</a></span><span class="count                ">    779</span><span>            if (</span></pre>
 <pre><span class="lineno"><a href="#line_9912" id="line_9912"> 9912.</a></span><span class="count                ">    779</span><span>                right &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_9913" id="line_9913"> 9913.</a></span><span class="count                ">    779</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_9914" id="line_9914"> 9914.</a></span><span class="count                ">    779</span><span>// PR-xxx - Bugfix - Allow 'aa ??= "bb"', like 'aa = "bb"'.</span></pre>
+<pre><span class="lineno"><a href="#line_9914" id="line_9914"> 9914.</a></span><span class="count                ">    779</span><span>// PR-522 - Bugfix - Allow 'aa ??= "bb"', like 'aa = "bb"'.</span></pre>
 <pre><span class="lineno"><a href="#line_9915" id="line_9915"> 9915.</a></span><span class="count                ">    779</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_9916" id="line_9916"> 9916.</a></span><span class="count                ">    779</span><span>                !["&amp;&amp;=", "??=", "||="].includes(thing.id) &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_9917" id="line_9917"> 9917.</a></span><span class="count                ">    779</span><span>                (</span></pre>
@@ -10301,7 +10301,7 @@ body {
 <pre><span class="lineno"><a href="#line_10136" id="line_10136">10136.</a></span><span class="count                ">   2593</span><span>            left.constant === true ||</span></pre>
 <pre><span class="lineno"><a href="#line_10137" id="line_10137">10137.</a></span><span class="count                ">   2590</span><span>            (thing.id === "&amp;&amp;" &amp;&amp; right.constant === true) ||</span></pre>
 <pre><span class="lineno"><a href="#line_10138" id="line_10138">10138.</a></span><span class="count                ">   2590</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_10139" id="line_10139">10139.</a></span><span class="count                ">   2590</span><span>// PR-xxx - Bugfix - Warn 'aa === bb ?? cc', since a boolean is never nullish.</span></pre>
+<pre><span class="lineno"><a href="#line_10139" id="line_10139">10139.</a></span><span class="count                ">   2590</span><span>// PR-522 - Bugfix - Warn 'aa === bb ?? cc', since a boolean is never nullish.</span></pre>
 <pre><span class="lineno"><a href="#line_10140" id="line_10140">10140.</a></span><span class="count                ">   2590</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_10141" id="line_10141">10141.</a></span><span class="count                ">   2590</span><span>            (thing.id === "??" &amp;&amp; relationop[left.id] === true)</span></pre>
 <pre><span class="lineno"><a href="#line_10142" id="line_10142">10142.</a></span><span class="count                ">     28</span><span>        ) {</span></pre>
@@ -10755,7 +10755,7 @@ body {
 <pre><span class="lineno"><a href="#line_10590" id="line_10590">10590.</a></span><span class="count                ">   4156</span><span>        if (relationop[thing.id] === true) {</span></pre>
 <pre><span class="lineno"><a href="#line_10591" id="line_10591">10591.</a></span><span class="count                ">   4156</span><span>            let [left, right] = thing.expression;</span></pre>
 <pre><span class="lineno"><a href="#line_10592" id="line_10592">10592.</a></span><span class="count                ">   4156</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_10593" id="line_10593">10593.</a></span><span class="count                ">   4156</span><span>// PR-xxx - Bugfix - Check '"aa" === typeof bb' like 'typeof bb === "aa"'.</span></pre>
+<pre><span class="lineno"><a href="#line_10593" id="line_10593">10593.</a></span><span class="count                ">   4156</span><span>// PR-522 - Bugfix - Check '"aa" === typeof bb' like 'typeof bb === "aa"'.</span></pre>
 <pre><span class="lineno"><a href="#line_10594" id="line_10594">10594.</a></span><span class="count                ">   4156</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_10595" id="line_10595">10595.</a></span><span class="count                ">   4156</span><span>            if (right.id === "typeof") {</span></pre>
 <pre><span class="lineno"><a href="#line_10596" id="line_10596">10596.</a></span><span class="count                ">   4156</span><span>                [left, right] = [right, left];</span></pre>
@@ -11186,7 +11186,7 @@ body {
 <pre><span class="lineno"><a href="#line_11021" id="line_11021">11021.</a></span><span class="count                ">    359</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_11022" id="line_11022">11022.</a></span><span class="count                ">  38616</span><span>    function at_margin(fit) {</span></pre>
 <pre><span class="lineno"><a href="#line_11023" id="line_11023">11023.</a></span><span class="count                ">  38616</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_11024" id="line_11024">11024.</a></span><span class="count                ">  38616</span><span>// PR-xxx - Bugfix - Keep the column at 0 or above. Else autofix crashed on a</span></pre>
+<pre><span class="lineno"><a href="#line_11024" id="line_11024">11024.</a></span><span class="count                ">  38616</span><span>// PR-522 - Bugfix - Keep the column at 0 or above. Else autofix crashed on a</span></pre>
 <pre><span class="lineno"><a href="#line_11025" id="line_11025">11025.</a></span><span class="count                ">  38616</span><span>// 'case' in a closed form top-level switch, whose margin is already 0.</span></pre>
 <pre><span class="lineno"><a href="#line_11026" id="line_11026">11026.</a></span><span class="count                ">  38616</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_11027" id="line_11027">11027.</a></span><span class="count                ">  38616</span><span>        expected_at(Math.max(0, margin + fit));</span></pre>

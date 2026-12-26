@@ -1296,7 +1296,7 @@ if (
 
     function at_margin(fit) {
 
-// PR-xxx - Bugfix - Keep the column at 0 or above. Else autofix crashed on a
+// PR-522 - Bugfix - Keep the column at 0 or above. Else autofix crashed on a
 // 'case' in a closed form top-level switch, whose margin is already 0.
 
         expected_at(Math.max(0, margin + fit));
