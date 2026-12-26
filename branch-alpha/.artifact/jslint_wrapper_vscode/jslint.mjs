@@ -208,7 +208,6 @@
     id,
     identifier,
     ignoreLine,
-    import,
     import_list,
     import_meta_url,
     includeList,
@@ -306,7 +305,6 @@
     padEnd,
     padStart,
     parameter_count,
-    parameter_rest,
     parentIi,
     parse,
     parseInt,
@@ -466,7 +464,7 @@ const jslint_charset_ascii = (
     "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_" +
     "`abcdefghijklmnopqrstuvwxyz{|}~\u007f"
 );
-const jslint_edition = "v2026.11.29";
+const jslint_edition = "v2026.12.30";
 const jslint_fudge = 1;                 // Fudge starting line and starting
                                         // ... column to 1.
 const jslint_global_dict_all = {
@@ -1259,10 +1257,10 @@ function jslint(
                 is_equal(aa.expression, bb.expression)
             );
         }
-        if (is_weird(aa) || is_weird(bb)) {
+        if (is_weird(aa)) {
 
 // test_cause:
-// ["aa(/./)||{}", "is_equal", "(live)", "", 0]
+// ["aa[{}]&&aa[{}]", "is_equal", "(live)", "", 0]
 
             return false;
         }
@@ -4310,17 +4308,15 @@ function jslint_phase2_lex(state) {
                 ) {
                     Object.entries(dict).forEach(function ([name, is_global]) {
                         if (dict_name === "node_auto") {
-                            switch (dict_name === "node_auto" && key) {
-                            case "browser":
-                                if (is_global.includes("brow")) {
-                                    global_dict[name] = "browser";
-                                }
-                                break;
-                            case "node":
-                                if (is_global.includes("node")) {
-                                    global_dict[name] = "Node.js";
-                                }
-                                break;
+
+// <is_global> lists environments by 4 letters, like "node brow".
+
+                            if (is_global.includes(key.slice(0, 4))) {
+                                global_dict[name] = (
+                                    key === "browser"
+                                    ? "browser"
+                                    : "Node.js"
+                                );
                             }
                         } else {
                             if (is_global) {
@@ -4888,6 +4884,8 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["aa={};bb}=0", "advance", "expected_a_b", "}", 9]
+// ["let[...aa=0]=0", "advance", "expected_a_b", "=", 10]
+// ["let{...aa=0}=0", "advance", "expected_a_b", "=", 10]
 // ["let{\"aa\"}=0", "advance", "expected_a_b", "}", 9]
 // ["let{`aa`:aa}=0", "advance", "expected_a_b", "aa", 6]
 // ["{0:0}", "advance", "expected_a_b", "0", 2]
@@ -5566,7 +5564,7 @@ function jslint_phase3_parse(state) {
         return the_value;
     }
 
-    function constant(id, type, value) {
+    function constant(id, value) {
 
 // Create a constant symbol.
 
@@ -5583,8 +5581,6 @@ function jslint_phase3_parse(state) {
                 return token_now;
             }
         );
-        the_symbol.type = type;
-        the_symbol.value = value;
         return the_symbol;
     }
 
@@ -6965,15 +6961,17 @@ function jslint_phase3_parse(state) {
                     sub_list.push(name);
                 }
             }
-            if (token_nxt.id === "=") {
-                if (is_ellipsis) {
+            if (is_ellipsis) {
+
+// PR-xxx - Allow a rest after a default, like '(aa = 0, ...bb)', since a rest
+// is never required. It takes no default, so stop on '...aa = 0'.
 
 // test_cause:
-// ["let[...aa=0]=0", "name_parse", "unexpected_a", "=", 10]
-// ["let{...aa=0}=0", "name_parse", "unexpected_a", "=", 10]
+// ["function aa(aa=0,...b){}", "name_parse", "(live)", "", 0]
 
-                    warn("unexpected_a", token_nxt);
-                }
+                return true;
+            }
+            if (token_nxt.id === "=") {
 
 // test_cause:
 // ["function aa([aa=aa]){}", "name_parse", "(live)", "", 0]
@@ -6998,14 +6996,12 @@ function jslint_phase3_parse(state) {
             } else if (optional) {
 
 // test_cause:
-// ["function aa(aa=0,...b){}", "name_parse", "required_a_optional_b", "aa", 21]
 // ["function aa(aa=0,[bb]){}", "name_parse", "required_a_optional_b", "aa", 18]
 // ["function aa(aa=0,bb){}", "name_parse", "required_a_optional_b", "aa", 18]
 // ["function aa(aa=0,{bb}){}", "name_parse", "required_a_optional_b", "aa", 18]
 
                 warn("required_a_optional_b", name, name.id, optional.id);
             }
-            return is_ellipsis;
         }
         parse_comma_list(function () {
             while (
@@ -7038,21 +7034,22 @@ function jslint_phase3_parse(state) {
                 return true;
             }
             if (the_function) {
-                the_function.parameter_count += 1;
+
+// A rest-parameter takes any number of arguments.
+
+                the_function.parameter_count += (
+                    token_nxt.id === "..."
+                    ? Infinity
+                    : 1
+                );
             }
 
 // test_cause:
 // ["(,aa)=>0", "name_parse", "expected_identifier_a", ",", 2]
 
-            if (name_parse()) {
-
 // Break early from ellipsis.
 
-                if (the_function) {
-                    the_function.parameter_rest = true;
-                }
-                return true;
-            }
+            return name_parse();
         });
         if (the_function) {
             return the_destructure;
@@ -7487,12 +7484,11 @@ function jslint_phase3_parse(state) {
                 name
             }) {
                 return (
+                    option_dict.beta &&
                     arity === "statement" &&
                     level === the_function.level + 1 &&
                     name
                 );
-            }).filter(function (name) {
-                return option_dict.beta && name && name.id;
             })
         );
 
@@ -7963,11 +7959,8 @@ function jslint_phase3_parse(state) {
                 if (scope_block === scope_function) {
                     return true;
                 }
-                the_label = scope_block.context[token_nxt.id];
-                if (the_label?.role !== "label") {
-                    the_label = undefined;
-                }
-                if (the_label) {
+                if (scope_block.context[token_nxt.id]?.role === "label") {
+                    the_label = scope_block.context[token_nxt.id];
                     the_label.used = true;
                     return true;
                 }
@@ -8668,7 +8661,6 @@ function jslint_phase3_parse(state) {
         }
         advance("from");
         advance("(string)");
-        the_import.import = token_now;
         if (!jslint_rgx_module.test(token_now.value)) {
 
 // test_cause:
@@ -8807,9 +8799,9 @@ function jslint_phase3_parse(state) {
     }
 
     function stmt_switch() {
+        const dups = [];
         const the_cases = [];
         const the_switch = token_now;
-        let dups = [];
         let exp;
         let last;
         let parsed_block;
@@ -8941,7 +8933,6 @@ function jslint_phase3_parse(state) {
         }) {
             return expression[0];
         }));
-        dups = undefined;
         if (token_nxt.id === "default") {
             the_default = token_nxt;
             advance("default");
@@ -9148,40 +9139,25 @@ function jslint_phase3_parse(state) {
         let name;
         let the_operator;
         function advance_operator() {
-            switch (the_operator.id) {
-            case "=":
-                the_variable.operator = the_operator;
-                advance("=");
-                break;
-            case "in":
-            case "of":
-                if (for_init) {
+            const is_loop = ["in", "of"].includes(the_operator.id);
+            if (is_loop || the_operator.id === "=" || readonly) {
 
 // test_cause:
 // ["for(let aa in 0){}", "advance_operator", "(live)", "", 0]
 // ["for(let aa of 0){}", "advance_operator", "(live)", "", 0]
 // ["for(let {aa} in 0){}", "advance_operator", "(live)", "", 0]
 // ["for(let {aa} of 0){}", "advance_operator", "(live)", "", 0]
-
-                    the_variable.operator = the_operator;
-                    advance();
-                    break;
-                }
-
-// test_cause:
 // ["let aa in 0", "advance_operator", "(live)", "", 0]
 // ["let aa of 0", "advance_operator", "(live)", "", 0]
 // ["let {aa} in 0", "advance_operator", "(live)", "", 0]
 // ["let {aa} of 0", "advance_operator", "(live)", "", 0]
 
                 the_variable.operator = the_operator;
-                advance("=");
-                break;
-            default:
-                if (readonly) {
-                    the_variable.operator = the_operator;
-                    advance("=");
-                }
+                advance(
+                    (is_loop && for_init)
+                    ? the_operator.id
+                    : "="
+                );
             }
         }
         the_variable.name_list = [];    // 5. name_list for "let [aa] = ..."
@@ -9477,23 +9453,23 @@ function jslint_phase3_parse(state) {
     assignment("^=");
     assignment("|=");
     assignment("||=");
-    constant("(number)", "number");
-    constant("(regexp)", "regexp");
-    constant("(string)", "string");
-    constant("Function", "function", constant_eval);
-    constant("Infinity", "number", Infinity);
-    constant("NaN", "number", NaN);
-    constant("arguments", "object", constant_ignore);
-    constant("eval", "function", constant_eval);
-    constant("false", "boolean", false);
-    constant("ignore", "undefined", constant_ignore);
-    constant("isFinite", "function", constant_isInfinite);
-    constant("isNaN", "function", constant_isNaN);
-    constant("null", "null", null);
-    constant("super", "object", constant_super);
-    constant("this", "object", constant_this);
-    constant("true", "boolean", true);
-    constant("undefined", "undefined");
+    constant("(number)");
+    constant("(regexp)");
+    constant("(string)");
+    constant("Function", constant_eval);
+    constant("Infinity", Infinity);
+    constant("NaN", NaN);
+    constant("arguments", constant_ignore);
+    constant("eval", constant_eval);
+    constant("false", false);
+    constant("ignore", constant_ignore);
+    constant("isFinite", constant_isInfinite);
+    constant("isNaN", constant_isNaN);
+    constant("null", null);
+    constant("super", constant_super);
+    constant("this", constant_this);
+    constant("true", true);
+    constant("undefined");
     infix(100, "!=");
     infix(100, "!==");
     infix(100, "==");
@@ -9598,9 +9574,6 @@ function jslint_phase3_parse(state) {
     symbol("}");
     ternary("?", ":");
 
-// Init block_stack.
-
-    block_stack.length = 0;
     scope_block = scope_block_push(token_global, true);
     scope_function = token_global;
 
@@ -9658,15 +9631,15 @@ function jslint_phase3_parse(state) {
                 name
             } = the_function;
             return (
+                option_dict.beta &&
                 (
                     arity === "statement" ||
                     Object.values(export_dict).includes(the_function)
                 ) &&
                 level === 1 &&
+                name.id &&
                 name
             );
-        }).filter(function (name) {
-            return option_dict.beta && name && name.id;
         })
     );
 }
@@ -10129,7 +10102,6 @@ function jslint_phase4_walk(state) {
         default:
             right = thing.expression[1];
             if (
-                (thing.id === "+" || thing.id === "-") &&
                 right.id === thing.id &&
                 right.arity === "unary" &&
                 !right.wrapped
@@ -10600,11 +10572,9 @@ function jslint_phase4_walk(state) {
 
     function post_u_unary(thing) {
         if (thing.id === "`") {
-            if (thing.expression.every(function (thing) {
+            thing.constant = thing.expression.every(function (thing) {
                 return thing.constant;
-            })) {
-                thing.constant = true;
-            }
+            });
         } else if (thing.id === "!") {
             if (thing.expression.constant === true) {
 
@@ -10622,15 +10592,8 @@ function jslint_phase4_walk(state) {
 
                 warn("expected_a_b", thing, "Boolean(...)", "!!");
             }
-        } else if (
-            thing.id !== "[" &&
-            thing.id !== "{" &&
-            thing.id !== "function" &&
-            thing.id !== "new"
-        ) {
-            if (thing.expression.constant === true) {
-                thing.constant = true;
-            }
+        } else if (thing.id !== "new") {
+            thing.constant = thing.expression?.constant;
         }
     }
 
@@ -10870,10 +10833,10 @@ function jslint_phase4_walk(state) {
         } else if (thing.extra === "set") {
 
 // PR-514 - Bugfix - A setter's one parameter cannot be a rest-parameter, a
-// SyntaxError. Read <parameter_rest>, since <name_list> flattens destructuring
-// and cannot tell a rest-parameter from a valid rest-element inside one.
+// SyntaxError. It makes <parameter_count> Infinity, but a valid rest-element
+// inside a pattern does not.
 
-            if (thing.parameter_count !== 1 || thing.parameter_rest) {
+            if (thing.parameter_count !== 1) {
 
 // test_cause:
 // ["
@@ -11070,13 +11033,10 @@ function jslint_phase4_walk(state) {
 
     walk_statement(state.token_tree);
 
-// Cleanup block_stack.
-
     jslint_assert(
         block_stack.length === 1,
         `block_stack.length=${block_stack.length}.`
     );
-    block_stack.length = 0;
 }
 
 function jslint_phase5_whitage(state) {
@@ -11723,13 +11683,7 @@ function jslint_phase5_whitage(state) {
                     left.thru
                 );
             }
-            dot_depth = 0;
-            switch (right.id) {
-            case ".":
-            case "?.":
-                dot_depth = dot_depth || 1;
-                break;
-            }
+            dot_depth = Number(right.id === "." || right.id === "?.");
         }
         nr_comments_skipped = 0;
         delete left.alive;

@@ -3067,14 +3067,14 @@ body {
 <pre><span class="lineno"><a href="#line_2902" id="line_2902"> 2902.</a></span><span class="count                ">   2304</span><span>            const warningsRaised = warnings.map(function (warning) {</span></pre>
 <pre><span class="lineno"><a href="#line_2903" id="line_2903"> 2903.</a></span><span class="count                ">   2304</span><span>                const frameList = Array.from(</span></pre>
 <pre><span class="lineno"><a href="#line_2904" id="line_2904"> 2904.</a></span><span class="count                ">   2304</span><span>                    String(warning.stack_trace).matchAll(rgxFrame),</span></pre>
-<pre><span class="lineno"><a href="#line_2905" id="line_2905"> 2905.</a></span><span class="count                ">  24443</span><span>                    function ([ignore, name, line]) {</span></pre>
-<pre><span class="lineno"><a href="#line_2906" id="line_2906"> 2906.</a></span><span class="count                ">  24443</span><span>                        return [name, Number(line)];</span></pre>
-<pre><span class="lineno"><a href="#line_2907" id="line_2907"> 2907.</a></span><span class="count                ">  24443</span><span>                    }</span></pre>
+<pre><span class="lineno"><a href="#line_2905" id="line_2905"> 2905.</a></span><span class="count                ">  24449</span><span>                    function ([ignore, name, line]) {</span></pre>
+<pre><span class="lineno"><a href="#line_2906" id="line_2906"> 2906.</a></span><span class="count                ">  24449</span><span>                        return [name, Number(line)];</span></pre>
+<pre><span class="lineno"><a href="#line_2907" id="line_2907"> 2907.</a></span><span class="count                ">  24449</span><span>                    }</span></pre>
 <pre><span class="lineno"><a href="#line_2908" id="line_2908"> 2908.</a></span><span class="count                ">   2304</span><span>                );</span></pre>
 <pre><span class="lineno"><a href="#line_2909" id="line_2909"> 2909.</a></span><span class="count                ">   2304</span><span>                return {</span></pre>
-<pre><span class="lineno"><a href="#line_2910" id="line_2910"> 2910.</a></span><span class="count                ">  24443</span><span>                    aboveList: frameList.filter(function ([name]) {</span></pre>
-<pre><span class="lineno"><a href="#line_2911" id="line_2911"> 2911.</a></span><span class="count                ">  24443</span><span>                        return !raiserList.includes(name);</span></pre>
-<pre><span class="lineno"><a href="#line_2912" id="line_2912"> 2912.</a></span><span class="count                ">  24443</span><span>                    }),</span></pre>
+<pre><span class="lineno"><a href="#line_2910" id="line_2910"> 2910.</a></span><span class="count                ">  24449</span><span>                    aboveList: frameList.filter(function ([name]) {</span></pre>
+<pre><span class="lineno"><a href="#line_2911" id="line_2911"> 2911.</a></span><span class="count                ">  24449</span><span>                        return !raiserList.includes(name);</span></pre>
+<pre><span class="lineno"><a href="#line_2912" id="line_2912"> 2912.</a></span><span class="count                ">  24449</span><span>                    }),</span></pre>
 <pre><span class="lineno"><a href="#line_2913" id="line_2913"> 2913.</a></span><span class="count                ">   2304</span><span>                    frameList,</span></pre>
 <pre><span class="lineno"><a href="#line_2914" id="line_2914"> 2914.</a></span><span class="count                ">   2304</span><span>                    warning</span></pre>
 <pre><span class="lineno"><a href="#line_2915" id="line_2915"> 2915.</a></span><span class="count                ">   2304</span><span>                };</span></pre>
@@ -3085,19 +3085,19 @@ body {
 <pre><span class="lineno"><a href="#line_2920" id="line_2920"> 2920.</a></span><span class="count                ">    878</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2921" id="line_2921"> 2921.</a></span><span class="count                ">   2304</span><span>            const warningsShown = warningsRaised.filter(function ({warning}) {</span></pre>
 <pre><span class="lineno"><a href="#line_2922" id="line_2922"> 2922.</a></span><span class="count                ">   2304</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_2923" id="line_2923"> 2923.</a></span><span class="count                ">    710</span><span>                    warning.code === code &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_2924" id="line_2924"> 2924.</a></span><span class="count                ">    710</span><span>                    String(warning.b || warning.a || "") === aa &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_2925" id="line_2925"> 2925.</a></span><span class="count                ">    688</span><span>                    warning.column === column</span></pre>
+<pre><span class="lineno"><a href="#line_2923" id="line_2923"> 2923.</a></span><span class="count                ">    709</span><span>                    warning.code === code &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_2924" id="line_2924"> 2924.</a></span><span class="count                ">    709</span><span>                    String(warning.b || warning.a || "") === aa &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_2925" id="line_2925"> 2925.</a></span><span class="count                ">    687</span><span>                    warning.column === column</span></pre>
 <pre><span class="lineno"><a href="#line_2926" id="line_2926"> 2926.</a></span><span class="count                ">   2304</span><span>                );</span></pre>
 <pre><span class="lineno"><a href="#line_2927" id="line_2927"> 2927.</a></span><span class="count                ">   2304</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_2928" id="line_2928"> 2928.</a></span><span class="count                ">    878</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2929" id="line_2929"> 2929.</a></span><span class="count                ">    878</span><span>// The shown warning raised through the code under the block.</span></pre>
 <pre><span class="lineno"><a href="#line_2930" id="line_2930"> 2930.</a></span><span class="count                ">    878</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2931" id="line_2931"> 2931.</a></span><span class="count                ">    679</span><span>            const warningsVia = warningsShown.filter(function ({frameList}) {</span></pre>
-<pre><span class="lineno"><a href="#line_2932" id="line_2932"> 2932.</a></span><span class="count                ">   2173</span><span>                return frameList.some(function ([ignore, at]) {</span></pre>
-<pre><span class="lineno"><a href="#line_2933" id="line_2933"> 2933.</a></span><span class="count                ">   2173</span><span>                    return at === line;</span></pre>
-<pre><span class="lineno"><a href="#line_2934" id="line_2934"> 2934.</a></span><span class="count                ">   2173</span><span>                });</span></pre>
-<pre><span class="lineno"><a href="#line_2935" id="line_2935"> 2935.</a></span><span class="count                ">    679</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_2931" id="line_2931"> 2931.</a></span><span class="count                ">    678</span><span>            const warningsVia = warningsShown.filter(function ({frameList}) {</span></pre>
+<pre><span class="lineno"><a href="#line_2932" id="line_2932"> 2932.</a></span><span class="count                ">   2172</span><span>                return frameList.some(function ([ignore, at]) {</span></pre>
+<pre><span class="lineno"><a href="#line_2933" id="line_2933"> 2933.</a></span><span class="count                ">   2172</span><span>                    return at === line;</span></pre>
+<pre><span class="lineno"><a href="#line_2934" id="line_2934"> 2934.</a></span><span class="count                ">   2172</span><span>                });</span></pre>
+<pre><span class="lineno"><a href="#line_2935" id="line_2935"> 2935.</a></span><span class="count                ">    678</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_2936" id="line_2936"> 2936.</a></span><span class="count                ">    878</span><span>            list.push({</span></pre>
 <pre><span class="lineno"><a href="#line_2937" id="line_2937"> 2937.</a></span><span class="count                ">    878</span><span>                anchor,</span></pre>
 <pre><span class="lineno"><a href="#line_2938" id="line_2938"> 2938.</a></span><span class="count                ">    878</span><span></span></pre>
@@ -3128,22 +3128,22 @@ body {
 <pre><span class="lineno"><a href="#line_2963" id="line_2963"> 2963.</a></span><span class="count                ">    878</span><span>// above the raisers in the stack that option trace records, so a fixture may</span></pre>
 <pre><span class="lineno"><a href="#line_2964" id="line_2964"> 2964.</a></span><span class="count                ">    878</span><span>// be filed up the stack, above the call that leads down to the raise site.</span></pre>
 <pre><span class="lineno"><a href="#line_2965" id="line_2965"> 2965.</a></span><span class="count                ">    878</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2966" id="line_2966"> 2966.</a></span><span class="count                ">    671</span><span>                raise: warningsVia[0]?.aboveList[0],</span></pre>
-<pre><span class="lineno"><a href="#line_2967" id="line_2967"> 2967.</a></span><span class="count                ">    732</span><span>                raiser: warningsVia[0]?.aboveList.find(function ([name]) {</span></pre>
-<pre><span class="lineno"><a href="#line_2968" id="line_2968"> 2968.</a></span><span class="count                ">    732</span><span>                    return name;</span></pre>
-<pre><span class="lineno"><a href="#line_2969" id="line_2969"> 2969.</a></span><span class="count                ">    732</span><span>                })?.[0],</span></pre>
-<pre><span class="lineno"><a href="#line_2970" id="line_2970"> 2970.</a></span><span class="count                ">    680</span><span>                shown: code === "(live)" || warningsShown.length &gt; 0,</span></pre>
+<pre><span class="lineno"><a href="#line_2966" id="line_2966"> 2966.</a></span><span class="count                ">    670</span><span>                raise: warningsVia[0]?.aboveList[0],</span></pre>
+<pre><span class="lineno"><a href="#line_2967" id="line_2967"> 2967.</a></span><span class="count                ">    731</span><span>                raiser: warningsVia[0]?.aboveList.find(function ([name]) {</span></pre>
+<pre><span class="lineno"><a href="#line_2968" id="line_2968"> 2968.</a></span><span class="count                ">    731</span><span>                    return name;</span></pre>
+<pre><span class="lineno"><a href="#line_2969" id="line_2969"> 2969.</a></span><span class="count                ">    731</span><span>                })?.[0],</span></pre>
+<pre><span class="lineno"><a href="#line_2970" id="line_2970"> 2970.</a></span><span class="count                ">    679</span><span>                shown: code === "(live)" || warningsShown.length &gt; 0,</span></pre>
 <pre><span class="lineno"><a href="#line_2971" id="line_2971"> 2971.</a></span><span class="count                ">    878</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_2972" id="line_2972"> 2972.</a></span><span class="count                ">    878</span><span>// A "(live)" block must not sit on a raise whose warning shows, since a</span></pre>
 <pre><span class="lineno"><a href="#line_2973" id="line_2973"> 2973.</a></span><span class="count                ">    878</span><span>// warning fixture checks more.</span></pre>
 <pre><span class="lineno"><a href="#line_2974" id="line_2974"> 2974.</a></span><span class="count                ">    878</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_2975" id="line_2975"> 2975.</a></span><span class="count                ">    464</span><span>                silent: code !== "(live)" || warningsRaised.every(function ({</span></pre>
-<pre><span class="lineno"><a href="#line_2976" id="line_2976"> 2976.</a></span><span class="count                ">    464</span><span>                    aboveList</span></pre>
-<pre><span class="lineno"><a href="#line_2977" id="line_2977"> 2977.</a></span><span class="count                ">    464</span><span>                }) {</span></pre>
-<pre><span class="lineno"><a href="#line_2978" id="line_2978"> 2978.</a></span><span class="count                ">    463</span><span>                    return aboveList[0]?.[1] !== line;</span></pre>
-<pre><span class="lineno"><a href="#line_2979" id="line_2979"> 2979.</a></span><span class="count                ">    464</span><span>                }),</span></pre>
+<pre><span class="lineno"><a href="#line_2975" id="line_2975"> 2975.</a></span><span class="count                ">    468</span><span>                silent: code !== "(live)" || warningsRaised.every(function ({</span></pre>
+<pre><span class="lineno"><a href="#line_2976" id="line_2976"> 2976.</a></span><span class="count                ">    468</span><span>                    aboveList</span></pre>
+<pre><span class="lineno"><a href="#line_2977" id="line_2977"> 2977.</a></span><span class="count                ">    468</span><span>                }) {</span></pre>
+<pre><span class="lineno"><a href="#line_2978" id="line_2978"> 2978.</a></span><span class="count                ">    467</span><span>                    return aboveList[0]?.[1] !== line;</span></pre>
+<pre><span class="lineno"><a href="#line_2979" id="line_2979"> 2979.</a></span><span class="count                ">    468</span><span>                }),</span></pre>
 <pre><span class="lineno"><a href="#line_2980" id="line_2980"> 2980.</a></span><span class="count                ">    878</span><span>                source,</span></pre>
-<pre><span class="lineno"><a href="#line_2981" id="line_2981"> 2981.</a></span><span class="count                ">    680</span><span>                via: code === "(live)" || warningsVia.length &gt; 0</span></pre>
+<pre><span class="lineno"><a href="#line_2981" id="line_2981"> 2981.</a></span><span class="count                ">    679</span><span>                via: code === "(live)" || warningsVia.length &gt; 0</span></pre>
 <pre><span class="lineno"><a href="#line_2982" id="line_2982"> 2982.</a></span><span class="count                ">    878</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_2983" id="line_2983"> 2983.</a></span><span class="count                ">    878</span><span>        }</span></pre>
 <pre><span class="lineno"><a href="#line_2984" id="line_2984"> 2984.</a></span><span class="count                ">    878</span><span>        function jslintTrace(source) {</span></pre>
@@ -3165,26 +3165,26 @@ body {
 <pre><span class="lineno"><a href="#line_3000" id="line_3000"> 3000.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3001" id="line_3001"> 3001.</a></span><span class="count                ">      1</span><span>        sourceJslintMjs.replace((</span></pre>
 <pre><span class="lineno"><a href="#line_3002" id="line_3002"> 3002.</a></span><span class="count                ">      1</span><span>            /(\n\s*?\/\/\s*?test_cause:\s*?)(\S[\S\s]*?\S)(\n\n\s*?) *?\S/g</span></pre>
-<pre><span class="lineno"><a href="#line_3003" id="line_3003"> 3003.</a></span><span class="count                ">    427</span><span>        ), function (match0, header, causeList, footer, offset) {</span></pre>
-<pre><span class="lineno"><a href="#line_3004" id="line_3004"> 3004.</a></span><span class="count                ">    427</span><span>            const rgxAnchor = (/(?:\/\/.*\n\s*)*(?:[?:]\s*)?/y);</span></pre>
-<pre><span class="lineno"><a href="#line_3005" id="line_3005"> 3005.</a></span><span class="count                ">    427</span><span>            let tmp;</span></pre>
-<pre><span class="lineno"><a href="#line_3006" id="line_3006"> 3006.</a></span><span class="count                ">    427</span><span>            // console.error(match0);</span></pre>
-<pre><span class="lineno"><a href="#line_3007" id="line_3007"> 3007.</a></span><span class="count                ">    427</span><span>            // Validate header.</span></pre>
-<pre><span class="lineno"><a href="#line_3008" id="line_3008"> 3008.</a></span><span class="count                ">    427</span><span>            assertOrThrow(header === "\n\n// test_cause:\n", match0);</span></pre>
-<pre><span class="lineno"><a href="#line_3009" id="line_3009"> 3009.</a></span><span class="count                ">    427</span><span>            // Validate footer.</span></pre>
-<pre><span class="lineno"><a href="#line_3010" id="line_3010"> 3010.</a></span><span class="count                ">    427</span><span>            assertOrThrow(footer === "\n\n", match0);</span></pre>
-<pre><span class="lineno"><a href="#line_3011" id="line_3011"> 3011.</a></span><span class="count                ">    427</span><span>            fixtureLineList.push(...match0.match(rgxFixtureLine));</span></pre>
-<pre><span class="lineno"><a href="#line_3012" id="line_3012"> 3012.</a></span><span class="count                ">    427</span><span>            // Validate causeList.</span></pre>
-<pre><span class="lineno"><a href="#line_3013" id="line_3013"> 3013.</a></span><span class="count                ">    427</span><span>            causeList = causeList.replace((</span></pre>
-<pre><span class="lineno"><a href="#line_3014" id="line_3014"> 3014.</a></span><span class="count                ">    427</span><span>                /^\/\/ /gm</span></pre>
-<pre><span class="lineno"><a href="#line_3015" id="line_3015"> 3015.</a></span><span class="count                ">    427</span><span>            ), "").replace((</span></pre>
-<pre><span class="lineno"><a href="#line_3016" id="line_3016"> 3016.</a></span><span class="count                ">    427</span><span>                /^\["\n([\S\s]*?)\n"(,.*?)$/gm</span></pre>
+<pre><span class="lineno"><a href="#line_3003" id="line_3003"> 3003.</a></span><span class="count                ">    426</span><span>        ), function (match0, header, causeList, footer, offset) {</span></pre>
+<pre><span class="lineno"><a href="#line_3004" id="line_3004"> 3004.</a></span><span class="count                ">    426</span><span>            const rgxAnchor = (/(?:\/\/.*\n\s*)*(?:[?:]\s*)?/y);</span></pre>
+<pre><span class="lineno"><a href="#line_3005" id="line_3005"> 3005.</a></span><span class="count                ">    426</span><span>            let tmp;</span></pre>
+<pre><span class="lineno"><a href="#line_3006" id="line_3006"> 3006.</a></span><span class="count                ">    426</span><span>            // console.error(match0);</span></pre>
+<pre><span class="lineno"><a href="#line_3007" id="line_3007"> 3007.</a></span><span class="count                ">    426</span><span>            // Validate header.</span></pre>
+<pre><span class="lineno"><a href="#line_3008" id="line_3008"> 3008.</a></span><span class="count                ">    426</span><span>            assertOrThrow(header === "\n\n// test_cause:\n", match0);</span></pre>
+<pre><span class="lineno"><a href="#line_3009" id="line_3009"> 3009.</a></span><span class="count                ">    426</span><span>            // Validate footer.</span></pre>
+<pre><span class="lineno"><a href="#line_3010" id="line_3010"> 3010.</a></span><span class="count                ">    426</span><span>            assertOrThrow(footer === "\n\n", match0);</span></pre>
+<pre><span class="lineno"><a href="#line_3011" id="line_3011"> 3011.</a></span><span class="count                ">    426</span><span>            fixtureLineList.push(...match0.match(rgxFixtureLine));</span></pre>
+<pre><span class="lineno"><a href="#line_3012" id="line_3012"> 3012.</a></span><span class="count                ">    426</span><span>            // Validate causeList.</span></pre>
+<pre><span class="lineno"><a href="#line_3013" id="line_3013"> 3013.</a></span><span class="count                ">    426</span><span>            causeList = causeList.replace((</span></pre>
+<pre><span class="lineno"><a href="#line_3014" id="line_3014"> 3014.</a></span><span class="count                ">    426</span><span>                /^\/\/ /gm</span></pre>
+<pre><span class="lineno"><a href="#line_3015" id="line_3015"> 3015.</a></span><span class="count                ">    426</span><span>            ), "").replace((</span></pre>
+<pre><span class="lineno"><a href="#line_3016" id="line_3016"> 3016.</a></span><span class="count                ">    426</span><span>                /^\["\n([\S\s]*?)\n"(,.*?)$/gm</span></pre>
 <pre><span class="lineno"><a href="#line_3017" id="line_3017"> 3017.</a></span><span class="count                ">     78</span><span>            ), function (ignore, source, param) {</span></pre>
 <pre><span class="lineno"><a href="#line_3018" id="line_3018"> 3018.</a></span><span class="count                ">     78</span><span>                source = "[" + JSON.stringify(source) + param;</span></pre>
 <pre><span class="lineno"><a href="#line_3019" id="line_3019"> 3019.</a></span><span class="count                ">     78</span><span>                return source;</span></pre>
 <pre><span class="lineno"><a href="#line_3020" id="line_3020"> 3020.</a></span><span class="count                ">     78</span><span>            }).replace((</span></pre>
-<pre><span class="lineno"><a href="#line_3021" id="line_3021"> 3021.</a></span><span class="count                ">    427</span><span>                / \/\/jslint-ignore-line$/gm</span></pre>
-<pre><span class="lineno"><a href="#line_3022" id="line_3022"> 3022.</a></span><span class="count                ">    427</span><span>            ), "");</span></pre>
+<pre><span class="lineno"><a href="#line_3021" id="line_3021"> 3021.</a></span><span class="count                ">    426</span><span>                / \/\/jslint-ignore-line$/gm</span></pre>
+<pre><span class="lineno"><a href="#line_3022" id="line_3022"> 3022.</a></span><span class="count                ">    426</span><span>            ), "");</span></pre>
 <pre><span class="lineno"><a href="#line_3023" id="line_3023"> 3023.</a></span><span class="count                ">    863</span><span>            tmp = causeList.split("\n").map(function (cause) {</span></pre>
 <pre><span class="lineno"><a href="#line_3024" id="line_3024"> 3024.</a></span><span class="count                ">    863</span><span>                return (</span></pre>
 <pre><span class="lineno"><a href="#line_3025" id="line_3025"> 3025.</a></span><span class="count                ">    863</span><span>                    "[" +</span></pre>
@@ -3196,16 +3196,16 @@ body {
 <pre><span class="lineno"><a href="#line_3031" id="line_3031"> 3031.</a></span><span class="count                ">    863</span><span>            }).sort().filter(function (cause, ii, list) {</span></pre>
 <pre><span class="lineno"><a href="#line_3032" id="line_3032"> 3032.</a></span><span class="count                ">    863</span><span>                return cause !== list[ii - 1];</span></pre>
 <pre><span class="lineno"><a href="#line_3033" id="line_3033"> 3033.</a></span><span class="count                ">    863</span><span>            }).join("\n");</span></pre>
-<pre><span class="lineno"><a href="#line_3034" id="line_3034"> 3034.</a></span><span class="count                ">    427</span><span>            assertOrThrow(</span></pre>
-<pre><span class="lineno"><a href="#line_3035" id="line_3035"> 3035.</a></span><span class="count                ">    427</span><span>                causeList === tmp,</span></pre>
-<pre><span class="lineno"><a href="#line_3036" id="line_3036"> 3036.</a></span><span class="count                ">    427</span><span>                "\n" + causeList + "\n\n" + tmp</span></pre>
-<pre><span class="lineno"><a href="#line_3037" id="line_3037"> 3037.</a></span><span class="count                ">    427</span><span>            );</span></pre>
-<pre><span class="lineno"><a href="#line_3038" id="line_3038"> 3038.</a></span><span class="count                ">    427</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_3039" id="line_3039"> 3039.</a></span><span class="count                ">    427</span><span>// Anchor the block to the first code below it, past any comment paragraph and</span></pre>
-<pre><span class="lineno"><a href="#line_3040" id="line_3040"> 3040.</a></span><span class="count                ">    427</span><span>// a leading '?' or ':' of a ternary branch.</span></pre>
-<pre><span class="lineno"><a href="#line_3041" id="line_3041"> 3041.</a></span><span class="count                ">    427</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_3042" id="line_3042"> 3042.</a></span><span class="count                ">    427</span><span>            rgxAnchor.lastIndex = offset + match0.length - 1;</span></pre>
-<pre><span class="lineno"><a href="#line_3043" id="line_3043"> 3043.</a></span><span class="count                ">    427</span><span>            rgxAnchor.exec(sourceJslintMjs);</span></pre>
+<pre><span class="lineno"><a href="#line_3034" id="line_3034"> 3034.</a></span><span class="count                ">    426</span><span>            assertOrThrow(</span></pre>
+<pre><span class="lineno"><a href="#line_3035" id="line_3035"> 3035.</a></span><span class="count                ">    426</span><span>                causeList === tmp,</span></pre>
+<pre><span class="lineno"><a href="#line_3036" id="line_3036"> 3036.</a></span><span class="count                ">    426</span><span>                "\n" + causeList + "\n\n" + tmp</span></pre>
+<pre><span class="lineno"><a href="#line_3037" id="line_3037"> 3037.</a></span><span class="count                ">    426</span><span>            );</span></pre>
+<pre><span class="lineno"><a href="#line_3038" id="line_3038"> 3038.</a></span><span class="count                ">    426</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_3039" id="line_3039"> 3039.</a></span><span class="count                ">    426</span><span>// Anchor the block to the first code below it, past any comment paragraph and</span></pre>
+<pre><span class="lineno"><a href="#line_3040" id="line_3040"> 3040.</a></span><span class="count                ">    426</span><span>// a leading '?' or ':' of a ternary branch.</span></pre>
+<pre><span class="lineno"><a href="#line_3041" id="line_3041"> 3041.</a></span><span class="count                ">    426</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_3042" id="line_3042"> 3042.</a></span><span class="count                ">    426</span><span>            rgxAnchor.lastIndex = offset + match0.length - 1;</span></pre>
+<pre><span class="lineno"><a href="#line_3043" id="line_3043"> 3043.</a></span><span class="count                ">    426</span><span>            rgxAnchor.exec(sourceJslintMjs);</span></pre>
 <pre><span class="lineno"><a href="#line_3044" id="line_3044"> 3044.</a></span><span class="count                ">    863</span><span>            for (const cause of causeList.split("\n")) {</span></pre>
 <pre><span class="lineno"><a href="#line_3045" id="line_3045"> 3045.</a></span><span class="count                ">    863</span><span>                fixturePush(</span></pre>
 <pre><span class="lineno"><a href="#line_3046" id="line_3046"> 3046.</a></span><span class="count                ">    863</span><span>                    fixtureList,</span></pre>
@@ -3213,8 +3213,8 @@ body {
 <pre><span class="lineno"><a href="#line_3048" id="line_3048"> 3048.</a></span><span class="count                ">    863</span><span>                    rgxAnchor.lastIndex</span></pre>
 <pre><span class="lineno"><a href="#line_3049" id="line_3049"> 3049.</a></span><span class="count                ">    863</span><span>                );</span></pre>
 <pre><span class="lineno"><a href="#line_3050" id="line_3050"> 3050.</a></span><span class="count                ">    863</span><span>            }</span></pre>
-<pre><span class="lineno"><a href="#line_3051" id="line_3051"> 3051.</a></span><span class="count                ">    427</span><span>            return "";</span></pre>
-<pre><span class="lineno"><a href="#line_3052" id="line_3052"> 3052.</a></span><span class="count                ">    427</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_3051" id="line_3051"> 3051.</a></span><span class="count                ">    426</span><span>            return "";</span></pre>
+<pre><span class="lineno"><a href="#line_3052" id="line_3052"> 3052.</a></span><span class="count                ">    426</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_3053" id="line_3053"> 3053.</a></span><span class="count                ">      1</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3054" id="line_3054"> 3054.</a></span><span class="count                ">      1</span><span>// Validate each fixture's last line was parsed in a block, so a misspelled</span></pre>
 <pre><span class="lineno"><a href="#line_3055" id="line_3055"> 3055.</a></span><span class="count                ">      1</span><span>// header fails, naming the lines it hid, instead of hiding its block. The</span></pre>
@@ -3317,9 +3317,9 @@ body {
 <pre><span class="lineno"><a href="#line_3152" id="line_3152"> 3152.</a></span><span class="count                ">      1</span><span>                ["inFn", "via"]</span></pre>
 <pre><span class="lineno"><a href="#line_3153" id="line_3153"> 3153.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
 <pre><span class="lineno"><a href="#line_3154" id="line_3154"> 3154.</a></span><span class="count                ">     15</span><span>        ])) {</span></pre>
-<pre><span class="lineno"><a href="#line_3155" id="line_3155"> 3155.</a></span><span class="count                ">   4616</span><span>            const found = fixtureList.find(function ({cause}) {</span></pre>
-<pre><span class="lineno"><a href="#line_3156" id="line_3156"> 3156.</a></span><span class="count                ">   4616</span><span>                return cause === good;</span></pre>
-<pre><span class="lineno"><a href="#line_3157" id="line_3157"> 3157.</a></span><span class="count                ">   4616</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_3155" id="line_3155"> 3155.</a></span><span class="count                ">   4640</span><span>            const found = fixtureList.find(function ({cause}) {</span></pre>
+<pre><span class="lineno"><a href="#line_3156" id="line_3156"> 3156.</a></span><span class="count                ">   4640</span><span>                return cause === good;</span></pre>
+<pre><span class="lineno"><a href="#line_3157" id="line_3157"> 3157.</a></span><span class="count                ">   4640</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_3158" id="line_3158"> 3158.</a></span><span class="count                ">     15</span><span>            assertOrThrow(found, `control's good fixture is missing: ${good}`);</span></pre>
 <pre><span class="lineno"><a href="#line_3159" id="line_3159"> 3159.</a></span><span class="count                ">     15</span><span>            fixturePush(controlList, bad, found.anchor);</span></pre>
 <pre><span class="lineno"><a href="#line_3160" id="line_3160"> 3160.</a></span><span class="count                ">     15</span><span>            controlList.at(-1).expect = expect;</span></pre>
@@ -3412,8 +3412,8 @@ body {
 <pre><span class="lineno"><a href="#line_3247" id="line_3247"> 3247.</a></span><span class="count                ">    878</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3248" id="line_3248"> 3248.</a></span><span class="count                ">    878</span><span>                    inFn: fn === (</span></pre>
 <pre><span class="lineno"><a href="#line_3249" id="line_3249"> 3249.</a></span><span class="count                ">    878</span><span>                        code === "(live)"</span></pre>
-<pre><span class="lineno"><a href="#line_3250" id="line_3250"> 3250.</a></span><span class="count                ">    198</span><span>                        ? name</span></pre>
-<pre><span class="lineno"><a href="#line_3251" id="line_3251"> 3251.</a></span><span class="count                ">    680</span><span>                        : raiser</span></pre>
+<pre><span class="lineno"><a href="#line_3250" id="line_3250"> 3250.</a></span><span class="count                ">    199</span><span>                        ? name</span></pre>
+<pre><span class="lineno"><a href="#line_3251" id="line_3251"> 3251.</a></span><span class="count                ">    679</span><span>                        : raiser</span></pre>
 <pre><span class="lineno"><a href="#line_3252" id="line_3252"> 3252.</a></span><span class="count                ">    878</span><span>                    ),</span></pre>
 <pre><span class="lineno"><a href="#line_3253" id="line_3253"> 3253.</a></span><span class="count                ">    878</span><span>                    known,</span></pre>
 <pre><span class="lineno"><a href="#line_3254" id="line_3254"> 3254.</a></span><span class="count                ">    878</span><span>                    live: count &gt; 0,</span></pre>
@@ -3468,16 +3468,16 @@ body {
 <pre><span class="lineno"><a href="#line_3303" id="line_3303"> 3303.</a></span><span class="count                ">      1</span><span>                /^ {4}function (?:stop|warn)(?:_at)?\([\S\s]*?\n {4}\}\n/gm</span></pre>
 <pre><span class="lineno"><a href="#line_3304" id="line_3304"> 3304.</a></span><span class="count                ">      4</span><span>            ), function (match0) {</span></pre>
 <pre><span class="lineno"><a href="#line_3305" id="line_3305"> 3305.</a></span><span class="count                ">      4</span><span>                return match0.replace(/[^\n]/g, "");</span></pre>
-<pre><span class="lineno"><a href="#line_3306" id="line_3306"> 3306.</a></span><span class="count                ">  14342</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
-<pre><span class="lineno"><a href="#line_3307" id="line_3307"> 3307.</a></span><span class="count                ">  14342</span><span>                return [ii + 1, text.trim()];</span></pre>
-<pre><span class="lineno"><a href="#line_3308" id="line_3308"> 3308.</a></span><span class="count                ">  14342</span><span>            }).filter(function ([line, text]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3309" id="line_3309"> 3309.</a></span><span class="count                ">  14342</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_3310" id="line_3310"> 3310.</a></span><span class="count                ">  11367</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3311" id="line_3311"> 3311.</a></span><span class="count                ">  11367</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3312" id="line_3312"> 3312.</a></span><span class="count                ">    298</span><span>                    !text.includes("\"test_unknown_warning_code\"") &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3313" id="line_3313"> 3313.</a></span><span class="count                ">    297</span><span>                    !raiseDict[line]</span></pre>
-<pre><span class="lineno"><a href="#line_3314" id="line_3314"> 3314.</a></span><span class="count                ">  14342</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3315" id="line_3315"> 3315.</a></span><span class="count                ">  14342</span><span>            }), []);</span></pre>
+<pre><span class="lineno"><a href="#line_3306" id="line_3306"> 3306.</a></span><span class="count                ">  14296</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
+<pre><span class="lineno"><a href="#line_3307" id="line_3307"> 3307.</a></span><span class="count                ">  14296</span><span>                return [ii + 1, text.trim()];</span></pre>
+<pre><span class="lineno"><a href="#line_3308" id="line_3308"> 3308.</a></span><span class="count                ">  14296</span><span>            }).filter(function ([line, text]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3309" id="line_3309"> 3309.</a></span><span class="count                ">  14296</span><span>                return (</span></pre>
+<pre><span class="lineno"><a href="#line_3310" id="line_3310"> 3310.</a></span><span class="count                ">  11320</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3311" id="line_3311"> 3311.</a></span><span class="count                ">  11320</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3312" id="line_3312"> 3312.</a></span><span class="count                ">    297</span><span>                    !text.includes("\"test_unknown_warning_code\"") &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3313" id="line_3313"> 3313.</a></span><span class="count                ">    296</span><span>                    !raiseDict[line]</span></pre>
+<pre><span class="lineno"><a href="#line_3314" id="line_3314"> 3314.</a></span><span class="count                ">  14296</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3315" id="line_3315"> 3315.</a></span><span class="count                ">  14296</span><span>            }), []);</span></pre>
 <pre><span class="lineno"><a href="#line_3316" id="line_3316"> 3316.</a></span><span class="count                ">      1</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_3317" id="line_3317"> 3317.</a></span><span class="count                ">      1</span><span>    });</span></pre>
 <pre><span class="lineno"><a href="#line_3318" id="line_3318"> 3318.</a></span><span class="count                ">      1</span><span>});</span></pre>
