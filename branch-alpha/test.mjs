@@ -1986,12 +1986,15 @@ export default Object.freeze(async function () {
                 "String(1_234_234.1_234_234E1_234_234);"
             ],
             optional_chaining: [
+                "(String?.aa).bb = 0;",
+                "String((String?.aa)``);",
                 "String().aa?.bb?.cc();",
 
 // PR-xxx - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.
 
                 "String(String?.[0] || String[0]);",
                 "String(String?.in / 0);",
+                "String(new(String?.aa)());",
                 "delete String?.[0];",
                 "delete String?.aa;"
             ],

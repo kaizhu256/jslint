@@ -5123,10 +5123,7 @@ function jslint_phase3_parse(state) {
 
         const id = left.id;
         if (!(
-
-// PR-xxx - Bugfix - Warn 'new Aa?.()', a SyntaxError.
-
-            (left.identifier && !(left.id === "new" && right.optional)) ||
+            left.identifier ||
             left.arity === "ternary" ||
             (
                 left.arity === "binary" &&
@@ -5182,7 +5179,9 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // [";(aa?.[aa])=0", "check_mutation", "bad_assignment_a", "?.", 7]
 // ["aa?.[aa]=0", "check_mutation", "bad_assignment_a", "?.", 5]
+// ["aa?.aa().aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
 // ["aa?.aa.aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
+// ["aa?.aa[0].aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
 
             warn("bad_assignment_a", the_optional, "?.");
         }
@@ -5837,7 +5836,6 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // ["(aa+aa)()", "check_left", "unexpected_a", "(", 8]
 // ["0()", "check_left", "unexpected_a", "(", 2]
-// ["new aa?.()", "check_left", "unexpected_a", "(", 9]
 
             check_left(left, the_paren);
         }
@@ -6181,6 +6179,10 @@ function jslint_phase3_parse(state) {
 // Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
 
             if (thing.wrapped) {
+
+// test_cause:
+// ["(aa?.aa).aa=0", "optional_chain", "(live)", "", 0]
+
                 return;
             }
         }
@@ -7812,8 +7814,8 @@ function jslint_phase3_parse(state) {
 
     function prefix_new() {
         const the_new = token_now;
-        let right;
-        right = parse_expression(160);
+        let right = parse_expression(160);
+        let the_optional;
 
 // PR-514 - Bugfix - In 'new aa`bb`()' the tagged-megastring belongs to the
 // callee, 'new (aa`bb`)()', but '`' shares lbp 160 with the call's '(', so rbp
@@ -7827,15 +7829,21 @@ function jslint_phase3_parse(state) {
                 right = syntax_dict[token_now.id].led_infix(right);
             }
         }
-        if (!right.wrapped && optional_chain(right)) {
+        the_optional = (
+            token_nxt.optional
+            ? token_nxt
+            : !right.wrapped && optional_chain(right)
+        );
+        if (the_optional) {
 
 // PR-514 - Bugfix - Rbp 160 lets an optional-chain into the callee, since '?.'
-// binds at 170.
+// binds at 170, but leaves the call of 'new aa?.()' in <token_nxt>.
 
 // test_cause:
+// ["new aa?.()", "prefix_new", "unexpected_a", "?.", 9]
 // ["new aa?.aa()", "prefix_new", "unexpected_a", "?.", 7]
 
-            warn("unexpected_a", optional_chain(right), "?.");
+            warn("unexpected_a", the_optional, "?.");
         }
         if (token_nxt.id !== "(") {
 
