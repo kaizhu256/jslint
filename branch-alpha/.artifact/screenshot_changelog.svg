@@ -1,5 +1,5 @@
-<svg height="1702" width="800" xmlns="http://www.w3.org/2000/svg">
-<rect height="1702" fill="#222" width="800"></rect>
+<svg height="1746" width="800" xmlns="http://www.w3.org/2000/svg">
+<rect height="1746" fill="#222" width="800"></rect>
 <text
     fill="#7f7"
     font-family="consolas, menlo, monospace"
@@ -149,319 +149,331 @@
     textLength="768"
     x="10"
     y="538"
->- jslint - Warn 'aa.hasOwnProperty(bb)', naming 'Object.hasOwn(aa, bb)'.                         </tspan>
+>- jslint - Allow arrow-function 'async () =&gt; await aa' and '() =&gt; import(aa)', a default before \</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="560"
->                                                                                                 </tspan>
+>  a rest-parameter '(aa = 0, ...bb)', and a comparison after nullish '??', 'aa ?? (bb === cc)'.  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="582"
-># v2026.11.29                                                                                    </tspan>
+>- jslint - Warn 'aa.hasOwnProperty(bb)', naming 'Object.hasOwn(aa, bb)'.                         </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="604"
->- jslint-ecma - Add ES2015-feature computed property-name '{[aa]: bb}', '{[aa]() {}}', '{get [aa\</tspan>
+>- jslint - Warn '(aa?.[0]) = bb' and 'new Aa?.()' as SyntaxErrors, and a nullish '??' that never\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="626"
->  ]() {}}', string-key method '{"a-b"() {}}' and accessor, and 'super.aa' under option this, and\</tspan>
+>   varies, 'null ?? aa' and 'aa ?? aa'.                                                          </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="648"
->   warn a constant key '{["aa"]: bb}'; not yet in destructuring.                                 </tspan>
+>                                                                                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="670"
->- jslint - Allow member-access on a parenthesized binary-expression '(aa + bb).padEnd(cc)' or an\</tspan>
+># v2026.11.29                                                                                    </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="692"
->  y ternary, and a call or tagged-template on a parenthesized '||', '&amp;&amp;' or '??', not only '(aa \</tspan>
+>- jslint-ecma - Add ES2015-feature computed property-name '{[aa]: bb}', '{[aa]() {}}', '{get [aa\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="714"
->  + bb).slice()', and a subscript of an array- or object-literal '[aa, bb][cc]'.                 </tspan>
+>  ]() {}}', string-key method '{"a-b"() {}}' and accessor, and 'super.aa' under option this, and\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="736"
->- jslint - Warn arrow-function 'aa || bb =&gt; cc' as a SyntaxError with wrap_subexpression_a_b, no\</tspan>
+>   warn a constant key '{["aa"]: bb}'; not yet in destructuring.                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="758"
->  t wrap_fart_parameter, and accept the parens it needs, 'aa || ((bb) =&gt; cc)', and warn an arrow\</tspan>
+>- jslint - Allow member-access on a parenthesized binary-expression '(aa + bb).padEnd(cc)' or an\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="780"
->  -function invoked immediately '((aa) =&gt; bb)()', naming '(function () {...}())'.                </tspan>
+>  y ternary, and a call or tagged-template on a parenthesized '||', '&amp;&amp;' or '??', not only '(aa \</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="802"
->- ci - Automate the pull-request and release flow with github-ci waits, each step safe to re-run\</tspan>
+>  + bb).slice()', and a subscript of an array- or object-literal '[aa, bb][cc]'.                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="824"
->   but create and branch, which appends a pull-commit, on remote origin to test or upstream: 'sh\</tspan>
+>- jslint - Warn arrow-function 'aa || bb =&gt; cc' as a SyntaxError with wrap_subexpression_a_b, no\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="846"
->  GithubPrFlow &lt;branch|create|merge|merge_rebase|merge_squash|cleanup|release|publish&gt; &lt;origin|u\</tspan>
+>  t wrap_fart_parameter, and accept the parens it needs, 'aa || ((bb) =&gt; cc)', and warn an arrow\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="868"
->  pstream&gt;', and 'shGithubPrFlow all &lt;origin|upstream&gt; &lt;pr|release&gt;' to resume the whole flow un\</tspan>
+>  -function invoked immediately '((aa) =&gt; bb)()', naming '(function () {...}())'.                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="890"
->  attended.                                                                                      </tspan>
+>- ci - Automate the pull-request and release flow with github-ci waits, each step safe to re-run\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="912"
->                                                                                                 </tspan>
+>   but create and branch, which appends a pull-commit, on remote origin to test or upstream: 'sh\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="934"
-># v2026.10.30                                                                                    </tspan>
+>  GithubPrFlow &lt;branch|create|merge|merge_rebase|merge_squash|cleanup|release|publish&gt; &lt;origin|u\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="956"
->- jstest - Collect each describe's tests from its body's synchronous part, so a jstestIt after a\</tspan>
+>  pstream&gt;', and 'shGithubPrFlow all &lt;origin|upstream&gt; &lt;pr|release&gt;' to resume the whole flow un\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="978"
->  n await throws, then report every failed or unfinished test at exit, and exit 1 on any.        </tspan>
+>  attended.                                                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1000"
->- jstest - Fail any describe or jstestIt name not in ASCII order.                                </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1022"
->- jstest - Add opt-in test filter 'npm_config_mode_test_filter=&lt;regexp&gt;' on '&lt;describe&gt; - &lt;it&gt;'. </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1044"
->- jslint - Revamp cause-based testing on option trace and V8 block coverage, replacing the runti\</tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1066"
->  me hook and option test_cause.                                                                 </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1088"
->- jslint - Report: Functions - Copy each signature from its source text, keeping default values. </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1110"
->- jslint - Report: Functions - List block-scoped names, catch-variables and outer names, and mar\</tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1132"
->  k closure only across functions.                                                               </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1154"
->- ci - Bump to node_version 24 to 26.                                                            </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="1176"
 >                                                                                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
+    y="1022"
+># v2026.10.30                                                                                    </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1044"
+>- jstest - Collect each describe's tests from its body's synchronous part, so a jstestIt after a\</tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1066"
+>  n await throws, then report every failed or unfinished test at exit, and exit 1 on any.        </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1088"
+>- jstest - Fail any describe or jstestIt name not in ASCII order.                                </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1110"
+>- jstest - Add opt-in test filter 'npm_config_mode_test_filter=&lt;regexp&gt;' on '&lt;describe&gt; - &lt;it&gt;'. </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1132"
+>- jslint - Revamp cause-based testing on option trace and V8 block coverage, replacing the runti\</tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1154"
+>  me hook and option test_cause.                                                                 </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1176"
+>- jslint - Report: Functions - Copy each signature from its source text, keeping default values. </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
     y="1198"
-># v2026.9.29                                                                                     </tspan>
+>- jslint - Report: Functions - List block-scoped names, catch-variables and outer names, and mar\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1220"
->- jslint-cli - Add cli-option jslint_autofix=filename to autofix whitespace-warnings, and add fu\</tspan>
+>  k closure only across functions.                                                               </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1242"
->  nction jslint_phase6_autofix().                                                                </tspan>
+>- ci - Bump to node_version 24 to 26.                                                            </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1264"
->- jslint-website - Add button 'Autofix Whitespace' and section 'Report: Autofix'.                </tspan>
+>                                                                                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1286"
->- jslint-vscode - Add command 'JSLint - Autofix Whitespace', CTRL+SHIFT+J A.                     </tspan>
+># v2026.9.29                                                                                     </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1308"
->- jslint - Add beta-warning to jslint_phase5_whitage(), requiring binary-operators at end-of-lin\</tspan>
+>- jslint-cli - Add cli-option jslint_autofix=filename to autofix whitespace-warnings, and add fu\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1330"
->  e, except dot-operators '.', '?.' and tagged-template backtick, and update function jslint_pha\</tspan>
+>  nction jslint_phase6_autofix().                                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1352"
->  se6_autofix() to autofix it.                                                                   </tspan>
+>- jslint-website - Add button 'Autofix Whitespace' and section 'Report: Autofix'.                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1374"
->- jslint - Check escapes in untagged megastrings via \&lt;char_after_escape&gt;.                       </tspan>
+>- jslint-vscode - Add command 'JSLint - Autofix Whitespace', CTRL+SHIFT+J A.                     </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1396"
->- jslint-autofix - Warning 'too_long' no longer blocks autofix.                                  </tspan>
+>- jslint - Add beta-warning to jslint_phase5_whitage(), requiring binary-operators at end-of-lin\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1418"
->- jslint-ecma - Add ES2018-feature Asynchronous Iteration - for await...of.                      </tspan>
+>  e, except dot-operators '.', '?.' and tagged-template backtick, and update function jslint_pha\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1440"
->- jslint-ecma - Add Exponentiation-assignment-operator '**=' support.                            </tspan>
+>  se6_autofix() to autofix it.                                                                   </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1462"
->- jslint - bugfix - Re-verify the block-scope and variable-lifecycle engine from v2026.7.30 agai\</tspan>
+>- jslint - Check escapes in untagged megastrings via \&lt;char_after_escape&gt;.                       </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1484"
->  nst the spec, fixing labels, '??=' and '||=', redeclared 'var', and destructuring and for-of n\</tspan>
+>- jslint-autofix - Warning 'too_long' no longer blocks autofix.                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1506"
->  ames.                                                                                          </tspan>
+>- jslint-ecma - Add ES2018-feature Asynchronous Iteration - for await...of.                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1528"
->- jslint - Update operator binding-powers to match the spec, and merge warnings 'and', 'wrap_con\</tspan>
+>- jslint-ecma - Add Exponentiation-assignment-operator '**=' support.                            </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1550"
->  dition', 'wrap_unary' into 'wrap_subexpression_a_b'.                                           </tspan>
+>- jslint - bugfix - Re-verify the block-scope and variable-lifecycle engine from v2026.7.30 agai\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1572"
->- jslint - Move column-fudging into warn_at(); callers pass 0-based column.                      </tspan>
+>  nst the spec, fixing labels, '??=' and '||=', redeclared 'var', and destructuring and for-of n\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1594"
->- jslint - Remove dead token-property 'free' from parser and whitage.                            </tspan>
+>  ames.                                                                                          </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1616"
->- jslint - Improve parser to parse jquery.js without stopping - for-init comma, numeric object-k\</tspan>
+>- jslint - Update operator binding-powers to match the spec, and merge warnings 'and', 'wrap_con\</tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1638"
->  ey.                                                                                            </tspan>
+>  dition', 'wrap_unary' into 'wrap_subexpression_a_b'.                                           </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1660"
->- jslint-cli - Skip dotfiles when linting a directory.                                           </tspan>
+>- jslint - Move column-fudging into warn_at(); callers pass 0-based column.                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="1682"
->- jslint-ci - Merge ci-shell-function shGithubPrUpdatePrxxx() into shGithubPrCreate().           </tspan>
+>- jslint - Remove dead token-property 'free' from parser and whitage.                            </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1704"
+>- jslint - Improve parser to parse jquery.js without stopping - for-init comma, numeric object-k\</tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="1726"
+>  ey.                                                                                            </tspan>
 
 </text>
 </svg>
