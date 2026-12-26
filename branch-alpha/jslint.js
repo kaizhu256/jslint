@@ -5372,7 +5372,12 @@ function jslint_phase3_parse(state) {
 // PR-xxx - This function will return the id of the first name declared, past
 // any default that comes before it in <name_list>, or undefined for '{} = aa'.
 
-            return name_list.find(function ({id}) {
+// PR-xxx - Bugfix - A statement '(let);' has no <name_list>.
+
+// test_cause:
+// ["let aa;(let)", "name_first", "(live)", "", 0]
+
+            return name_list?.find(function ({id}) {
                 return id !== "=";
             })?.id;
         }
@@ -7749,7 +7754,7 @@ function jslint_phase3_parse(state) {
                     warn("unexpected_a", token_now);
                     return true;
                 }
-                if (!state.mode_json && token_nxt.id === "...") {
+                if (token_nxt.id === "...") {
 
 // test_cause:
 // ["aa=[...aa]", "prefix_lbracket", "(live)", "", 0]
@@ -8120,7 +8125,19 @@ function jslint_phase3_parse(state) {
 // ["export function aa(){}", "stmt_export", "freeze_exports", "function", 8]
 
                 warn("freeze_exports");
+                the_name = token_nxt;
                 the_thing = parse_statement_single();
+                if (the_thing.id !== "function") {
+
+// PR-xxx - Bugfix - Stop on 'export async', instead of crash.
+
+// test_cause:
+// ["export async", "stmt_export", "unexpected_a", "async", 8]
+// ["export async.aa", "stmt_export", "unexpected_a", "async", 8]
+// ["export async=>0", "stmt_export", "unexpected_a", "async", 8]
+
+                    return stop("unexpected_a", the_name);
+                }
                 the_name = the_thing.name;
                 the_id = the_name.id;
                 the_name.used = true;
@@ -8347,7 +8364,10 @@ function jslint_phase3_parse(state) {
             case "var":
                 the_variable = parse_statement_single();
                 the_for.for_of = the_variable;
-                the_operator = the_variable.operator;
+
+// PR-xxx - Bugfix - Stop on 'for (let aa bb) {}', instead of crash.
+
+                the_operator = the_variable.operator || token_nxt;
                 break;
             default:
 
@@ -8446,14 +8466,16 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["for(const aa=aa){}", "stmt_for", "expected_a_b", "=", 13]
+// ["for(let aa 0){}", "stmt_for", "expected_a_b", "0", 12]
 // ["for(let aa=aa){}", "stmt_for", "expected_a_b", "=", 11]
+// ["for(let of aa){}", "stmt_for", "expected_a_b", "aa", 12]
 // ["for(var aa=aa){}", "stmt_for", "expected_a_b", "=", 11]
 
                 return stop(
                     "expected_a_b",
                     the_operator,
                     "of",
-                    the_operator.id
+                    artifact(the_operator)
                 );
             }
         }
@@ -9859,7 +9881,12 @@ function jslint_phase4_walk(state) {
 
                 readonly: true,
                 role: "variable",
-                scope_declared: token_global
+                scope_declared: token_global,
+
+// PR-xxx - Bugfix - Mark 'used', the global-variable, since a file may only
+// assign it. Else unused_a crashed, having no line to warn at.
+
+                used: true
             };
 
 // 3.glo.1 - Mark 'declared', the global-variable, immediately.
