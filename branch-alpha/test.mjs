@@ -1957,6 +1957,17 @@ export default Object.freeze(async function () {
             new: [
                 "new String`aa`();"
             ],
+            nullish: [
+
+// PR-xxx - Bugfix - Allow comparison beside '??', and in logical-assignment and
+// tagged-template, like '||', '=' and call.
+
+                "String(String.aa ?? (String.bb === String.cc));",
+                "String(String.raw`${String.aa === String.bb}`);",
+                "let aa = 0;\naa &&= String.aa === String.bb;\nString(aa);",
+                "let aa;\naa ??= String.aa === String.bb;\nString(aa);",
+                "let aa;\naa ||= String.aa === String.bb;\nString(aa);"
+            ],
             number: [
                 "String(0.0e0);",
                 "String(0b0);",

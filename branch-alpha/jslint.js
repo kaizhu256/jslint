@@ -9986,6 +9986,7 @@ function jslint_phase4_walk(state) {
         switch (thing.id) {
         case "(":
         case "=>":
+        case "[":
 
 // Tagged-megastring is infix at same binding-power as "(" and is a call,
 // not binary-operator.
@@ -10022,22 +10023,6 @@ function jslint_phase4_walk(state) {
 
                     warn("weird_expression_a", thing);
                 }
-            }
-            break;
-        case "[":
-            if (thing.expression[0].id === "window") {
-
-// test_cause:
-// ["aa=window[0]", "post_b_binary", "weird_expression_a", "window[...]", 10]
-
-                warn("weird_expression_a", thing, "window[...]");
-            }
-            if (thing.expression[0].id === "self") {
-
-// test_cause:
-// ["aa=self[0]", "post_b_binary", "weird_expression_a", "self[...]", 8]
-
-                warn("weird_expression_a", thing, "self[...]");
             }
             break;
         default:
@@ -10131,19 +10116,22 @@ function jslint_phase4_walk(state) {
     }
 
     function post_b_lbracket(thing) {
-        if (thing.expression[0].id === "RegExp") {
+        const [left, right] = thing.expression;
+        if (["RegExp", "self", "window"].includes(left.id)) {
 
 // test_cause:
-// ["aa=RegExp[0]", "post_b_lbracket", "weird_expression_a", "[", 10]
+// ["aa=RegExp[0]", "post_b_lbracket", "weird_expression_a", "RegExp[...]", 10]
+// ["aa=self[0]", "post_b_lbracket", "weird_expression_a", "self[...]", 8]
+// ["aa=window[0]", "post_b_lbracket", "weird_expression_a", "window[...]", 10]
 
-            warn("weird_expression_a", thing);
+            warn("weird_expression_a", thing, left.id + "[...]");
         }
-        if (is_weird(thing.expression[1])) {
+        if (is_weird(right)) {
 
 // test_cause:
 // ["aa[[0]]", "post_b_lbracket", "weird_expression_a", "[", 4]
 
-            warn("weird_expression_a", thing.expression[1]);
+            warn("weird_expression_a", right);
         }
     }
 
@@ -10174,6 +10162,7 @@ function jslint_phase4_walk(state) {
 // aa=function aa(){}&&function aa(){}
 // ", "post_b_logical", "weird_condition_a", "&&", 19]
 // ["aa={}&&{}", "post_b_logical", "weird_condition_a", "&&", 6]
+// ["aa={}??0", "post_b_logical", "weird_condition_a", "??", 6]
 
             warn("weird_condition_a", thing);
         }
@@ -10516,11 +10505,7 @@ function jslint_phase4_walk(state) {
 // ", "post_u_plus", "unexpected_a_before_b", "new", 26]
 
             warn("unexpected_a_before_b", thing, "+", "new");
-        } else if (
-            right.constant ||
-            right.id === "{" ||
-            (right.id === "[" && right.arity !== "binary")
-        ) {
+        } else if (right.constant || is_weird(right)) {
 
 // test_cause:
 // ["/*jslint convert*/aa=+{};", "post_u_plus", "unexpected_a", "+", 22]
@@ -10594,10 +10579,9 @@ function jslint_phase4_walk(state) {
             break;
         }
         if (
-            thing.id !== "(" &&
-            thing.id !== "&&" &&
-            thing.id !== "||" &&
-            thing.id !== "=" &&
+            ![
+                "&&", "&&=", "(", "=", "??", "??=", "`", "||", "||="
+            ].includes(thing.id) &&
 
 // PR-514 - Bugfix - Skip the 'of' or 'in' node of a for-loop-head, so
 // 'for (aa of bb < cc)' does not warn on its own 'of', like the const form.
@@ -10619,54 +10603,47 @@ function jslint_phase4_walk(state) {
     }
 
     function pre_b_binary(thing) {
-        let left;
-        let right;
-        let value;
         pre_a_bitwise(thing);
         if (relationop[thing.id] === true) {
-            left = thing.expression[0];
-            right = thing.expression[1];
+            let [left, right] = thing.expression;
+
+// PR-xxx - Bugfix - Check '"aa" === typeof bb' like 'typeof bb === "aa"'.
+
+            if (right.id === "typeof") {
+                [left, right] = [right, left];
+            }
             if (left.id === "NaN" || right.id === "NaN") {
 
 // test_cause:
 // ["NaN===NaN", "pre_b_binary", "number_isNaN", "===", 4]
 
                 warn("number_isNaN", thing);
-            } else if (left.id === "typeof") {
+            } else if (left.id === "typeof" && right.id !== "typeof") {
                 if (right.id !== "(string)") {
-                    if (right.id !== "typeof") {
 
 // test_cause:
 // ["typeof 0===0", "pre_b_binary", "expected_string_a", "0", 12]
 // ["typeof 0===0;", "pre_b_binary", "expected_string_a", "0", 12]
 
-                        warn("expected_string_a", right);
-                    }
-                } else {
-                    value = right.value;
-                    if (value === "null" || value === "undefined") {
+                    warn("expected_string_a", right);
+                } else if (["null", "undefined"].includes(right.value)) {
 
 // test_cause:
 // ["
 // typeof aa==="undefined"
 // ", "pre_b_binary", "unexpected_typeof_a", "undefined", 13]
 
-                        warn("unexpected_typeof_a", right, value);
-                    } else if (
-                        value !== "bigint" &&
-                        value !== "boolean" &&
-                        value !== "function" &&
-                        value !== "number" &&
-                        value !== "object" &&
-                        value !== "string" &&
-                        value !== "symbol"
-                    ) {
+                    warn("unexpected_typeof_a", right, right.value);
+                } else if (![
+                    "bigint", "boolean", "function", "number", "object",
+                    "string", "symbol"
+                ].includes(right.value)) {
 
 // test_cause:
+// ["\"aa\"===typeof 0", "pre_b_binary", "expected_type_string_a", "aa", 1]
 // ["typeof 0===\"aa\"", "pre_b_binary", "expected_type_string_a", "aa", 12]
 
-                        warn("expected_type_string_a", right, value);
-                    }
+                    warn("expected_type_string_a", right, right.value);
                 }
             }
         }
@@ -10952,6 +10929,7 @@ function jslint_phase4_walk(state) {
     postaction("binary", "(", post_b_lparen);
     postaction("binary", "(all)", post_b_binary);
     postaction("binary", "=>", post_s_function);
+    postaction("binary", "??", post_b_logical);
     postaction("binary", "[", post_b_lbracket);
     postaction("binary", "||", post_b_logical);
     postaction("postassign", "(all)", post_p_update);
