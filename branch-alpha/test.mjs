@@ -721,6 +721,13 @@ aa();
             JSON.stringify(result.warnings)
         );
 
+// A 'case' in a closed form top-level switch goes to column 0, never below it.
+
+        assertAutofix(
+            "switch(0){case 1: //jslint-ignore-line\ncase 0:\nbreak;}\n",
+            "switch(0){case 1: //jslint-ignore-line\n  case 0:break;}\n"
+        );
+
 // A too_long ALREADY in the source does not block autofix - the fix is made,
 // and too_long is still reported.
 
@@ -1968,6 +1975,10 @@ export default Object.freeze(async function () {
             ],
             optional_chaining: [
                 "String().aa?.bb?.cc();",
+
+// PR-xxx - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.
+
+                "String(String?.[0] || String[0]);",
                 "delete String?.[0];",
                 "delete String?.aa;"
             ],

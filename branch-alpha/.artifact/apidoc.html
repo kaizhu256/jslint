@@ -1295,10 +1295,11 @@ if (
     ], true);
 
     function at_margin(fit) {
-        const at = margin + fit;
-        if (right.from !== at) {
-            return expected_at(at);
-        }
+
+// PR-xxx - Bugfix - Keep the column at 0 or above. Else autofix crashed on a
+// 'case' in a closed form top-level switch, whose margin is already 0.
+
+        expected_at(Math.max(0, margin + fit));
     }
 
     function delve(the_block) {
@@ -1316,9 +1317,7 @@ if (
 // ["function aa(bb){return;}", "delve", "unused_a", "bb", 13]
 // ["let aa;", "delve", "unused_a", "aa", 5]
 // ["let aa=0;[aa]=0;", "delve", "unused_a", "aa", 5]
-// ["let aa=0;try{aa();}catch(bb){aa();}", "delve", "unused_a", "bb", 26]
-
-                    warn("unu...
+// ["let aa=0;tr...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

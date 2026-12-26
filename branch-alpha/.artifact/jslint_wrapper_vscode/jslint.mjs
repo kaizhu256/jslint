@@ -1193,14 +1193,12 @@ function jslint(
 // ["0&&0", "is_equal", "(live)", "", 0]
 
 // PR-510 - deadcode-confirmed - <aa> and <bb> are never the same object. Each
-// call below pairs a slot of <aa> with the same slot of <bb>, and the only
-// slot that can be undefined on both sides is <expression>[1] of a binary
-// token. Case "`" returns before that branch, and <aa>.id !== "(" skips it.
+// call below pairs a slot of <aa> with the same slot of <bb>, and no such slot
+// is undefined on both sides. Case "`" always has both of its slots, and the
+// last call tests <expression> first.
 //
-// deadcode-revive - Delete case '`' below and a tagged-megastring with no
-// substitution falls through to the binary branch again. Its <expression>
-// holds one element, so both sides read <expression>[1] as undefined. Any
-// token with fewer slots than its <arity> implies does the same.
+// deadcode-revive - Drop that test, and two variables both read <expression>
+// as undefined.
 //
 // if (aa === bb) {
 //     return true;
@@ -1223,8 +1221,9 @@ function jslint(
         }
 
 // PR-510 - deadcode-confirmed - If <aa> is not an array then <bb> is not one
-// either. Arrays only reach <is_equal> from case "`" below, and only when
-// <aa>.id === <bb>.id, so they arrive in pairs and the branch above takes both.
+// either. Two tokens of one <id> and <arity> both hold an array in a slot, or
+// neither does, except for '=', which is skipped below. So arrays arrive in
+// pairs, and the branch above takes both.
 //
 // deadcode-revive - Recurse on a slot that holds an array for some token ids
 // and a single token for others, or let the backtick case run when only one
@@ -1247,7 +1246,7 @@ function jslint(
             return (
 
 // PR-394 - Bugfix - Fix jslint treating megastrings bb`0` and bb`1` as equal.
-// The untagged form always warns, because <post_b_and> fires on any constant.
+// The untagged form always warns, as <post_b_logical> fires on any constant.
 
                 is_equal(aa.value, bb.value) &&
 
@@ -1264,47 +1263,6 @@ function jslint(
 
             return false;
         }
-        if (aa.arity === bb.arity && aa.id === bb.id) {
-            if (aa.id === "." || aa.id === "?.") {
-
-// test_cause:
-// ["aa.bb&&aa.bb", "is_equal", "(live)", "", 0]
-// ["aa?.bb&&aa?.bb", "is_equal", "(live)", "", 0]
-
-                return (
-                    is_equal(aa.expression, bb.expression) &&
-                    is_equal(aa.name, bb.name)
-                );
-            }
-            if (aa.arity === "unary") {
-
-// test_cause:
-// ["+0&&+0", "is_equal", "(live)", "", 0]
-
-                return is_equal(aa.expression, bb.expression);
-            }
-            if (aa.arity === "binary") {
-
-// test_cause:
-// ["aa[0]&&aa[0]", "is_equal", "(live)", "", 0]
-
-                return (
-                    aa.id !== "(" &&
-                    is_equal(aa.expression[0], bb.expression[0]) &&
-                    is_equal(aa.expression[1], bb.expression[1])
-                );
-            }
-            if (aa.arity === "ternary") {
-
-// test_cause:
-// ["aa=(``?``:``)&&(``?``:``)", "is_equal", "(live)", "", 0]
-
-                return (
-                    is_equal(aa.expression[0], bb.expression[0]) &&
-                    is_equal(aa.expression[1], bb.expression[1]) &&
-                    is_equal(aa.expression[2], bb.expression[2])
-                );
-            }
 
 // PR-510 - deadcode-confirmed - Nothing in this file sets <arity> to "regexp",
 // and <arity> "function" is set in one place, on the "(" that opens a
@@ -1319,38 +1277,47 @@ function jslint(
 //     return false;
 // }
 
-            jslint_assert(
-                !(aa.arity === "function" || aa.arity === "regexp"),
-                `Expected !(aa.arity === "function" || aa.arity === "regexp").`
-            );
+        jslint_assert(
+            !(aa.arity === "function" || aa.arity === "regexp"),
+            `Expected !(aa.arity === "function" || aa.arity === "regexp").`
+        );
 
 // test_cause:
+// ["+0&&+0", "is_equal", "(live)", "", 0]
+// ["aa.bb&&aa.bb", "is_equal", "(live)", "", 0]
+// ["aa=(``?``:``)&&(``?``:``)", "is_equal", "(live)", "", 0]
+// ["aa=(aa=0)&&(aa.aa=0)", "is_equal", "(live)", "", 0]
+// ["aa?.bb&&aa?.bb", "is_equal", "(live)", "", 0]
+// ["aa[0]&&aa[0]", "is_equal", "(live)", "", 0]
+// ["null&&undefined", "is_equal", "(live)", "", 0]
 // ["undefined&&undefined", "is_equal", "(live)", "", 0]
 
-            return true;
-        }
+        return (
+            aa.id === bb.id &&
+            aa.arity === bb.arity &&
 
-// test_cause:
-// ["null&&undefined", "is_equal", "(live)", "", 0]
+// A repeated call or assignment has a side effect, so it is never equal.
 
-        return false;
+            aa.id !== "(" &&
+            aa.arity !== "assignment" &&
+
+// PR-xxx - Bugfix - Compare names by <id>, so a property named function is not
+// weird, and compare <optional>, so 'aa[bb]' does not equal 'aa?.[bb]'.
+
+            aa.name?.id === bb.name?.id &&
+            aa.optional === bb.optional &&
+            (
+                aa.expression === undefined ||
+                is_equal(aa.expression, bb.expression)
+            )
+        );
     }
 
-    function is_weird(thing) {
-        switch (thing.id) {
-        case "(regexp)":
-            return true;
-        case "=>":
-            return true;
-        case "[":
-            return thing.arity === "unary";
-        case "function":
-            return true;
-        case "{":
-            return true;
-        default:
-            return false;
-        }
+    function is_weird({arity, id}) {
+        return (
+            ["(regexp)", "=>", "function", "{"].includes(id) ||
+            (id === "[" && arity === "unary")
+        );
     }
 
     function scope_block_pop() {
@@ -9998,37 +9965,11 @@ function jslint_phase4_walk(state) {
         }
     }
 
-    function post_b_and(thing) {
-        if (
-            is_weird(thing.expression[0]) ||
-            is_equal(thing.expression[0], thing.expression[1]) ||
-            thing.expression[0].constant === true ||
-            thing.expression[1].constant === true
-        ) {
-
-// test_cause:
-// ["aa=(()=>0)&&(()=>0)", "post_b_and", "weird_condition_a", "&&", 11]
-// ["aa=(``?``:``)&&(``?``:``)", "post_b_and", "weird_condition_a", "&&", 14]
-// ["aa=/./&&/./", "post_b_and", "weird_condition_a", "&&", 7]
-// ["aa=0&&0", "post_b_and", "weird_condition_a", "&&", 5]
-// ["aa=[]&&[]", "post_b_and", "weird_condition_a", "&&", 6]
-// ["aa=`${0}`&&`${0}`", "post_b_and", "weird_condition_a", "&&", 10]
-// ["aa=bb``&&bb``", "post_b_and", "weird_condition_a", "&&", 8]
-// ["
-// aa=function aa(){}&&function aa(){}
-// ", "post_b_and", "weird_condition_a", "&&", 19]
-// ["aa={}&&{}", "post_b_and", "weird_condition_a", "&&", 6]
-
-            warn("weird_condition_a", thing);
-        }
-    }
-
     function post_b_binary(thing) {
         let right;
         if (relationop[thing.id]) {
             if (
-                is_weird(thing.expression[0]) ||
-                is_weird(thing.expression[1]) ||
+                thing.expression.some(is_weird) ||
                 is_equal(thing.expression[0], thing.expression[1]) ||
                 (
                     thing.expression[0].constant === true &&
@@ -10206,6 +10147,38 @@ function jslint_phase4_walk(state) {
         }
     }
 
+    function post_b_logical(thing) {
+        const [left, right] = thing.expression;
+        if (
+            is_weird(left) ||
+            is_equal(left, right) ||
+            left.constant === true ||
+            (thing.id === "&&" && right.constant === true)
+        ) {
+
+// test_cause:
+// ["aa=(()=>0)&&(()=>0)", "post_b_logical", "weird_condition_a", "&&", 11]
+// ["
+// aa=(``?``:``)&&(``?``:``)
+// ", "post_b_logical", "weird_condition_a", "&&", 14]
+// ["aa=/./&&/./", "post_b_logical", "weird_condition_a", "&&", 7]
+// ["aa=0&&0", "post_b_logical", "weird_condition_a", "&&", 5]
+// ["aa=0||0", "post_b_logical", "weird_condition_a", "||", 5]
+// ["aa=[]&&[]", "post_b_logical", "weird_condition_a", "&&", 6]
+// ["aa=`${0}`&&`${0}`", "post_b_logical", "weird_condition_a", "&&", 10]
+// ["
+// aa=aa.function&&aa.function
+// ", "post_b_logical", "weird_condition_a", "&&", 15]
+// ["aa=bb``&&bb``", "post_b_logical", "weird_condition_a", "&&", 8]
+// ["
+// aa=function aa(){}&&function aa(){}
+// ", "post_b_logical", "weird_condition_a", "&&", 19]
+// ["aa={}&&{}", "post_b_logical", "weird_condition_a", "&&", 6]
+
+            warn("weird_condition_a", thing);
+        }
+    }
+
     function post_b_lparen(thing) {
         let arg;
         let array;
@@ -10352,20 +10325,6 @@ function jslint_phase4_walk(state) {
                     }
                 }
             }
-        }
-    }
-
-    function post_b_or(thing) {
-        if (
-            is_weird(thing.expression[0]) ||
-            is_equal(thing.expression[0], thing.expression[1]) ||
-            thing.expression[0].constant === true
-        ) {
-
-// test_cause:
-// ["aa=0||0", "post_b_or", "weird_condition_a", "||", 5]
-
-            warn("weird_condition_a", thing);
         }
     }
 
@@ -10989,12 +10948,12 @@ function jslint_phase4_walk(state) {
     preamble = amble(pres);
     postaction("assignment", "(all)", post_a_assignment);
     postaction("assignment", "+=", post_a_pluseq);
-    postaction("binary", "&&", post_b_and);
+    postaction("binary", "&&", post_b_logical);
     postaction("binary", "(", post_b_lparen);
     postaction("binary", "(all)", post_b_binary);
     postaction("binary", "=>", post_s_function);
     postaction("binary", "[", post_b_lbracket);
-    postaction("binary", "||", post_b_or);
+    postaction("binary", "||", post_b_logical);
     postaction("postassign", "(all)", post_p_update);
     postaction("preassign", "(all)", post_p_update);
     postaction("statement", "const", post_s_var);
@@ -11089,10 +11048,11 @@ function jslint_phase5_whitage(state) {
     ], true);
 
     function at_margin(fit) {
-        const at = margin + fit;
-        if (right.from !== at) {
-            return expected_at(at);
-        }
+
+// PR-xxx - Bugfix - Keep the column at 0 or above. Else autofix crashed on a
+// 'case' in a closed form top-level switch, whose margin is already 0.
+
+        expected_at(Math.max(0, margin + fit));
     }
 
     function delve(the_block) {
@@ -11143,6 +11103,9 @@ function jslint_phase5_whitage(state) {
             !(right === undefined),
             `Expected !(right === undefined).`
         );
+        if (right.from === at) {
+            return;
+        }
 
 // test_cause:
 // ["
@@ -11199,7 +11162,6 @@ function jslint_phase5_whitage(state) {
             }
             return;
         }
-        if (right.from !== margin) {
 
 // test_cause:
 // ["
@@ -11208,8 +11170,7 @@ function jslint_phase5_whitage(state) {
 // 0};
 // ", "one_space", "(live)", "", 0]
 
-            expected_at(margin);
-        }
+        expected_at(margin);
     }
 
     function one_space_only() {
@@ -11312,7 +11273,6 @@ function jslint_phase5_whitage(state) {
             return;
         }
         if (right.role === "label") {
-            if (right.from !== 0) {
 
 // test_cause:
 // ["
@@ -11320,8 +11280,7 @@ function jslint_phase5_whitage(state) {
 //     aa();bb:while(aa){aa();}}
 // ", "whitage_default", "(live)", "", 0]
 
-                expected_at(0);
-            }
+            expected_at(0);
             return;
         }
         if (left.id === ",") {
@@ -11578,7 +11537,6 @@ function jslint_phase5_whitage(state) {
             open = true;
             margin += mode_indent;
             if (right.role === "label") {
-                if (right.from !== 0) {
 
 // test_cause:
 // ["
@@ -11586,8 +11544,7 @@ function jslint_phase5_whitage(state) {
 //  bb:while(aa){aa();}}
 // ", "whitage_opener", "(live)", "", 0]
 
-                    expected_at(0);
-                }
+                expected_at(0);
             } else if (right.switch) {
                 at_margin(-mode_indent);
             } else {
