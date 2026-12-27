@@ -2902,6 +2902,7 @@ function jslint_phase2_lex(state) {
                 )
 
 // test_cause:
+// ["aa=/(?ig:.)/", "char_after", "expected_a_b", "g", 8]
 // ["aa=/aa{/", "char_after", "expected_a_b", "/", 8]
 // ["aa=/aa{/;", "char_after", "expected_a_b", "/", 8]
 
@@ -3551,7 +3552,7 @@ function jslint_phase2_lex(state) {
 // RegExp
 // Lex sequence of characters in regexp.
 
-            let modifier_seen = "";
+            let modifier_seen;
             let quantifier;
             if (["", ")", "]"].includes(char)) {
 
@@ -3631,60 +3632,42 @@ function jslint_phase2_lex(state) {
                         case "i":
                         case "m":
                         case "s":
-                            modifier_seen = char;
-                            char_after();
-                            while (true) {
-
-// A lone "-" adds and removes nothing, which v8 rejects - unlike "(?i-:".
-
-                                if (char === ":" && modifier_seen !== "-") {
-                                    char_after();
-                                    break;
-                                }
-                                switch (char) {
-                                case "-":
-                                case "i":
-                                case "m":
-                                case "s":
-                                    if (modifier_seen.includes(char)) {
+                            modifier_seen = "";
+                            while (["-", "i", "m", "s"].includes(char)) {
+                                if (modifier_seen.includes(char)) {
 
 // test_cause:
 // ["aa=/(?--:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
 // ["aa=/(?ii:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?i", 8]
 
-                                        warn_at(
-                                            "unexpected_a_after_b",
-                                            line,
-                                            column - 1,
-                                            snippet.slice(-1),
-                                            snippet.slice(0, -1)
-                                        );
-                                    }
-                                    modifier_seen += char;
-                                    char_after();
-                                    break;
-                                default:
-
-// End of line inside (?flags - report the missing ":" the way char_after does.
-
-                                    if (char === "") {
-                                        return char_after(":");
-                                    }
-
-// test_cause:
-// ["aa=/(?-.", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
-// ["aa=/(?-.)/", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
-// ["aa=/(?-:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
-
-                                    return stop_at(
+                                    warn_at(
                                         "unexpected_a_after_b",
                                         line,
                                         column - 1,
-                                        snippet.slice(-1),
+                                        char,
                                         snippet.slice(0, -1)
                                     );
                                 }
+                                modifier_seen += char;
+                                char_after();
                             }
+
+// A lone "-" adds and removes nothing, which v8 rejects - unlike "(?i-:".
+
+                            if (char === ":" && modifier_seen === "-") {
+
+// test_cause:
+// ["aa=/(?-:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
+
+                                return stop_at(
+                                    "unexpected_a_after_b",
+                                    line,
+                                    column - 1,
+                                    char,
+                                    snippet.slice(0, -1)
+                                );
+                            }
+                            char_after(":");
                             break;
                         default:
                             char_after(":");

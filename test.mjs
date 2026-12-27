@@ -2055,6 +2055,7 @@ String({get [String]() {
             regexp: [
                 `RegExp.escape("");`,
                 `String(/(?!.)(?:.)(?=.)/);`,
+                `String(/(?i:.)(?i:.)/);`,
                 `String(/(?im-s:.)/);`,
 
 // PR-xxx - Bugfix - Do not ask for flag 'm', which changes what this matches.
