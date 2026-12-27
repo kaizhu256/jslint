@@ -2849,20 +2849,17 @@ function jslint_phase2_lex(state) {
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
-    let from_mega;              // The starting column of megastring.
     let line = 0;               // The line number of the next character.
     let line_disable;           // The starting line of "/*jslint-disable*/".
-    let line_mega;              // The starting line of megastring.
     let line_source = "";       // The remaining line source string.
     let line_whole = "";        // The whole line source string.
     let mode_directive = true;  // true if directives are still allowed.
-    let mode_mega = false;      // true if currently parsing a megastring
-                                // ... literal.
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
+    let token_mega;             // The innermost open megastring, if any.
     let token_prv = token_global;       // The previous token including
                                         // ... comments.
     let token_prv_expr = token_global;  // The previous token excluding
@@ -3054,7 +3051,7 @@ function jslint_phase2_lex(state) {
             snippet = line_source;
             line_source = "";
             the_comment = token_create("(comment)", snippet);
-            if (mode_mega) {
+            if (token_mega) {
 
 // test_cause:
 // ["`${//}`", "lex_comment", "unexpected_comment", "`", 4]
@@ -3217,30 +3214,20 @@ function jslint_phase2_lex(state) {
     }
 
     function lex_megastring() {
+        const token_mega_outer = token_mega;
         const warning_list_untagged = [];
         let depth;
         let id;
         let ii;
         let match;
 
-// The token is a megastring. We don't allow any kind of mega nesting.
-
-        if (mode_mega) {
-
-// test_cause:
-// ["`${`", "lex_megastring", "expected_a_b", "`", 4]
-// ["`${`;", "lex_megastring", "expected_a_b", "`", 4]
-
-            return stop_at("expected_a_b", line, column - 1, "}", "`");
-        }
-        from_mega = from;
-        line_mega = line;
-        mode_mega = true;
-        snippet = "";
+// PR-xxx - Bugfix - Allow a megastring inside another megastring's '${...}'.
 
 // Parsing a mega literal is tricky. First create a ` token.
 
-        token_create("`").warning_list_untagged = warning_list_untagged;
+        snippet = "";
+        token_mega = token_create("`");
+        token_mega.warning_list_untagged = warning_list_untagged;
         from += 1;
 
 // Then loop, building up a string, possibly from many lines, until seeing
@@ -3315,7 +3302,7 @@ function jslint_phase2_lex(state) {
 
                 column += 1;
                 line_source = line_source.slice(1);
-                mode_mega = false;
+                token_mega = token_mega_outer;
                 return token_create("`");
             default:
 
@@ -3325,10 +3312,10 @@ function jslint_phase2_lex(state) {
                 if (read_line() === undefined) {
 
 // test_cause:
-// [" `0", "lex_megastring", "unclosed_mega", "", 2]
-// ["`", "lex_megastring", "unclosed_mega", "", 1]
+// [" `0", "lex_megastring", "unclosed_mega", "`", 2]
+// ["`", "lex_megastring", "unclosed_mega", "`", 1]
 
-                    return stop_at("unclosed_mega", line_mega, from_mega);
+                    return stop("unclosed_mega", token_mega);
                 }
             }
         }
@@ -3512,7 +3499,7 @@ function jslint_phase2_lex(state) {
                     char_before();
                     break;
                 case "`":
-                    if (mode_mega) {
+                    if (token_mega) {
 
 // test_cause:
 // ["`${/[`]/}`", "lex_regexp_bracketed", "unexpected_a", "`", 6]
@@ -3709,7 +3696,7 @@ function jslint_phase2_lex(state) {
                     lex_regexp_escape("BDdSsWw^${}[]():=!.|*+?k");
                     break;
                 case "`":
-                    if (mode_mega) {
+                    if (token_mega) {
 
 // test_cause:
 // ["`${/`/}`", "lex_regexp_group", "unexpected_a", "`", 5]
@@ -3967,7 +3954,7 @@ function jslint_phase2_lex(state) {
                 char_after_escape(quote);
                 break;
             case "`":
-                if (mode_mega) {
+                if (token_mega) {
 
 // test_cause:
 // ["`${\"`\"}`", "lex_string", "unexpected_a", "`", 5]
@@ -4004,13 +3991,13 @@ function jslint_phase2_lex(state) {
                 from = 0;
                 if (line_source === undefined) {
                     return (
-                        mode_mega
+                        token_mega
 
 // test_cause:
-// [" `${//}`", "lex_token", "unclosed_mega", "", 2]
-// ["`${//}`", "lex_token", "unclosed_mega", "", 1]
+// [" `${//}`", "lex_token", "unclosed_mega", "`", 2]
+// ["`${//}`", "lex_token", "unclosed_mega", "`", 1]
 
-                        ? stop_at("unclosed_mega", line_mega, from_mega)
+                        ? stop("unclosed_mega", token_mega)
                         : line_disable !== undefined
 
 // test_cause:
