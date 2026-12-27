@@ -2069,7 +2069,12 @@ String({get [String]() {
 // PR-xxx - Bugfix - Allow ES2018-feature property-escape '\p{...}'.
 
                 `String(/[\\p{L}]\\P{L}/v);`,
+                `String(/[\`]\`/);`,
+                `String(/\\B\\D\\:\\!\\|\\k/);`,
+                `String(/\\\\p{2}/);`,
+                `String(/\\d\\p{L}/u);`,
                 `String(/\\p{Script=Greek}[\\P{L}]/u);`,
+                `String(/\\u0041_[\\u0041_]/);`,
                 `function aa() {\n    return /./;\n}\naa();`
             ],
             scope: [
