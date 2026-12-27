@@ -2056,9 +2056,19 @@ String({get [String]() {
                 `RegExp.escape("");`,
                 `String(/(?!.)(?:.)(?=.)/);`,
                 `String(/(?im-s:.)/);`,
+
+// PR-xxx - Bugfix - Do not ask for flag 'm', which changes what this matches.
+
+                `String(/(^|,)aa|^bb$|cc$/);`,
+                `String(/.*?.+?/);`,
                 `String(/./dgimsuy);`,
                 `String(/./dgimsvy);`,
                 `String(/[\\--\\-]/);`,
+
+// PR-xxx - Bugfix - Allow ES2018-feature property-escape '\p{...}'.
+
+                `String(/[\\p{L}]\\P{L}/v);`,
+                `String(/\\p{Script=Greek}[\\P{L}]/u);`,
                 `function aa() {\n    return /./;\n}\naa();`
             ],
             scope: [
