@@ -757,9 +757,12 @@ const jslint_rgx_token = new RegExp(
     "|([a-zA-Z_$][a-zA-Z0-9_$]*)" +
     "|[(){}\\[\\],:;'\"~\\`]" +
     "|\\?\\?=" +
-    "|\\?[?.]?" +
+
+// PR-xxx - Bugfix - Lex 'aa?.5:0' as a ternary, not as optional-chaining.
+
+    "|\\?(?:\\?|\\.(?!\\d))?" +
     "|=(?:==?|>)?" +
-    "|\\.+" +
+    "|\\.(?!\\d)\\.*" +
 
 // PR-514 - Add Exponentiation-assignment-operator '**=' support.
 
@@ -779,7 +782,7 @@ const jslint_rgx_token = new RegExp(
 // PR-351 - Add BigInt support.
 // PR-390 - Add numeric-separator support.
 
-    "|((?:0_?|[1-9][0-9_]*)n?)" +
+    "|((?:0_?|[1-9][0-9_]*)n?|\\.)" +
     ")" +
     "(.*)$"
 );
@@ -2846,20 +2849,17 @@ function jslint_phase2_lex(state) {
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
-    let from_mega;              // The starting column of megastring.
     let line = 0;               // The line number of the next character.
     let line_disable;           // The starting line of "/*jslint-disable*/".
-    let line_mega;              // The starting line of megastring.
     let line_source = "";       // The remaining line source string.
     let line_whole = "";        // The whole line source string.
     let mode_directive = true;  // true if directives are still allowed.
-    let mode_mega = false;      // true if currently parsing a megastring
-                                // ... literal.
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
+    let token_mega;             // The innermost open megastring, if any.
     let token_prv = token_global;       // The previous token including
                                         // ... comments.
     let token_prv_expr = token_global;  // The previous token excluding
@@ -3052,7 +3052,7 @@ function jslint_phase2_lex(state) {
             snippet = line_source;
             line_source = "";
             the_comment = token_create("(comment)", snippet);
-            if (mode_mega) {
+            if (token_mega) {
 
 // test_cause:
 // ["`${//}`", "lex_comment", "unexpected_comment", "`", 4]
@@ -3215,29 +3215,20 @@ function jslint_phase2_lex(state) {
     }
 
     function lex_megastring() {
+        const token_mega_outer = token_mega;
         const warning_list_untagged = [];
+        let depth;
         let id;
         let ii;
         let match;
 
-// The token is a megastring. We don't allow any kind of mega nesting.
-
-        if (mode_mega) {
-
-// test_cause:
-// ["`${`", "lex_megastring", "expected_a_b", "`", 4]
-// ["`${`;", "lex_megastring", "expected_a_b", "`", 4]
-
-            return stop_at("expected_a_b", line, column - 1, "}", "`");
-        }
-        from_mega = from;
-        line_mega = line;
-        mode_mega = true;
-        snippet = "";
+// PR-xxx - Bugfix - Allow a megastring inside another megastring's '${...}'.
 
 // Parsing a mega literal is tricky. First create a ` token.
 
-        token_create("`").warning_list_untagged = warning_list_untagged;
+        snippet = "";
+        token_mega = token_create("`");
+        token_mega.warning_list_untagged = warning_list_untagged;
         from += 1;
 
 // Then loop, building up a string, possibly from many lines, until seeing
@@ -3271,23 +3262,19 @@ function jslint_phase2_lex(state) {
 
 // Lex/loop through each token inside megastring-expression `${...}`.
 
-                while (true) {
-                    id = lex_token().id;
-                    if (id === "{") {
+// PR-xxx - Bugfix - Allow braces inside it, such as a function-body.
 
 // test_cause:
-// ["`${{", "lex_megastring", "expected_a_b", "{", 4]
+// ["`${{}}`", "lex_megastring", "(live)", "", 0]
 
-                        return stop_at(
-                            "expected_a_b",
-                            line,
-                            column - 1,
-                            "}",
-                            "{"
-                        );
+                depth = 1;
+                while (depth > 0) {
+                    id = lex_token().id;
+                    if (id === "{") {
+                        depth += 1;
                     }
                     if (id === "}") {
-                        break;
+                        depth -= 1;
                     }
                 }
                 break;
@@ -3316,7 +3303,7 @@ function jslint_phase2_lex(state) {
 
                 column += 1;
                 line_source = line_source.slice(1);
-                mode_mega = false;
+                token_mega = token_mega_outer;
                 return token_create("`");
             default:
 
@@ -3326,10 +3313,10 @@ function jslint_phase2_lex(state) {
                 if (read_line() === undefined) {
 
 // test_cause:
-// [" `0", "lex_megastring", "unclosed_mega", "", 2]
-// ["`", "lex_megastring", "unclosed_mega", "", 1]
+// [" `0", "lex_megastring", "unclosed_mega", "`", 2]
+// ["`", "lex_megastring", "unclosed_mega", "`", 1]
 
-                    return stop_at("unclosed_mega", line_mega, from_mega);
+                    return stop("unclosed_mega", token_mega);
                 }
             }
         }
@@ -3341,7 +3328,20 @@ function jslint_phase2_lex(state) {
 // PR-390 - Add numeric-separator check.
 
         check_numeric_separator(prefix, column - prefix.length);
-        char_after();
+        if (prefix === ".") {
+
+// PR-xxx - Bugfix - Warn about '.5', and lint on.
+
+// test_cause:
+// [" .0", "lex_number", "expected_a_before_b", ".", 2]
+// [".0", "lex_number", "expected_a_before_b", ".", 1]
+// ["aa=0?.0:0", "lex_number", "expected_a_before_b", ".", 6]
+
+            warn_at("expected_a_before_b", line, column - 1, "0", ".");
+            char = ".";
+        } else {
+            char_after();
+        }
         switch (prefix === "0" && char.toLowerCase()) {
         case "b":
         case "o":
@@ -3500,7 +3500,7 @@ function jslint_phase2_lex(state) {
                     char_before();
                     break;
                 case "`":
-                    if (mode_mega) {
+                    if (token_mega) {
 
 // test_cause:
 // ["`${/[`]/}`", "lex_regexp_bracketed", "unexpected_a", "`", 6]
@@ -3697,7 +3697,7 @@ function jslint_phase2_lex(state) {
                     lex_regexp_escape("BDdSsWw^${}[]():=!.|*+?k");
                     break;
                 case "`":
-                    if (mode_mega) {
+                    if (token_mega) {
 
 // test_cause:
 // ["`${/`/}`", "lex_regexp_group", "unexpected_a", "`", 5]
@@ -3955,7 +3955,7 @@ function jslint_phase2_lex(state) {
                 char_after_escape(quote);
                 break;
             case "`":
-                if (mode_mega) {
+                if (token_mega) {
 
 // test_cause:
 // ["`${\"`\"}`", "lex_string", "unexpected_a", "`", 5]
@@ -3992,13 +3992,13 @@ function jslint_phase2_lex(state) {
                 from = 0;
                 if (line_source === undefined) {
                     return (
-                        mode_mega
+                        token_mega
 
 // test_cause:
-// [" `${//}`", "lex_token", "unclosed_mega", "", 2]
-// ["`${//}`", "lex_token", "unclosed_mega", "", 1]
+// [" `${//}`", "lex_token", "unclosed_mega", "`", 2]
+// ["`${//}`", "lex_token", "unclosed_mega", "`", 1]
 
-                        ? stop_at("unclosed_mega", line_mega, from_mega)
+                        ? stop("unclosed_mega", token_mega)
                         : line_disable !== undefined
 
 // test_cause:
@@ -4393,14 +4393,6 @@ function jslint_phase2_lex(state) {
                 artifact(token_prv),
                 artifact(the_token)
             );
-        }
-        if (token_prv.id === "." && id === "(number)") {
-
-// test_cause:
-// [" .0", "token_create", "expected_a_before_b", ".", 2]
-// [".0", "token_create", "expected_a_before_b", ".", 1]
-
-            warn("expected_a_before_b", token_prv, "0", ".");
         }
 
 // PR-522 - Bugfix - A keyword after '?.' is a name too, so the slash in
@@ -5518,11 +5510,11 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["((aa)=>0).aa", "check_left", "unexpected_a", ".", 10]
-// ["(/./)?.0", "check_left", "unexpected_a", "?.", 6]
+// ["(/./)?.aa", "check_left", "unexpected_a", "?.", 6]
 // ["(\"\").aa", "check_left", "unexpected_a", ".", 5]
 // ["({aa:{bb}.cc}=0)", "check_left", "unexpected_a", ".", 10]
 // ["\"\".aa", "check_left", "unexpected_a", ".", 3]
-// ["\"aa\"?.0", "check_left", "unexpected_a", "?.", 5]
+// ["\"aa\"?.aa", "check_left", "unexpected_a", "?.", 5]
 // ["aa=[]?.aa", "check_left", "unexpected_a", "?.", 6]
 // ["new aa``.aa()", "check_left", "unexpected_a", ".", 9]
 // ["new aa``?.aa()", "check_left", "unexpected_a", "?.", 9]
@@ -5550,11 +5542,10 @@ function jslint_phase3_parse(state) {
         if (!name.identifier) {
 
 // test_cause:
-// ["(0+0)?.0", "infix_dot", "expected_identifier_a", "0", 8]
-// ["(0+0)?.0;", "infix_dot", "expected_identifier_a", "0", 8]
+// ["(0+0)?.;", "infix_dot", "expected_identifier_a", ";", 8]
 // ["aa./", "infix_dot", "expected_identifier_a", "/", 4]
-// ["aa.0", "infix_dot", "expected_identifier_a", "0", 4]
-// ["aa?.0", "infix_dot", "expected_identifier_a", "0", 5]
+// ["aa.;", "infix_dot", "expected_identifier_a", ";", 4]
+// ["aa?.;", "infix_dot", "expected_identifier_a", ";", 5]
 
             return stop("expected_identifier_a", name);
         }
@@ -6386,9 +6377,7 @@ function jslint_phase3_parse(state) {
         default:
 
 // test_cause:
-// ["[-.0]", "parse_json", "unexpected_a", ".", 3]
 // ["[...]", "parse_json", "unexpected_a", "...", 2]
-// ["[.0]", "parse_json", "unexpected_a", ".", 2]
 // ["[undefined]", "parse_json", "unexpected_a", "undefined", 2]
 
             return stop("unexpected_a");
