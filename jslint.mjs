@@ -757,9 +757,12 @@ const jslint_rgx_token = new RegExp(
     "|([a-zA-Z_$][a-zA-Z0-9_$]*)" +
     "|[(){}\\[\\],:;'\"~\\`]" +
     "|\\?\\?=" +
-    "|\\?[?.]?" +
+
+// PR-xxx - Bugfix - Lex 'aa?.5:0' as a ternary, not as optional-chaining.
+
+    "|\\?(?:\\?|\\.(?!\\d))?" +
     "|=(?:==?|>)?" +
-    "|\\.+" +
+    "|\\.(?!\\d)\\.*" +
 
 // PR-514 - Add Exponentiation-assignment-operator '**=' support.
 
@@ -779,7 +782,7 @@ const jslint_rgx_token = new RegExp(
 // PR-351 - Add BigInt support.
 // PR-390 - Add numeric-separator support.
 
-    "|((?:0_?|[1-9][0-9_]*)n?)" +
+    "|((?:0_?|[1-9][0-9_]*)n?|\\.)" +
     ")" +
     "(.*)$"
 );
@@ -3215,6 +3218,7 @@ function jslint_phase2_lex(state) {
 
     function lex_megastring() {
         const warning_list_untagged = [];
+        let depth;
         let id;
         let ii;
         let match;
@@ -3270,23 +3274,19 @@ function jslint_phase2_lex(state) {
 
 // Lex/loop through each token inside megastring-expression `${...}`.
 
-                while (true) {
-                    id = lex_token().id;
-                    if (id === "{") {
+// PR-xxx - Bugfix - Allow braces inside it, such as a function-body.
 
 // test_cause:
-// ["`${{", "lex_megastring", "expected_a_b", "{", 4]
+// ["`${{}}`", "lex_megastring", "(live)", "", 0]
 
-                        return stop_at(
-                            "expected_a_b",
-                            line,
-                            column - 1,
-                            "}",
-                            "{"
-                        );
+                depth = 1;
+                while (depth > 0) {
+                    id = lex_token().id;
+                    if (id === "{") {
+                        depth += 1;
                     }
                     if (id === "}") {
-                        break;
+                        depth -= 1;
                     }
                 }
                 break;
@@ -3340,7 +3340,20 @@ function jslint_phase2_lex(state) {
 // PR-390 - Add numeric-separator check.
 
         check_numeric_separator(prefix, column - prefix.length);
-        char_after();
+        if (prefix === ".") {
+
+// PR-xxx - Bugfix - Warn about '.5', and lint on.
+
+// test_cause:
+// [" .0", "lex_number", "expected_a_before_b", ".", 2]
+// [".0", "lex_number", "expected_a_before_b", ".", 1]
+// ["aa=0?.0:0", "lex_number", "expected_a_before_b", ".", 6]
+
+            warn_at("expected_a_before_b", line, column - 1, "0", ".");
+            char = ".";
+        } else {
+            char_after();
+        }
         switch (prefix === "0" && char.toLowerCase()) {
         case "b":
         case "o":
@@ -4392,14 +4405,6 @@ function jslint_phase2_lex(state) {
                 artifact(token_prv),
                 artifact(the_token)
             );
-        }
-        if (token_prv.id === "." && id === "(number)") {
-
-// test_cause:
-// [" .0", "token_create", "expected_a_before_b", ".", 2]
-// [".0", "token_create", "expected_a_before_b", ".", 1]
-
-            warn("expected_a_before_b", token_prv, "0", ".");
         }
 
 // PR-522 - Bugfix - A keyword after '?.' is a name too, so the slash in
@@ -5517,11 +5522,11 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["((aa)=>0).aa", "check_left", "unexpected_a", ".", 10]
-// ["(/./)?.0", "check_left", "unexpected_a", "?.", 6]
+// ["(/./)?.aa", "check_left", "unexpected_a", "?.", 6]
 // ["(\"\").aa", "check_left", "unexpected_a", ".", 5]
 // ["({aa:{bb}.cc}=0)", "check_left", "unexpected_a", ".", 10]
 // ["\"\".aa", "check_left", "unexpected_a", ".", 3]
-// ["\"aa\"?.0", "check_left", "unexpected_a", "?.", 5]
+// ["\"aa\"?.aa", "check_left", "unexpected_a", "?.", 5]
 // ["aa=[]?.aa", "check_left", "unexpected_a", "?.", 6]
 // ["new aa``.aa()", "check_left", "unexpected_a", ".", 9]
 // ["new aa``?.aa()", "check_left", "unexpected_a", "?.", 9]
@@ -5549,11 +5554,10 @@ function jslint_phase3_parse(state) {
         if (!name.identifier) {
 
 // test_cause:
-// ["(0+0)?.0", "infix_dot", "expected_identifier_a", "0", 8]
-// ["(0+0)?.0;", "infix_dot", "expected_identifier_a", "0", 8]
+// ["(0+0)?.;", "infix_dot", "expected_identifier_a", ";", 8]
 // ["aa./", "infix_dot", "expected_identifier_a", "/", 4]
-// ["aa.0", "infix_dot", "expected_identifier_a", "0", 4]
-// ["aa?.0", "infix_dot", "expected_identifier_a", "0", 5]
+// ["aa.;", "infix_dot", "expected_identifier_a", ";", 4]
+// ["aa?.;", "infix_dot", "expected_identifier_a", ";", 5]
 
             return stop("expected_identifier_a", name);
         }
@@ -6385,9 +6389,7 @@ function jslint_phase3_parse(state) {
         default:
 
 // test_cause:
-// ["[-.0]", "parse_json", "unexpected_a", ".", 3]
 // ["[...]", "parse_json", "unexpected_a", "...", 2]
-// ["[.0]", "parse_json", "unexpected_a", ".", 2]
 // ["[undefined]", "parse_json", "unexpected_a", "undefined", 2]
 
             return stop("unexpected_a");

@@ -1887,6 +1887,8 @@ aa();
                 "String(\"\\u{10FFFF}\");",
                 "String(String.raw`\\u{110000}${0}\\u0`);",
                 "String([].at());",
+                "String(`${String({aa: {}})}{}${0}`);",
+                "String(`${[].map(function () {\n    return {};\n})}`);",
                 "String(`\\u{000041}`);",
                 "String(`\\u{10FFFF}`);"
             ],
