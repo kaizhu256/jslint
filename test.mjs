@@ -2055,6 +2055,7 @@ String({get [String]() {
             regexp: [
                 `RegExp.escape("");`,
                 `String(/(?!.)(?:.)(?=.)/);`,
+                `String(/(?-i:.)/);`,
                 `String(/(?i:.)(?i:.)/);`,
                 `String(/(?im-s:.)/);`,
 

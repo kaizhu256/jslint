@@ -3002,6 +3002,7 @@ function jslint_phase2_lex(state) {
 // test_cause:
 // ["\"\\0\"", "char_after_escape", "unexpected_a_before_b", "0", 3]
 // ["`\\0`", "char_after_escape", "unexpected_a_before_b", "0", 3]
+// ["aa=/[\\B]/", "char_after_escape", "unexpected_a_before_b", "B", 7]
 
             warn_at("unexpected_a_before_b", line, column - 1, "\\", char);
         }
@@ -3501,7 +3502,7 @@ function jslint_phase2_lex(state) {
                     );
                     break;
                 case "\\":
-                    lex_regexp_escape("BbDdSsWw-[]^");
+                    lex_regexp_escape("DdSsWw-[]^");
                     char_before();
                     break;
                 case "`":
@@ -3550,7 +3551,7 @@ function jslint_phase2_lex(state) {
             if (["", ")"].includes(char)) {
 
 // test_cause:
-// ["/ /", "lex_regexp_group", "expected_regexp_factor_a", "", 3]
+// ["aa=/", "lex_regexp_group", "expected_regexp_factor_a", "", 4]
 // ["aa=/)", "lex_regexp_group", "expected_regexp_factor_a", ")", 5]
 // ["aa=/);", "lex_regexp_group", "expected_regexp_factor_a", ")", 5]
 
@@ -3673,6 +3674,7 @@ function jslint_phase2_lex(state) {
 // ["aa=/.**/", "lex_regexp_group", "expected_a_before_b", "*", 7]
 // ["aa=/?/", "lex_regexp_group", "expected_a_before_b", "?", 5]
 // ["aa=/]/", "lex_regexp_group", "expected_a_before_b", "]", 5]
+// ["aa=/a]0}/", "lex_regexp_group", "expected_a_before_b", "]", 6]
 // ["aa=/aa{,3}/", "lex_regexp_group", "expected_a_before_b", "{", 7]
 // ["aa=/aa{/", "lex_regexp_group", "expected_a_before_b", "{", 7]
 // ["aa=/{/", "lex_regexp_group", "expected_a_before_b", "{", 5]
@@ -3720,7 +3722,7 @@ function jslint_phase2_lex(state) {
                 quantifier = char;
                 if (
                     ["*", "+", "?"].includes(char) ||
-                    (/^\{\d+(?:,\d*)?\}/).test(char + line_source)
+                    (char === "{" && (/^\d+(?:,\d*)?\}/).test(line_source))
                 ) {
                     while (quantifier === "{" && char !== "}") {
                         char_after();
@@ -3774,30 +3776,23 @@ function jslint_phase2_lex(state) {
 // RegExp
 // Create flag.
 
-        flag = empty();
-        while (
-
-// Regexp
-// char is a letter.
-
-            (char >= "a" && char <= "z\uffff") ||
-            (char >= "A" && char <= "Z\uffff")
-        ) {
+        flag = "";
+        while ((/[A-Za-z]/).test(char)) {
 
 // RegExp
 // Process dangling flag letters.
 
             if (
-                flag[char] ||
+                flag.includes(char) ||
                 !"dgimsuvy".includes(char) ||
 
 // "u" and "v" select different grammars, so v8 rejects the pair.
 
-                (char === "u" && flag.v) || //jslint-ignore-line
-                (char === "v" && flag.u) //jslint-ignore-line
+                ("uv".includes(char) && (/[uv]/).test(flag))
             ) {
 
 // test_cause:
+// ["aa=/./G", "lex_regexp", "unexpected_a", "G", 7]
 // ["aa=/./gg", "lex_regexp", "unexpected_a", "g", 8]
 // ["aa=/./uv", "lex_regexp", "unexpected_a", "v", 8]
 // ["aa=/./vu", "lex_regexp", "unexpected_a", "u", 8]
@@ -3806,7 +3801,7 @@ function jslint_phase2_lex(state) {
 
                 warn_at("unexpected_a", line, column - 1, char);
             }
-            flag[char] = true;
+            flag += char;
             char_after();
         }
         char_before();
@@ -3815,14 +3810,14 @@ function jslint_phase2_lex(state) {
         result.value = value;
         if (
             (/^(?:[^\\]|\\.)*?\\[Ppu]\{/).test(value) &&
-            !flag.u && //jslint-ignore-line
-            !flag.v //jslint-ignore-line
+            !(/[uv]/).test(flag)
         ) {
 
 // test_cause:
 // ["aa=/[\\P{L}]/", "lex_regexp", "missing_u", "", 12]
 // ["aa=/\\p{L}/", "lex_regexp", "missing_u", "", 10]
 // ["aa=/\\u{41}/", "lex_regexp", "missing_u", "", 11]
+// ["aa=/aa\\p{L}/", "lex_regexp", "missing_u", "", 12]
 
             warn_at("missing_u", line, column - 1);
         }
@@ -3840,11 +3835,15 @@ function jslint_phase2_lex(state) {
 // object, so it is likely that we can get away with it. We avoided the worst
 // cases by eliminating automatic semicolon insertion.
 
-        const {dot, id, identifier} = token_prv_expr;
+// A property-name is an operand, 'aa.do / bb', so treat it like a string.
+
+        const id = (
+            token_prv_expr.dot
+            ? "(string)"
+            : token_prv_expr.id
+        );
         let the_token;
         if (
-            identifier &&
-            !dot &&
             [
                 "case", "delete", "in", "instanceof", "new", "typeof", "void",
                 "yield"
@@ -3867,14 +3866,11 @@ function jslint_phase2_lex(state) {
 // PR-xxx - Bugfix - 'aa++ / bb' is a division, and 'throw /aa/' a regexp.
 
         if (
-            (
-                identifier &&
-                !dot &&
-                [
-                    "await", "default", "do", "else", "return", "throw"
-                ].includes(id)
-            ) ||
-            (!identifier && !(/(?:[)\]`]|\+\+|--|^\.)$/).test(id))
+            [
+                "(global)", "await", "default", "do", "else", "of", "return",
+                "throw"
+            ].includes(id) ||
+            !(/(?:[\w$)\]`]|\+\+|--|^\.)$/).test(id)
         ) {
             the_token = lex_regexp();
             if (!(/[(,:=?\[]$|^return$/).test(id)) {
@@ -3886,6 +3882,7 @@ function jslint_phase2_lex(state) {
 // ["+/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 2]
 // ["-/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 2]
 // ["..././", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 4]
+// ["/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 1]
 // ["0 * /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 5]
 // ["0 / /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 5]
 // [";/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 2]
@@ -3896,6 +3893,7 @@ function jslint_phase2_lex(state) {
 // ["default /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 9]
 // ["do /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 4]
 // ["else /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 6]
+// ["of /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 4]
 // ["throw /./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 7]
 // ["{/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 2]
 // ["|/./", "lex_slash_or_regexp", "wrap_regexp", "(regexp)", 2]
@@ -3928,6 +3926,8 @@ function jslint_phase2_lex(state) {
         }
 
 // test_cause:
+// ["$/0", "lex_slash_or_regexp", "(live)", "", 0]
+// ["A0/0", "lex_slash_or_regexp", "(live)", "", 0]
 // ["`aa`/0", "lex_slash_or_regexp", "(live)", "", 0]
 // ["aa++/0", "lex_slash_or_regexp", "(live)", "", 0]
 // ["aa--/0", "lex_slash_or_regexp", "(live)", "", 0]
@@ -6146,7 +6146,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["!", "parse_expression", "unexpected_a", "(end)", 1]
-// ["/./", "parse_expression", "unexpected_a", "/", 1]
+// ["if(0)/=", "parse_expression", "unexpected_a", "/=", 6]
 // ["let aa=`${}`", "parse_expression", "unexpected_a", "}", 11]
 
             return stop("unexpected_a", token_now);
@@ -6566,15 +6566,6 @@ function jslint_phase3_parse(state) {
             return the_token;
         };
         return the_symbol;
-    }
-
-    function prefix_assign_divide() {
-
-// test_cause:
-// [" /=", "prefix_assign_divide", "expected_a_b", "/=", 2]
-// ["/=", "prefix_assign_divide", "expected_a_b", "/=", 1]
-
-        return stop("expected_a_b", token_now, "/\\=", "/=");
     }
 
     function prefix_async() {
@@ -9338,7 +9329,6 @@ function jslint_phase3_parse(state) {
     prefix("(", prefix_lparen);
     prefix("+");
     prefix("-");
-    prefix("/=", prefix_assign_divide);
     prefix("=>", prefix_fart);
     prefix("[", prefix_lbracket);
     prefix("`", prefix_tick);
