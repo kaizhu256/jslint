@@ -2077,6 +2077,7 @@ String({get [String]() {
                 `String(/\\d\\p{L}/u);`,
                 `String(/\\p{Script=Greek}[\\P{L}]/u);`,
                 `String(/\\u0041_[\\u0041_]/);`,
+                `String(/\\uABCD/);`,
                 `function aa() {\n    return /./;\n}\naa();`,
                 `let aa = /./;\naa = [/./];\naa();`
             ],
@@ -2900,6 +2901,22 @@ ff();
             }).warnings.map(function ({code}) {
                 return code;
             }), ["unexpected_a"], source);
+        });
+    });
+    jstestIt((
+        "test regexp-token handling-behavior"
+    ), function () {
+
+// This function will test a regexp-token's text and flags match javascript's.
+
+        [
+            /./,
+            /[\/]\//dgimsuy,
+            /\u0041{2}|\p{L}/v
+        ].forEach(function (rgx) {
+            const {flag, value} = jslint.jslint(`${rgx};`).tokens[0];
+            assertOrThrow(value === rgx.source, value);
+            assertOrThrow(flag === rgx.flags, flag);
         });
     });
     jstestIt((

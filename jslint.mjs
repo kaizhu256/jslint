@@ -2930,7 +2930,6 @@ function jslint_phase2_lex(state) {
 // `
 // ", "char_after_escape", "(live)", "", 0]
 
-            return;
         case "/":
         case "\\":
         case "`":
@@ -2989,7 +2988,7 @@ function jslint_phase2_lex(state) {
             }
             return char_after();
         default:
-            if (escape_char_list && escape_char_list.indexOf(char) >= 0) {
+            if (escape_char_list.indexOf(char) >= 0) {
                 return char_after();
             }
 
@@ -5552,6 +5551,7 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // ["(0+0)?.0", "infix_dot", "expected_identifier_a", "0", 8]
 // ["(0+0)?.0;", "infix_dot", "expected_identifier_a", "0", 8]
+// ["aa./", "infix_dot", "expected_identifier_a", "/", 4]
 // ["aa.0", "infix_dot", "expected_identifier_a", "0", 4]
 // ["aa?.0", "infix_dot", "expected_identifier_a", "0", 5]
 
