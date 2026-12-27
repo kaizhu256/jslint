@@ -2055,11 +2055,31 @@ String({get [String]() {
             regexp: [
                 `RegExp.escape("");`,
                 `String(/(?!.)(?:.)(?=.)/);`,
+                `String(/(?-i:.)/);`,
+                `String(/(?i:.)(?i:.)/);`,
                 `String(/(?im-s:.)/);`,
+
+// PR-xxx - Bugfix - Do not ask for flag 'm', which changes what this matches.
+
+                `String(/(^|,)aa|^bb$|cc$/);`,
+                `String(/.*?.+?/);`,
                 `String(/./dgimsuy);`,
                 `String(/./dgimsvy);`,
                 `String(/[\\--\\-]/);`,
-                `function aa() {\n    return /./;\n}\naa();`
+                `String(/[\\D\\W]/);`,
+
+// PR-xxx - Bugfix - Allow ES2018-feature property-escape '\p{...}'.
+
+                `String(/[\\p{L}]\\P{L}/v);`,
+                `String(/[\`]\`/);`,
+                `String(/\\B\\D\\:\\!\\|\\k/);`,
+                `String(/\\\\p{2}/);`,
+                `String(/\\d\\p{L}/u);`,
+                `String(/\\p{Script=Greek}[\\P{L}]/u);`,
+                `String(/\\u0041_[\\u0041_]/);`,
+                `String(/\\uABCD/);`,
+                `function aa() {\n    return /./;\n}\naa();`,
+                `let aa = /./;\naa = [/./];\naa();`
             ],
             scope: [
                 "(function aa(bb = aa) {\n    aa(bb);\n}());",
@@ -2881,6 +2901,22 @@ ff();
             }).warnings.map(function ({code}) {
                 return code;
             }), ["unexpected_a"], source);
+        });
+    });
+    jstestIt((
+        "test regexp-token handling-behavior"
+    ), function () {
+
+// This function will test a regexp-token's text and flags match javascript's.
+
+        [
+            /./,
+            /[\/]\//dgimsuy,
+            /\u0041{2}|\p{L}/v
+        ].forEach(function (rgx) {
+            const {flag, value} = jslint.jslint(`${rgx};`).tokens[0];
+            assertOrThrow(value === rgx.source, value);
+            assertOrThrow(flag === rgx.flags, flag);
         });
     });
     jstestIt((
