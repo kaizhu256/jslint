@@ -2066,6 +2066,7 @@ String({get [String]() {
                 `String(/./dgimsuy);`,
                 `String(/./dgimsvy);`,
                 `String(/[\\--\\-]/);`,
+                `String(/[\\D\\W]/);`,
 
 // PR-xxx - Bugfix - Allow ES2018-feature property-escape '\p{...}'.
 
@@ -2076,7 +2077,8 @@ String({get [String]() {
                 `String(/\\d\\p{L}/u);`,
                 `String(/\\p{Script=Greek}[\\P{L}]/u);`,
                 `String(/\\u0041_[\\u0041_]/);`,
-                `function aa() {\n    return /./;\n}\naa();`
+                `function aa() {\n    return /./;\n}\naa();`,
+                `let aa = /./;\naa = [/./];\naa();`
             ],
             scope: [
                 "(function aa(bb = aa) {\n    aa(bb);\n}());",

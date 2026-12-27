@@ -2920,9 +2920,9 @@ function jslint_phase2_lex(state) {
         char_after("\\");
         switch (char) {
         case "":
-            if (escape_char_list === "${") {
 
-// A megastring's '\' at end of line continues the line.
+// At end of line, a megastring goes on, and the caller of a string or regexp
+// stops, since it is unclosed.
 
 // test_cause:
 // ["
@@ -2930,13 +2930,7 @@ function jslint_phase2_lex(state) {
 // `
 // ", "char_after_escape", "(live)", "", 0]
 
-                return;
-            }
-
-// test_cause:
-// ["\"\\", "char_after_escape", "unclosed_string", "", 2]
-
-            return stop_at("unclosed_string", line, column - 0);
+            return;
         case "/":
         case "\\":
         case "`":
@@ -3623,6 +3617,7 @@ function jslint_phase2_lex(state) {
 // test_cause:
 // ["aa=/(?--:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?-", 8]
 // ["aa=/(?ii:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?i", 8]
+// ["aa=/(?imi:x)/", "lex_regexp_group", "unexpected_a_after_b", "(?im", 9]
 
                                     warn_at(
                                         "unexpected_a_after_b",
@@ -3677,6 +3672,7 @@ function jslint_phase2_lex(state) {
 // ["aa=/a]0}/", "lex_regexp_group", "expected_a_before_b", "]", 6]
 // ["aa=/aa{,3}/", "lex_regexp_group", "expected_a_before_b", "{", 7]
 // ["aa=/aa{/", "lex_regexp_group", "expected_a_before_b", "{", 7]
+// ["aa=/a{1/", "lex_regexp_group", "expected_a_before_b", "{", 6]
 // ["aa=/{/", "lex_regexp_group", "expected_a_before_b", "{", 5]
 // ["aa=/}/", "lex_regexp_group", "expected_a_before_b", "}", 5]
 
@@ -3698,7 +3694,7 @@ function jslint_phase2_lex(state) {
 
 // PR-437 - Add grammar for regexp-named-backreference.
 
-                    lex_regexp_escape("BbDdSsWw^${}[]():=!.|*+?k");
+                    lex_regexp_escape("BDdSsWw^${}[]():=!.|*+?k");
                     break;
                 case "`":
                     if (mode_mega) {
@@ -3756,21 +3752,16 @@ function jslint_phase2_lex(state) {
         if (char === "=") {
 
 // test_cause:
-// ["aa=/=/", "lex_regexp", "expected_a_before_b", "=", 5]
+// ["aa=/=/", "lex_regexp", "expected_a_b", "=", 5]
 
-            warn_at("expected_a_before_b", line, column - 1, "\\", "=");
+            warn_at("expected_a_b", line, column - 1, "[=]", "=");
         }
         lex_regexp_group();
 
 // RegExp
-// Remove last character from snippet.
+// Make sure there is a closing slash, which is not part of <value>.
 
-        snippet = snippet.slice(0, -1);
-
-// RegExp
-// Make sure there is a closing slash.
-
-        value = snippet;
+        value = snippet.slice(0, -1);
         char_after("/");
 
 // RegExp
@@ -3805,9 +3796,8 @@ function jslint_phase2_lex(state) {
             char_after();
         }
         char_before();
-        result = token_create("(regexp)", char);
+        result = token_create("(regexp)", value);
         result.flag = flag;
-        result.value = value;
         if (
             (/^(?:[^\\]|\\.)*?\\[Ppu]\{/).test(value) &&
             !(/[uv]/).test(flag)
@@ -3915,9 +3905,7 @@ function jslint_phase2_lex(state) {
             return the_token;
         }
         if (line_source[0] === "=") {
-            snippet = "/=";
-            column += 1;
-            line_source = line_source.slice(1);
+            char_after();
 
 // test_cause:
 // ["0/=0", "lex_slash_or_regexp", "unexpected_a", "/=", 2]
