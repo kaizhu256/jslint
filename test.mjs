@@ -1,6 +1,5 @@
 /*jslint beta, node*/
 import jslint from "./jslint.mjs";
-import jslintCjs from "./jslint_wrapper_cjs.cjs";
 import moduleChildProcess from "child_process";
 import moduleFs from "fs";
 import modulePath from "path";
@@ -1126,31 +1125,6 @@ jstestDescribe((
         });
     });
     jstestIt((
-        "test cli-cjs-lint-file handling-behavior"
-    ), async function () {
-
-// Through the cjs wrapper, <jslint_cli> must lint, not resolve 0 unseen: in
-// its old new-context sandbox there was no process, so the cli returned early.
-
-        await fsWriteFileWithParents(
-            ".tmp/cli_cjs_lint_file/aa.js",
-            "let aa = 1;\n"
-        );
-        assertJsonEqual(
-            await jslintCjs.jslint_cli({
-                console_error: noop,
-                mode_cli: true,
-                process_argv: [
-                    "node",
-                    "jslint.mjs",
-                    ".tmp/cli_cjs_lint_file/aa.js"
-                ],
-                process_exit: processExit1
-            }),
-            1
-        );
-    });
-    jstestIt((
         "test cli-embedded-line-offset handling-behavior"
     ), async function () {
 
@@ -1616,6 +1590,10 @@ jstestDescribe((
             });
             return stderr_list;
         }
+
+// Npx starts jslint.mjs by its shebang, through a symlink in linux.
+
+        assertOrThrow(sourceJslintMjs.startsWith("#!/usr/bin/env node\n"));
         await fsWriteFileWithParents(dir + "real/jslint.mjs", "");
         await fsWriteFileWithParents(dir + "real/jslint", "");
         await fsWriteFileWithParents(dir + "real/jslint.cjs", "");
@@ -2526,22 +2504,15 @@ aa();
                     elemPrv, source
                 ], undefined, 4));
                 elemPrv = source;
-                [
-                    jslint.jslint,
-                    jslintCjs.jslint
-                ].forEach(function (jslint) {
-                    warnings = jslint(source, {
-                        beta: true
-                    }).warnings;
-                    assertOrThrow(
-                        warnings.length === 0,
-                        `\n\n${source}\n\n${JSON.stringify(
-                            warnings,
-                            undefined,
-                            4
-                        )}`
-                    );
-                });
+                warnings = jslint.jslint(source, {beta: true}).warnings;
+                assertOrThrow(
+                    warnings.length === 0,
+                    `\n\n${source}\n\n${JSON.stringify(
+                        warnings,
+                        undefined,
+                        4
+                    )}`
+                );
             });
         });
     });
@@ -2644,6 +2615,7 @@ function aa() {
                     : 0
                 );
                 let source = sample.trim();
+                let warnings;
                 // Assert list is sorted.
                 assertOrThrow(
                     elemPrv < elemNow,
@@ -2655,33 +2627,30 @@ function aa() {
                 );
                 elemPrv = elemNow;
                 option_dict.beta = true;
-                for (const lint of [jslint.jslint, jslintCjs.jslint]) {
-                    // test jslint's option handling-behavior
-                    let warnings;
-                    warnings = lint(
-                        source,
-                        option_dict
-                    ).warnings;
-                    assertOrThrow(
-                        warnings.length === warningsLength,
-                        JSON.stringify([source, warnings], undefined, 4)
-                    );
-                    // test jslint's directive handling-behavior
-                    source = (
-                        "/*jslint " +
-                        JSON
-                            .stringify(option_dict)
-                            .slice(1, -1)
-                            .replace((/"/g), "") +
-                        "*/\n" +
-                        source.replace((/^#!/), "//")
-                    );
-                    warnings = lint(source).warnings;
-                    assertOrThrow(
-                        warnings.length === warningsLength,
-                        JSON.stringify([source, warnings], undefined, 4)
-                    );
-                }
+                // test jslint's option handling-behavior
+                warnings = jslint.jslint(
+                    source,
+                    option_dict
+                ).warnings;
+                assertOrThrow(
+                    warnings.length === warningsLength,
+                    JSON.stringify([source, warnings], undefined, 4)
+                );
+                // test jslint's directive handling-behavior
+                source = (
+                    "/*jslint " +
+                    JSON
+                        .stringify(option_dict)
+                        .slice(1, -1)
+                        .replace((/"/g), "") +
+                    "*/\n" +
+                    source.replace((/^#!/), "//")
+                );
+                warnings = jslint.jslint(source).warnings;
+                assertOrThrow(
+                    warnings.length === warningsLength,
+                    JSON.stringify([source, warnings], undefined, 4)
+                );
             }
         });
     }
@@ -3675,6 +3644,51 @@ process.stdout.write(JSON.stringify(resultList));
                 );
             }), []);
         });
+    });
+});
+
+jstestDescribe((
+    "test jslint_wrapper_cjs handling-behavior"
+), function () {
+    jstestIt((
+        "test jslint_wrapper_cjs require handling-behavior"
+    ), async function () {
+
+// Node that can require() an es-module shares one jslint with import().
+// Older node, like this flag, compiles its own. A script named jslint.cjs also
+// has <jslint_cli> check its own file url. Import jslint.mjs last: the
+// coverage-report keeps a file's last script, and the compiled one differs.
+
+        await fsWriteFileWithParents(".tmp/wrapper_cjs/jslint.cjs", `
+const cjs = require("@jslint-org/jslint");
+import("@jslint-org/jslint").then(async function (esm) {
+    console.log(JSON.stringify([
+        cjs === esm.default,
+        await cjs.jslint_cli({
+            console_error: String,
+            file: "aa.js",
+            mode_cli: true,
+            process_exit: String,
+            source: "String()"
+        })
+    ]));
+});
+        `);
+        await Promise.all([
+            [], ["--no-experimental-require-module"]
+        ].map(async function (argv) {
+            assertJsonEqual(
+                await new Promise(function (resolve) {
+                    moduleChildProcess.execFile(process.execPath, [
+                        ...argv,
+                        ".tmp/wrapper_cjs/jslint.cjs"
+                    ], {timeout: 10000}, function (err, stdout, stderr) {
+                        resolve([err, stdout.trim(), stderr]);
+                    });
+                }),
+                [null, JSON.stringify([argv.length === 0, 1]), ""]
+            );
+        }));
     });
 });
 
