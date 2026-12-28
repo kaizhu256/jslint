@@ -217,6 +217,7 @@
     indexOf,
     isArray,
     isBlockCoverage,
+    isDirectory,
     isHole,
     isNaN,
     is_equal,
@@ -367,6 +368,7 @@
     start,
     startOffset,
     startsWith,
+    stat,
     statement,
     status,
     stdio,
@@ -1059,7 +1061,7 @@ function globExclude({
 
 // Change strRegex from string to regexp.
 
-        strRegex = new RegExp("^" + strRegex + "$", "gm");
+        strRegex = new RegExp("^" + strRegex + "$");
         return strRegex;
     }
 
@@ -1069,40 +1071,24 @@ function globExclude({
     globAssertNotWeird(includeList, "pattern");
     globAssertNotWeird(pathnameList, "pathname");
 
-// Optimization
-// Concat pathnames into a single, newline-separated string,
-// whose pathnames can all be filtered with a single, regexp-pass.
-
-    pathnameList = pathnameList.join("\n");
-
 // 1. Exclude pathnames in <pathnameList> that don't match glob-patterns in
 //    <includeList>.
+// PR-xxx - Bugfix - Match each pathname by itself. A wildcard could match a
+// newline between joined pathnames, so '*.js' took 'aa.mjs' and lost 'bb.js'.
 
     if (includeList.length > 0) {
         includeList = includeList.map(globToRegexp);
-        includeList.forEach(function (pattern) {
-            pathnameList = pathnameList.replace(pattern, "\u0000$&");
+        pathnameList = pathnameList.filter(function (pathname) {
+            return includeList.some((rgx) => rgx.test(pathname));
         });
-        pathnameList = pathnameList.replace((
-            /^[^\u0000].*/gm
-        ), "");
-        pathnameList = pathnameList.replace((
-            /^\u0000+/gm
-        ), "");
     }
 
 // 2. Exclude pathnames in <pathnameList> that match glob-patterns in
 //    <excludeList>.
 
     excludeList = excludeList.map(globToRegexp);
-    excludeList.forEach(function (pattern) {
-        pathnameList = pathnameList.replace(pattern, "");
-    });
-
-// Split newline-separated pathnames back to list.
-
-    pathnameList = pathnameList.split("\n").filter(function (elem) {
-        return elem;
+    pathnameList = pathnameList.filter(function (pathname) {
+        return !excludeList.some((rgx) => rgx.test(pathname));
     });
     return {
         excludeList,
@@ -2608,8 +2594,16 @@ async function jslint_cli({
         if (data) {
             await Promise.all(data.map(async function (name) {
                 const file2 = file + "/" + name;
+                const stat = await moduleFs.promises.stat(file2).catch(empty);
                 const time_start = Date.now();
                 let code;
+
+// PR-xxx - Name a subdirectory, or a symlink to one, since it is not linted.
+
+                if (stat.isDirectory?.() && !name.startsWith(".")) {
+                    console_error("jslint - skipped subdirectory " + file2);
+                    return;
+                }
 
 // PR-409 - Skip dotfile (e.g. .foo.js) when reading directory.
 
@@ -2624,14 +2618,7 @@ async function jslint_cli({
                 code = await moduleFs.promises.readFile(
                     file2,
                     "utf8"
-                ).catch(function (err) {
-
-// Skip a subdirectory, or a symlink to one.
-
-                    if (err.code !== "EISDIR") {
-                        on_error(err);
-                    }
-                });
+                ).catch(on_error);
                 if (!(code && code.length < 1048576)) {
                     return;
                 }
@@ -3243,10 +3230,9 @@ function jslint_phase2_lex(state) {
     function lex_megastring() {
         const token_mega_outer = token_mega;
         const warning_list_untagged = [];
-        let depth;
-        let id;
         let ii;
         let match;
+        let opener;
 
 // PR-xxx - Bugfix - Allow a megastring inside another megastring's '${...}'.
 
@@ -3284,26 +3270,17 @@ function jslint_phase2_lex(state) {
 
                 column += 2;
                 line_source = line_source.slice(2);
-                token_create("${");
+                opener = token_create("${");
 
 // Lex/loop through each token inside megastring-expression `${...}`.
 
 // PR-xxx - Bugfix - Allow braces inside it, such as a function-body.
-// Count them, since waiting for <opener_stack> to pop '${' would report the
-// missing ')' in '`${aa(bb}`' as an unclosed megastring, at a later backtick.
 
 // test_cause:
 // ["`${{}}`", "lex_megastring", "(live)", "", 0]
 
-                depth = 1;
-                while (depth > 0) {
-                    id = lex_token().id;
-                    if (id === "{") {
-                        depth += 1;
-                    }
-                    if (id === "}") {
-                        depth -= 1;
-                    }
+                while (opener_popped !== opener) {
+                    lex_token();
                 }
                 break;
             case "\\":
@@ -4505,11 +4482,11 @@ function jslint_phase2_lex(state) {
 
 // PR-522 - A dangling '}' closes nothing, so forget the last opener. Else
 // 'let bb} = aa' marked an earlier, closed '{' as a pattern.
+// PR-xxx - Pop any unclosed '(' or '[' too, so '`${aa(bb}`' ends at its '}'.
 
-            opener_popped = empty();
-            if (opener_stack[0]?.id === "{" || opener_stack[0]?.id === "${") {
-                opener_popped = opener_stack.shift();
-            }
+            do {
+                opener_popped = opener_stack.shift() || empty();
+            } while (["(", "["].includes(opener_popped.id));
             break;
         }
         switch (token_prv_expr.id + " " + id) {
@@ -4712,6 +4689,7 @@ function jslint_phase3_parse(state) {
                 match === undefined
 
 // test_cause:
+// ["`${[0}`", "advance", "expected_a_b", "}", 6]
 // ["aa={};bb}=0", "advance", "expected_a_b", "}", 9]
 // ["let[...aa=0]=0", "advance", "expected_a_b", "=", 10]
 // ["let{...aa=0}=0", "advance", "expected_a_b", "=", 10]
@@ -4722,6 +4700,7 @@ function jslint_phase3_parse(state) {
                 ? stop("expected_a_b", token_nxt, id, artifact())
 
 // test_cause:
+// ["`${(0}`", "advance", "expected_a_b_from_c_d", "(", 6]
 // ["{\"aa\":0", "advance", "expected_a_b_from_c_d", "{", 7]
 
                 : stop(

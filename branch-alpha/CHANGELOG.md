@@ -4,7 +4,6 @@
 - jslint - Review negative complexity of regexp-logic.
 - jslint - Review infix-operator binding-powers.
 - jslint - Review negative complexity of switch-statement over if/else.
-- jslint-cli - Lint every file argument, as 'node jslint.mjs aa.mjs bb.mjs' now lints 'aa.mjs' and silently skips 'bb.mjs'.
 - jslint - Check the target of a for-of or for-in head without const or let, e.g. 'for (aa + bb of cc)'.
 - jslint - Relax warning use_open for ternary-operator inside template-literal substitution '${...}'.
 - jslint - Revisit autofix of top-level whitespace, e.g. warning expected_space_a_b on line break inside closed-form expression, and on line break between an accessor's 'get' and its name.
@@ -18,6 +17,10 @@
 - jslint - Allow arrow-function 'async () => await aa' and '() => import(aa)', a default before a rest-parameter '(aa = 0, ...bb)', and a comparison after nullish '??', 'aa ?? (bb === cc)'.
 - jslint - Warn 'aa.hasOwnProperty(bb)', naming 'Object.hasOwn(aa, bb)'.
 - jslint - Warn '(aa?.[0]) = bb' and 'new Aa?.()' as SyntaxErrors, and a nullish '??' that never varies, 'null ?? aa' and 'aa ?? aa'.
+- jslint-cli - Add npx support, 'npx @jslint-org/jslint aa.js'.
+- jslint-cli - Lint every file given, 'node jslint.mjs aa.js bb.js', not only the first, and exit 1 if nothing was linted.
+- jslint - Allow braces and nested megastrings inside megastring-expression '${...}', such as an object-literal or a function-body.
+- jslint-ecma - Add ES2018-feature regexp unicode-property '/\p{...}/u', and warn, not stop, on regexp '/a{b}/' and '/a]/', and number '.5'.
 
 # v2026.11.29
 - jslint-ecma - Add ES2015-feature computed property-name '{[aa]: bb}', '{[aa]() {}}', '{get [aa]() {}}', string-key method '{"a-b"() {}}' and accessor, and 'super.aa' under option this, and warn a constant key '{["aa"]: bb}'; not yet in destructuring.
