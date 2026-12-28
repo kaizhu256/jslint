@@ -3289,6 +3289,8 @@ function jslint_phase2_lex(state) {
 // Lex/loop through each token inside megastring-expression `${...}`.
 
 // PR-xxx - Bugfix - Allow braces inside it, such as a function-body.
+// Count them, since waiting for <opener_stack> to pop '${' would report the
+// missing ')' in '`${aa(bb}`' as an unclosed megastring, at a later backtick.
 
 // test_cause:
 // ["`${{}}`", "lex_megastring", "(live)", "", 0]
@@ -3339,6 +3341,7 @@ function jslint_phase2_lex(state) {
                 if (read_line() === undefined) {
 
 // test_cause:
+// [" `${`0`}", "lex_megastring", "unclosed_mega", "`", 2]
 // [" `0", "lex_megastring", "unclosed_mega", "`", 2]
 // ["`", "lex_megastring", "unclosed_mega", "`", 1]
 
