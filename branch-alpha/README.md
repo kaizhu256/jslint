@@ -197,6 +197,11 @@ node --eval '
 
 ![screenshot](https://kaizhu256.github.io/jslint/branch-alpha/.artifact/screenshot_js_import_cjs.svg)
 
+- with npm-package `@kaizhu256/jslint`, synchronously:
+```javascript
+jslint = require("@kaizhu256/jslint");
+```
+
 
 <br><br>
 

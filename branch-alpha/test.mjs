@@ -3654,19 +3654,13 @@ jstestDescribe((
         "test jslint_wrapper_cjs require handling-behavior"
     ), async function () {
 
-// The package exports both files. Node that can require() an es-module shares
-// one jslint with it. Older node, like this flag, compiles its own.
+// Node that can require() an es-module shares one jslint with import().
+// Older node, like this flag, compiles its own. A script named jslint.cjs also
+// has <jslint_cli> check its own file url. Import jslint.mjs last: the
+// coverage-report keeps a file's last script, and the compiled one differs.
 
-        await Promise.all([
-            [], ["--no-experimental-require-module"]
-        ].map(async function (argv) {
-            assertJsonEqual(
-                await new Promise(function (resolve) {
-                    moduleChildProcess.execFile(process.execPath, [
-                        ...argv,
-                        "--eval",
-                        `
-const cjs = require("@jslint-org/jslint/jslint_wrapper_cjs.cjs");
+        await fsWriteFileWithParents(".tmp/wrapper_cjs/jslint.cjs", `
+const cjs = require("@jslint-org/jslint");
 import("@jslint-org/jslint").then(async function (esm) {
     console.log(JSON.stringify([
         cjs === esm.default,
@@ -3679,7 +3673,15 @@ import("@jslint-org/jslint").then(async function (esm) {
         })
     ]));
 });
-                        `
+        `);
+        await Promise.all([
+            [], ["--no-experimental-require-module"]
+        ].map(async function (argv) {
+            assertJsonEqual(
+                await new Promise(function (resolve) {
+                    moduleChildProcess.execFile(process.execPath, [
+                        ...argv,
+                        ".tmp/wrapper_cjs/jslint.cjs"
                     ], {timeout: 10000}, function (err, stdout, stderr) {
                         resolve([err, stdout.trim(), stderr]);
                     });

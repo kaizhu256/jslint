@@ -26,28 +26,26 @@
 
 /*jslint beta, node*/
 /*property
-    _compile, default, exports, features, readFileSync, replace,
-    require_module, resolve
+    _compile, default, exports, features, readFileSync, replace, require_module
 */
 
-const file = require.resolve("./jslint.mjs");
 if (process.features.require_module) {
-    module.exports = require(file).default;
+    module.exports = require("./jslint.mjs").default;
 } else {
 
-// PR-xxx - Node older than v22.12 cannot require() jslint.mjs. Compile it as
-// commonjs, with its first line made a comment, for a '#!' may only be first.
+// PR-xxx - Node older than v20.19 or v22.12 cannot require() jslint.mjs.
+// Compile it as commonjs, with line 1 commented out, for '#!' must be first.
 // Remove this branch, or this file, when node v22 is end-of-life.
 
     module._compile(
         "\"use strict\"; //" +
-        require("fs").readFileSync(file, "utf8").replace(
+        require("fs").readFileSync(__dirname + "/jslint.mjs", "utf8").replace(
             "\nexport default ",
             "\nmodule.exports = "
         ).replace(
             "= import.meta.url;",
             "= require(\"url\").pathToFileURL(__filename).href;"
         ),
-        file
+        __dirname + "/jslint.mjs"
     );
 }

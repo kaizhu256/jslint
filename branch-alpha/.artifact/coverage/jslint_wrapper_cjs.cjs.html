@@ -150,11 +150,11 @@ body {
     </td>
     <td style="text-align: right;">
          100.00 %<br>
-        54 / 54
+        52 / 52
     </td>
     <td style="text-align: right;">
         <br>
-        0 / 54
+        0 / 52
     </td>
     </tr>
 </tbody>
@@ -191,32 +191,30 @@ body {
 <pre><span class="lineno"><a href="#line_26" id="line_26">   26.</a></span><span class="count                ">      2</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_27" id="line_27">   27.</a></span><span class="count                ">      2</span><span>/*jslint beta, node*/</span></pre>
 <pre><span class="lineno"><a href="#line_28" id="line_28">   28.</a></span><span class="count                ">      2</span><span>/*property</span></pre>
-<pre><span class="lineno"><a href="#line_29" id="line_29">   29.</a></span><span class="count                ">      2</span><span>    _compile, default, exports, features, readFileSync, replace,</span></pre>
-<pre><span class="lineno"><a href="#line_30" id="line_30">   30.</a></span><span class="count                ">      2</span><span>    require_module, resolve</span></pre>
-<pre><span class="lineno"><a href="#line_31" id="line_31">   31.</a></span><span class="count                ">      2</span><span>*/</span></pre>
-<pre><span class="lineno"><a href="#line_32" id="line_32">   32.</a></span><span class="count                ">      2</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_33" id="line_33">   33.</a></span><span class="count                ">      2</span><span>const file = require.resolve("./jslint.mjs");</span></pre>
-<pre><span class="lineno"><a href="#line_34" id="line_34">   34.</a></span><span class="count                ">      1</span><span>if (process.features.require_module) {</span></pre>
-<pre><span class="lineno"><a href="#line_35" id="line_35">   35.</a></span><span class="count                ">      1</span><span>    module.exports = require(file).default;</span></pre>
-<pre><span class="lineno"><a href="#line_36" id="line_36">   36.</a></span><span class="count                ">      1</span><span>} else {</span></pre>
-<pre><span class="lineno"><a href="#line_37" id="line_37">   37.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_38" id="line_38">   38.</a></span><span class="count                ">      1</span><span>// PR-xxx - Node older than v22.12 cannot require() jslint.mjs. Compile it as</span></pre>
-<pre><span class="lineno"><a href="#line_39" id="line_39">   39.</a></span><span class="count                ">      1</span><span>// commonjs, with its first line made a comment, for a '#!' may only be first.</span></pre>
-<pre><span class="lineno"><a href="#line_40" id="line_40">   40.</a></span><span class="count                ">      1</span><span>// Remove this branch, or this file, when node v22 is end-of-life.</span></pre>
-<pre><span class="lineno"><a href="#line_41" id="line_41">   41.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_42" id="line_42">   42.</a></span><span class="count                ">      1</span><span>    module._compile(</span></pre>
-<pre><span class="lineno"><a href="#line_43" id="line_43">   43.</a></span><span class="count                ">      1</span><span>        "\"use strict\"; //" +</span></pre>
-<pre><span class="lineno"><a href="#line_44" id="line_44">   44.</a></span><span class="count                ">      1</span><span>        require("fs").readFileSync(file, "utf8").replace(</span></pre>
-<pre><span class="lineno"><a href="#line_45" id="line_45">   45.</a></span><span class="count                ">      1</span><span>            "\nexport default ",</span></pre>
-<pre><span class="lineno"><a href="#line_46" id="line_46">   46.</a></span><span class="count                ">      1</span><span>            "\nmodule.exports = "</span></pre>
-<pre><span class="lineno"><a href="#line_47" id="line_47">   47.</a></span><span class="count                ">      1</span><span>        ).replace(</span></pre>
-<pre><span class="lineno"><a href="#line_48" id="line_48">   48.</a></span><span class="count                ">      1</span><span>            "= import.meta.url;",</span></pre>
-<pre><span class="lineno"><a href="#line_49" id="line_49">   49.</a></span><span class="count                ">      1</span><span>            "= require(\"url\").pathToFileURL(__filename).href;"</span></pre>
-<pre><span class="lineno"><a href="#line_50" id="line_50">   50.</a></span><span class="count                ">      1</span><span>        ),</span></pre>
-<pre><span class="lineno"><a href="#line_51" id="line_51">   51.</a></span><span class="count                ">      1</span><span>        file</span></pre>
-<pre><span class="lineno"><a href="#line_52" id="line_52">   52.</a></span><span class="count                ">      1</span><span>    );</span></pre>
-<pre><span class="lineno"><a href="#line_53" id="line_53">   53.</a></span><span class="count                ">      1</span><span>}</span></pre>
-<pre><span class="lineno"><a href="#line_54" id="line_54">   54.</a></span><span class="count                ">      2</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_29" id="line_29">   29.</a></span><span class="count                ">      2</span><span>    _compile, default, exports, features, readFileSync, replace, require_module</span></pre>
+<pre><span class="lineno"><a href="#line_30" id="line_30">   30.</a></span><span class="count                ">      2</span><span>*/</span></pre>
+<pre><span class="lineno"><a href="#line_31" id="line_31">   31.</a></span><span class="count                ">      2</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_32" id="line_32">   32.</a></span><span class="count                ">      1</span><span>if (process.features.require_module) {</span></pre>
+<pre><span class="lineno"><a href="#line_33" id="line_33">   33.</a></span><span class="count                ">      1</span><span>    module.exports = require("./jslint.mjs").default;</span></pre>
+<pre><span class="lineno"><a href="#line_34" id="line_34">   34.</a></span><span class="count                ">      1</span><span>} else {</span></pre>
+<pre><span class="lineno"><a href="#line_35" id="line_35">   35.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_36" id="line_36">   36.</a></span><span class="count                ">      1</span><span>// PR-xxx - Node older than v20.19 or v22.12 cannot require() jslint.mjs.</span></pre>
+<pre><span class="lineno"><a href="#line_37" id="line_37">   37.</a></span><span class="count                ">      1</span><span>// Compile it as commonjs, with line 1 commented out, for '#!' must be first.</span></pre>
+<pre><span class="lineno"><a href="#line_38" id="line_38">   38.</a></span><span class="count                ">      1</span><span>// Remove this branch, or this file, when node v22 is end-of-life.</span></pre>
+<pre><span class="lineno"><a href="#line_39" id="line_39">   39.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_40" id="line_40">   40.</a></span><span class="count                ">      1</span><span>    module._compile(</span></pre>
+<pre><span class="lineno"><a href="#line_41" id="line_41">   41.</a></span><span class="count                ">      1</span><span>        "\"use strict\"; //" +</span></pre>
+<pre><span class="lineno"><a href="#line_42" id="line_42">   42.</a></span><span class="count                ">      1</span><span>        require("fs").readFileSync(__dirname + "/jslint.mjs", "utf8").replace(</span></pre>
+<pre><span class="lineno"><a href="#line_43" id="line_43">   43.</a></span><span class="count                ">      1</span><span>            "\nexport default ",</span></pre>
+<pre><span class="lineno"><a href="#line_44" id="line_44">   44.</a></span><span class="count                ">      1</span><span>            "\nmodule.exports = "</span></pre>
+<pre><span class="lineno"><a href="#line_45" id="line_45">   45.</a></span><span class="count                ">      1</span><span>        ).replace(</span></pre>
+<pre><span class="lineno"><a href="#line_46" id="line_46">   46.</a></span><span class="count                ">      1</span><span>            "= import.meta.url;",</span></pre>
+<pre><span class="lineno"><a href="#line_47" id="line_47">   47.</a></span><span class="count                ">      1</span><span>            "= require(\"url\").pathToFileURL(__filename).href;"</span></pre>
+<pre><span class="lineno"><a href="#line_48" id="line_48">   48.</a></span><span class="count                ">      1</span><span>        ),</span></pre>
+<pre><span class="lineno"><a href="#line_49" id="line_49">   49.</a></span><span class="count                ">      1</span><span>        __dirname + "/jslint.mjs"</span></pre>
+<pre><span class="lineno"><a href="#line_50" id="line_50">   50.</a></span><span class="count                ">      1</span><span>    );</span></pre>
+<pre><span class="lineno"><a href="#line_51" id="line_51">   51.</a></span><span class="count                ">      1</span><span>}</span></pre>
+<pre><span class="lineno"><a href="#line_52" id="line_52">   52.</a></span><span class="count                ">      2</span><span></span></pre>
 </div>
 <!-- content end -->
 <div class="footer">

@@ -8,8 +8,8 @@
     "counter": 4,
     "description": "JSLint, The JavaScript Code Quality and Coverage Tool",
     "exports": {
-        ".": "./jslint.mjs",
-        "./jslint_wrapper_cjs.cjs": "./jslint_wrapper_cjs.cjs"
+        "import": "./jslint.mjs",
+        "require": "./jslint_wrapper_cjs.cjs"
     },
     "fileCount": 33,
     "keywords": [
@@ -21,7 +21,7 @@
         "zero-dependency"
     ],
     "license": "UNLICENSE",
-    "main": "./jslint.mjs",
+    "main": "./jslint_wrapper_cjs.cjs",
     "module": "./jslint.mjs",
     "name": "@jslint-org/jslint",
     "repository": {
