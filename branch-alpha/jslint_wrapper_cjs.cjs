@@ -26,34 +26,28 @@
 
 /*jslint beta, node*/
 /*property
-    href, pathToFileURL, readFileSync, replace, runInThisContext, stringify
+    _compile, default, exports, features, readFileSync, replace,
+    require_module, resolve
 */
 
-// PR-513 - Run jslint.mjs in THIS context, wrapped as a function, not in a new
-// one: a new context has no process or console, so <jslint_cli> linted nothing
-// and resolved 0. Its ' import(' calls go to <import_cjs>, the real one here;
-// the file url lets its cli self-detect.
+const file = require.resolve("./jslint.mjs");
+if (process.features.require_module) {
+    module.exports = require(file).default;
+} else {
 
-const fileJslint = __dirname + "/jslint.mjs";
-const jslintRun = require("vm").runInThisContext(
-    "(function (import_cjs, module) {\"use strict\";" +
-    require("fs")
-        .readFileSync(fileJslint, "utf8")
-        .replace(
-            "\nexport default Object.freeze(jslint_export);",
-            "\nmodule.exports = jslint_export;"
-        )
-        .replace(
-            "\njslint_import_meta_url = import.meta.url;",
-            (
-                "\njslint_import_meta_url = " +
-                JSON.stringify(require("url").pathToFileURL(fileJslint).href) +
-                ";"
-            )
-        )
-        .replace((/ import\(/g), " import_cjs(") +
-    "\n})"
-);
-jslintRun(function (specifier) {
-    return import(specifier);
-}, module);
+// PR-xxx - Node older than v22.12 cannot require() jslint.mjs. Compile it as
+// commonjs, with its first line made a comment, for a '#!' may only be first.
+// Remove this branch, or this file, when node v22 is end-of-life.
+
+    module._compile(
+        "\"use strict\"; //" +
+        require("fs").readFileSync(file, "utf8").replace(
+            "\nexport default ",
+            "\nmodule.exports = "
+        ).replace(
+            "= import.meta.url;",
+            "= require(\"url\").pathToFileURL(__filename).href;"
+        ),
+        file
+    );
+}

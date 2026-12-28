@@ -226,7 +226,10 @@ function activate({
     );
     require("vm").runInNewContext(
         (
-            "\"use strict\";"
+
+// PR-xxx - Comment out the shebang, for a '#!' may only be first.
+
+            "\"use strict\"; //"
             + require("fs").readFileSync( //jslint-ignore-line
                 __dirname + "/jslint.mjs",
                 "utf8"
