@@ -327,6 +327,7 @@
     readFile,
     readdir,
     readonly,
+    realpath,
     recursive,
     reduce,
     repeat,
@@ -347,6 +348,7 @@
     scope_report_push,
     scriptId,
     search,
+    sep,
     set,
     shebang,
     shell,
@@ -2375,8 +2377,8 @@ async function jslint_cli({
 // This function will run jslint from nodejs-cli.
 
     let command;
-    let data;
     let exit_code = 0;
+    let file_list;
     let mode_autofix;
     let mode_report;
     let mode_wrapper_vim;
@@ -2563,6 +2565,96 @@ async function jslint_cli({
         return result_from_file;
     }
 
+    async function jslint_from_file_fix(code, file) {
+
+// This function will jslint <code>, and write it back to <file> if autofixed.
+
+        const result_file = jslint_from_file({
+            code,
+            file,
+            option
+        });
+        if (mode_autofix && result_file.autofixed !== undefined) {
+            await fsWriteFileWithParents(file, result_file.autofixed);
+        }
+        return result_file;
+    }
+
+    async function jslint_from_path(file) {
+
+// This function will jslint <file>, or the files in directory <file>.
+
+        let data;
+        let file_count = 0;
+
+// Normalize file relative to process.cwd().
+// PR-xxx - Bugfix - Print a relative path in windows too.
+// Only windows has separator '\'. Elsewhere, it is part of the name.
+
+        file = modulePath.resolve(file) + modulePath.sep;
+        if (file.startsWith(process.cwd() + modulePath.sep)) {
+            file = file.slice(process.cwd().length + 1) || ".";
+        }
+        file = file.replaceAll(modulePath.sep, "/").replace((/\/$/), "");
+        if (source) {
+            return jslint_from_file_fix(source, file);
+        }
+
+// jslint_cli - jslint directory.
+
+        try {
+            data = await moduleFs.promises.readdir(file, "utf8");
+        } catch (ignore) {}
+        if (data) {
+            await Promise.all(data.map(async function (name) {
+                const file2 = file + "/" + name;
+                const time_start = Date.now();
+                let code;
+
+// PR-409 - Skip dotfile (e.g. .foo.js) when reading directory.
+
+                if (
+                    !(
+                        /^[^.].*\.(?:cjs|html|js|json|md|mjs|sh)$/
+                    ).test(name) ||
+                    (/(?:\b|_)(?:lock|min|raw|rollup)(?:\b|_)/).test(name)
+                ) {
+                    return;
+                }
+                code = await moduleFs.promises.readFile(
+                    file2,
+                    "utf8"
+                ).catch(function (err) {
+
+// Skip a subdirectory, or a symlink to one.
+
+                    if (err.code !== "EISDIR") {
+                        on_error(err);
+                    }
+                });
+                if (!(code && code.length < 1048576)) {
+                    return;
+                }
+                file_count += 1;
+                await jslint_from_file_fix(code, file2).catch(on_error);
+                console_error(
+                    `jslint - ${Date.now() - time_start}ms - ${file2}`
+                );
+            }));
+            if (file_count === 0) {
+                on_error("jslint - no file linted in " + file);
+            }
+            return;
+        }
+
+// jslint_cli - jslint file.
+
+        return jslint_from_file_fix(
+            await moduleFs.promises.readFile(file, "utf8"),
+            file
+        );
+    }
+
     function jslint_node_eval({
         code,
         file,
@@ -2591,6 +2683,23 @@ async function jslint_cli({
                 suffix_file: ".<node -e>.js"
             })
         };
+    }
+
+    function on_error(err) {
+
+// This function will report <err> and exit 1, but let the next file lint.
+
+        console_error(err);
+        exit_code = 1;
+    }
+
+    function realpath(pathname) {
+
+// This function will resolve symlinks in <pathname>, if it can be read.
+
+        return moduleFs.promises.realpath(pathname).catch(function () {
+            return modulePath.resolve(pathname);
+        });
     }
 
 // PR-396 - window.jslint
@@ -2626,6 +2735,7 @@ async function jslint_cli({
     process_exit = process_exit || process.exit;
     await moduleFsInit();
     if (
+        !mode_cli &&
         !(
 
 // Feature-detect nodejs-cli.
@@ -2633,17 +2743,17 @@ async function jslint_cli({
             process.execArgv.indexOf("--eval") === -1 &&
             process.execArgv.indexOf("-e") === -1 &&
             (
-                (
-                    /[\/|\\]jslint(?:\.[cm]?js)?$/m
-                ).test(process_argv[1]) ||
-                mode_cli
-            ) &&
+                /[\/|\\]jslint(?:\.[cm]?js)?$/im
+            ).test(process_argv[1]) &&
+
+// PR-xxx - Bugfix - Lint when run through a symlinked path, not exit 0 unseen.
+// A path that does not exist, as in 'node jslint', matches nothing.
+
             (
-                moduleUrl.fileURLToPath(import_meta_url) ===
-                modulePath.resolve(process_argv[1])
+                await realpath(moduleUrl.fileURLToPath(import_meta_url)) ===
+                await realpath(process_argv[1])
             )
-        ) &&
-        !mode_cli
+        )
     ) {
         return exit_code;
     }
@@ -2652,6 +2762,7 @@ async function jslint_cli({
 
     command = String(process_argv[2]).split("=");
     command[1] = command.slice(1).join("=");
+    file_list = process_argv.slice(2);
 
     switch (command[0]) {
 
@@ -2667,7 +2778,7 @@ async function jslint_cli({
 // PR-509 - Add command jslint_autofix.
 
     case "jslint_autofix":
-        file = command[1];
+        file_list[0] = command[1];
         mode_autofix = true;
         option = {
             ...option,
@@ -2678,15 +2789,15 @@ async function jslint_cli({
 // PR-363 - Add command jslint_report.
 
     case "jslint_report":
+        file_list.shift();
         mode_report = command[1];
-        process_argv = process_argv.slice(1);
         break;
 
 // COMMIT-b26d6df2 - Add command jslint_wrapper_vim.
 
     case "jslint_wrapper_vim":
+        file_list[0] = command[1];
         mode_wrapper_vim = true;
-        process_argv = process_argv.slice(1);
         break;
 
 // PR-364 - Add command v8_coverage_report.
@@ -2700,119 +2811,34 @@ async function jslint_cli({
         return;
     }
 
-// Normalize file relative to process.cwd().
+    file_list = (
+        file
+        ? [file]
+        : file_list.filter(Boolean)
+    );
 
-    process_argv.slice(2).some(function (arg) {
-        if (!arg.startsWith("-")) {
-            file = file || arg;
-            return true;
-        }
-    });
-    if (!file) {
-        return;
+// PR-xxx - Lint every file given, not only the first, one at a time, so
+// autofix never reads a file while an overlapping argument writes it.
+
+    for (const elem of file_list) {
+        result = await jslint_from_path(elem).catch(on_error);
     }
-    file = modulePath.resolve(file) + "/";
-    if (file.startsWith(process.cwd() + "/")) {
-        file = file.replace(process.cwd() + "/", "").slice(0, -1) || ".";
-    }
-    file = file.replace((
-        /\\/g
-    ), "/").replace((
-        /\/$/g
-    ), "");
-    if (source) {
-        data = source;
-    } else {
-
-// jslint_cli - jslint directory.
-
-        try {
-            data = await moduleFs.promises.readdir(file, "utf8");
-        } catch (ignore) {}
-        if (data) {
-            await Promise.all(data.map(async function (file2) {
-                let code;
-                let result_dir;
-                let time_start = Date.now();
-
-// PR-409 - Skip dotfile (e.g. .foo.js) when reading directory.
-
-                if ((/^\./).test(file2)) {
-                    return;
-                }
-                file2 = file + "/" + file2;
-                switch ((/\.\w+?$|$/m).exec(file2)[0]) {
-                case ".cjs":
-                case ".html":
-                case ".js":
-                case ".json":
-                case ".md":
-                case ".mjs":
-                case ".sh":
-                    break;
-                default:
-                    return;
-                }
-                try {
-                    code = await moduleFs.promises.readFile(file2, "utf8");
-                } catch (ignore) {
-                    return;
-                }
-                if (
-                    (/(?:\b|_)(?:lock|min|raw|rollup)(?:\b|_)/).test(file2) ||
-                    !(code && code.length < 1048576)
-                ) {
-                    return;
-                }
-                result_dir = jslint_from_file({
-                    code,
-                    file: file2,
-                    option
-                });
-                if (mode_autofix && result_dir.autofixed !== undefined) {
-                    await fsWriteFileWithParents(file2, result_dir.autofixed);
-                }
-                console_error(
-                    "jslint - " + (Date.now() - time_start) + "ms - " + file2
-                );
-            }));
-            process_exit(exit_code);
-            return exit_code;
-        }
-
-// jslint_cli - jslint file.
-
-        try {
-            data = await moduleFs.promises.readFile(file, "utf8");
-        } catch (err) {
-            console_error(err);
-            exit_code = 1;
-            process_exit(exit_code);
-            return exit_code;
-        }
-    }
-    result = jslint_from_file({
-        code: data,
-        file,
-        option
-    });
-    if (mode_autofix && result.autofixed !== undefined) {
-        await fsWriteFileWithParents(file, result.autofixed);
-    }
-    if (mode_report) {
+    if (file_list.length === 0) {
+        on_error("jslint - no file linted");
+    } else if (mode_report !== undefined) {
 
 // A container-file - .html, .md, .sh - lints its embedded blocks one by one
-// and returns no single lint-result, so there is nothing to report on.
+// and returns no single lint-result, and neither does a directory.
 
-        if (result.warnings === undefined) {
-            console_error(`jslint_report - ${file} - not javascript file`);
-            exit_code = 1;
-            process_exit(exit_code);
-            return exit_code;
+        if (file_list.length === 1 && result?.warnings) {
+            result = jslint.jslint_report(result);
+            await fsWriteFileWithParents(
+                mode_report,
+                `<body class="JSLINT_ JSLINT_REPORT_">\n${result}</body>\n`
+            ).catch(on_error);
+        } else {
+            on_error("jslint_report - requires exactly 1 javascript file");
         }
-        result = jslint.jslint_report(result);
-        result = `<body class="JSLINT_ JSLINT_REPORT_">\n${result}</body>\n`;
-        await fsWriteFileWithParents(mode_report, result);
     }
     process_exit(exit_code);
     return exit_code;
