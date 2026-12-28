@@ -305,6 +305,8 @@ import moduleFs from "fs";
         --package="./.tmp/$(npm pack --pack-destination=.tmp --silent)" \
         -- jslint jslint_report=.tmp/npx.html jslint.mjs
     ls .tmp/npx.html
+    # test tarball has wrapper, for require() to load
+    tar -tf .tmp/*.tgz package/jslint_wrapper_cjs.cjs
 )}
 
 shCiJslintGlobalDictAllFetch() {(set -e

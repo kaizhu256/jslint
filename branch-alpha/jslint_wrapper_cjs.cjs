@@ -35,7 +35,7 @@ if (process.features.require_module) {
 
 // PR-xxx - Node older than v20.19 or v22.12 cannot require() jslint.mjs.
 // Compile it as commonjs, with line 1 commented out, for '#!' must be first.
-// Remove this branch, or this file, when node v22 is end-of-life.
+// Remove this branch, not this file, when node v22 is end-of-life.
 
     module._compile(
         "\"use strict\"; //" +
