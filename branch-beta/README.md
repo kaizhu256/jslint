@@ -34,6 +34,7 @@ Douglas Crockford <douglas@crockford.com>
 1. [Quickstart Install](#quickstart-install)
     - [To install, just download and save https://www.jslint.com/jslint.mjs to file:](#to-install-just-download-and-save-httpswwwjslintcomjslintmjs-to-file)
     - [To run `jslint.mjs` in shell:](#to-run-jslintmjs-in-shell)
+    - [To run `jslint.mjs` with npx, without installing:](#to-run-jslintmjs-with-npx-without-installing)
     - [To import `jslint.mjs` in ES Module environment:](#to-import-jslintmjs-in-es-module-environment)
     - [To import `jslint.mjs` in CommonJS environment:](#to-import-jslintmjs-in-commonjs-environment)
     - [To JSLint entire directory in shell:](#to-jslint-entire-directory-in-shell)
@@ -117,6 +118,15 @@ node jslint.mjs hello.js
 
 <br><br>
 
+### To run `jslint.mjs` with npx, without installing:
+```shell
+npx @kaizhu256/jslint hello.js
+```
+- `npx jslint` is a different package, by another author.
+
+
+<br><br>
+
 ### To import `jslint.mjs` in ES Module environment:
 ```shell <!-- shRunWithScreenshotTxt .artifact/screenshot_js_import_esm.svg -->
 #!/bin/sh
@@ -186,6 +196,11 @@ node --eval '
 - shell output
 
 ![screenshot](https://kaizhu256.github.io/jslint/branch-beta/.artifact/screenshot_js_import_cjs.svg)
+
+- with npm-package `@kaizhu256/jslint`, synchronously:
+```javascript
+jslint = require("@kaizhu256/jslint");
+```
 
 
 <br><br>

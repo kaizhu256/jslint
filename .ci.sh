@@ -300,6 +300,13 @@ import moduleFs from "fs";
     fi
     # run test with coverage-report
     npm run test
+    # test npx, from a packed tarball. The report proves it linted.
+    npm exec --yes \
+        --package="./.tmp/$(npm pack --pack-destination=.tmp --silent)" \
+        -- jslint jslint_report=.tmp/npx.html jslint.mjs
+    ls .tmp/npx.html
+    # test tarball has wrapper, for require() to load
+    tar -tf .tmp/*.tgz package/jslint_wrapper_cjs.cjs
 )}
 
 shCiJslintGlobalDictAllFetch() {(set -e

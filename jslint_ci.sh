@@ -551,14 +551,8 @@ import moduleFs from "fs";
             exit 1
         fi
     done
-    JSLINT_BETA=1 node jslint.mjs .
-    for FILE in .ci.sh .ci2.sh
-    do
-        if [ -f "$FILE" ]
-        then
-            JSLINT_BETA=1 node jslint.mjs "$FILE"
-        fi
-    done
+    # shellcheck disable=SC2086
+    JSLINT_BETA=1 node jslint.mjs . $FILE_LIST
     if (command -v shCiLintCustom >/dev/null)
     then
         shCiLintCustom

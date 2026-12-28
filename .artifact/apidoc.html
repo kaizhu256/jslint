@@ -821,7 +821,7 @@ ${name}
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
-    command[1] = command.slice(1).join("=");
+    file_list = process_argv.slice(2);
 
     switch (command[0]) {
 
@@ -873,8 +873,8 @@ ${name}
 // This function will run jslint from nodejs-cli.
 
 </span>    let command;
-    let data;
     let exit_code = 0;
+    let file_list;
     let mode_autofix;
     let mode_report;
     let mode_wrapper_vim;
@@ -929,7 +929,7 @@ ${name}
             }
             return (
                 match0.slice(
-          ...
+     ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -1007,31 +1007,31 @@ await Promise.all(fixtureList.map(async function ([
         warn_at,
         warning_list
     } = state;
-    const mode_digits_numeric_separator = 1;
-    const mode_digits_regexp_quantifier = 2;
-    const mode_digits_unicode_escape = 3;
     const opener_stack = [];    // Stack of opener tokens: (, [, {, ${.
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
-    let from_mega;              // The starting column of megastring.
     let line = 0;               // The line number of the next character.
     let line_disable;           // The starting line of "/*jslint-disable*/".
-    let line_mega;              // The starting line of megastring.
     let line_source = "";       // The remaining line source string.
     let line_whole = "";        // The whole line source string.
     let mode_directive = true;  // true if directives are still allowed.
-    let mode_mega = false;      // true if currently parsing a megastring
-                                // ... literal.
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
+    let token_mega;             // The innermost open megastring, if any.
     let token_prv = token_global;       // The previous token including
                                         // ... comments.
     let token_prv_expr = token_global;  // The previous token excluding
-                                        // ... comments....
+                                        // ... comments.
+
+// Most tokens, including the identifiers, operators, and punctuators, can be
+// found with a regular expression. Regular expressions cannot correctly match
+// regular expression literals, so we will match those the hard way. String
+// literals and number literals can be matched by regular expressions, but they
+// ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

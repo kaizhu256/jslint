@@ -8,8 +8,8 @@
     "counter": 4,
     "description": "JSLint, The JavaScript Code Quality and Coverage Tool",
     "exports": {
-        "default": "./jslint_wrapper_cjs.cjs",
-        "import": "./jslint.mjs"
+        "import": "./jslint.mjs",
+        "require": "./jslint_wrapper_cjs.cjs"
     },
     "fileCount": 33,
     "keywords": [

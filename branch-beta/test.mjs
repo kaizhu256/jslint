@@ -1,9 +1,9 @@
 /*jslint beta, node*/
 import jslint from "./jslint.mjs";
-import jslintCjs from "./jslint_wrapper_cjs.cjs";
 import moduleChildProcess from "child_process";
 import moduleFs from "fs";
 import modulePath from "path";
+import moduleUrl from "url";
 import moduleVm from "vm";
 
 let {
@@ -1125,31 +1125,6 @@ jstestDescribe((
         });
     });
     jstestIt((
-        "test cli-cjs-lint-file handling-behavior"
-    ), async function () {
-
-// Through the cjs wrapper, <jslint_cli> must lint, not resolve 0 unseen: in
-// its old new-context sandbox there was no process, so the cli returned early.
-
-        await fsWriteFileWithParents(
-            ".tmp/cli_cjs_lint_file/aa.js",
-            "let aa = 1;\n"
-        );
-        assertJsonEqual(
-            await jslintCjs.jslint_cli({
-                console_error: noop,
-                mode_cli: true,
-                process_argv: [
-                    "node",
-                    "jslint.mjs",
-                    ".tmp/cli_cjs_lint_file/aa.js"
-                ],
-                process_exit: processExit1
-            }),
-            1
-        );
-    });
-    jstestIt((
         "test cli-embedded-line-offset handling-behavior"
     ), async function () {
 
@@ -1195,16 +1170,10 @@ jstestDescribe((
     });
     jstestIt((
         "test cli-file-kinds handling-behavior"
-    ), async function () {
-        await moduleFs.promises.mkdir(
-            ".tmp/invalid_file/invalid_file.js",
-            {recursive: true}
-        );
+    ), function () {
         [
             ".",                // test dir handling-behavior
-            ".tmp/invalid_file",// test invalid-file handling-behavior
-            "jslint.mjs",       // test file handling-behavior
-            undefined           // test file-undefined handling-behavior
+            "jslint.mjs"        // test file handling-behavior
         ].forEach(function (file) {
             jslint.jslint_cli({
                 file,
@@ -1215,6 +1184,250 @@ jstestDescribe((
                 process_exit: processExit0
             });
         });
+    });
+    jstestIt((
+        "test cli-file-list handling-behavior"
+    ), async function () {
+        const bad = ".tmp/cli_file_list/bad.mjs";
+        const clean = ".tmp/cli_file_list/clean.mjs";
+        const cwd = process.cwd();
+        const dir = ".tmp/cli_file_list/";
+        const ext_list = ["cjs", "html", "js", "json", "md", "mjs", "sh"];
+        const file_list = [];
+        const missing = "Error: ENOENT: no such file or directory";
+        const none = "jslint - no file linted";
+        const refused = "jslint_report - requires exactly 1 javascript file";
+        const report = "jslint_report=.tmp/cli_file_list/r.html";
+
+        async function cli(exit_code, stderr_expected, ...argv) {
+            const exit_list = [];
+            const stderr_list = [];
+            assertJsonEqual(
+                await jslint.jslint_cli({
+                    console_error: function (msg) {
+
+// Keep only the first line of a message, without color, path and time.
+
+                        stderr_list.push(
+                            String(msg)
+                                .split("\n")[0]
+                                .replace((/\u001b\[\d+m/g), "")
+                                .replace((/\d+ms/), "0ms")
+                                .replace((/E(?:ACCES|PERM): .*/), "EPERM")
+                                .replace((/, open '.*/), "")
+                        );
+                    },
+                    mode_cli: true,
+                    process_argv: ["node", "jslint.mjs", ...argv],
+                    process_exit: function (code) {
+                        exit_list.push(code);
+                    }
+                }),
+                exit_code
+            );
+            assertJsonEqual(exit_list, [exit_code]);
+            assertJsonEqual(stderr_list, stderr_expected);
+        }
+        await fsWriteFileWithParents(bad, "String()\n");
+        await fsWriteFileWithParents(clean, "String();\n");
+        await fsWriteFileWithParents(dir + "sub/bad.mjs", "String()\n");
+        await moduleFs.promises.mkdir(dir + "empty/empty.js", {
+            recursive: true
+        });
+
+// Every file is linted, in the order given, and any bad one exits 1.
+
+        await cli(0, [], clean, clean);
+        await cli(1, ["jslint " + bad], clean, bad);
+        await cli(1, ["jslint " + bad], bad, clean);
+
+// A directory's listing must not leak into the argument after it.
+
+        await cli(1, [
+            `jslint ${dir}sub/bad.mjs`,
+            `jslint - 0ms - ${dir}sub/bad.mjs`,
+            "jslint " + bad
+        ], dir + "sub", clean, bad);
+
+// A missing file, which any '-' word is too, does not stop the next one.
+
+        await cli(1, [
+            missing,
+            "jslint " + bad
+        ], dir + "missing.mjs", bad);
+        await cli(1, [missing], "-");
+        await cli(1, [missing], "--help", clean);
+
+// A directory skips a file by its own name, never by a parent's, as in 'raw/'.
+
+        await Promise.all([
+            ".dot.js",
+            "aa.js.bak",
+            "aa.lock.js",
+            "aa.min.js",
+            "aa.raw.js",
+            "aa.rollup.js",
+            "bad.js",
+            "empty.js",
+            "large.js"
+        ].map(function (name) {
+            return fsWriteFileWithParents(dir + "raw/" + name, (
+                name === "empty.js"
+                ? ""
+                : name === "large.js"
+                ? "String()\n".repeat(0x20000)
+                : "String()\n"
+            ));
+        }));
+        await cli(1, [`jslint ${dir}raw/large.js`], dir + "raw/large.js");
+        await moduleFs.promises.unlink(dir + "raw/link.js").catch(noop);
+        await moduleFs.promises.symlink(
+            modulePath.resolve(dir + "sub"),
+            dir + "raw/link.js",
+            "junction"
+        );
+        await cli(1, [
+            `jslint ${dir}raw/bad.js`,
+            `jslint - 0ms - ${dir}raw/bad.js`
+        ], dir + "raw");
+
+// It lints each known extension.
+
+        await Promise.all(ext_list.map(function (ext) {
+            return fsWriteFileWithParents(
+                `${dir}${ext}/aa.${ext}`,
+                "String();\n"
+            );
+        }));
+        await cli(0, ext_list.map(function (ext) {
+            return `jslint - 0ms - ${dir}${ext}/aa.${ext}`;
+        }), ...ext_list.map(function (ext) {
+            return dir + ext;
+        }));
+
+// It reports a file it cannot read, here a dangling symlink.
+
+        await moduleFs.promises.mkdir(dir + "dangling", {recursive: true});
+        await moduleFs.promises.unlink(dir + "dangling/aa.js").catch(noop);
+        await moduleFs.promises.symlink(
+            modulePath.resolve(dir + "missing"),
+            dir + "dangling/aa.js",
+            "junction"
+        );
+        await cli(1, [
+            missing,
+            none + " in " + dir + "dangling"
+        ], dir + "dangling", clean);
+
+// Linting nothing is an error, not a silent pass.
+
+        await cli(1, [none]);
+        await cli(1, [none], "");
+        await cli(1, [
+            `jslint - 0ms - ${dir}js/aa.js`,
+            none + " in " + dir + "empty"
+        ], dir + "js", dir + "empty");
+        await cli(1, [none], "jslint_autofix");
+
+// Vim format, unchanged by a second file.
+
+        await cli(1, [
+            bad + ":0:1:8:Expected ';' after ')'."
+        ], "jslint_wrapper_vim", clean, bad);
+        await cli(1, [
+            bad + ":0:1:8:Expected ';' after ')'."
+        ], "jslint_wrapper_vim=" + bad);
+
+// A report needs exactly 1 javascript file.
+
+        await cli(1, [refused], report, clean, clean);
+        await cli(1, [
+            `jslint ${dir}sub/bad.mjs`,
+            `jslint - 0ms - ${dir}sub/bad.mjs`,
+            refused
+        ], report, dir + "sub");
+        await cli(1, [none], report);
+        await cli(1, [missing], "jslint_report", clean);
+        await assertErrorThrownAsync(function () {
+            return moduleFs.promises.stat(dir + "r.html");
+        }, "ENOENT");
+
+// Autofix repairs every file, named with or without '='.
+
+        await fsWriteFileWithParents(dir + "aa.mjs", "String( 0);\n");
+        await fsWriteFileWithParents(dir + "bb.mjs", "String( 0);\n");
+        await cli(0, [], "jslint_autofix=" + dir + "aa.mjs", dir + "bb.mjs");
+        await fsWriteFileWithParents(dir + "cc.mjs", "String( 0);\n");
+        await cli(0, [], "jslint_autofix", dir + "cc.mjs");
+
+// The first argument is finished before the second is started.
+
+        await fsWriteFileWithParents(dir + "fix/aa.mjs", "String( 0);\n");
+        await cli(1, [
+            `jslint - 0ms - ${dir}fix/aa.mjs`,
+            "jslint " + bad
+        ], "jslint_autofix=" + dir + "fix", bad);
+        assertJsonEqual(
+            await Promise.all(["aa", "bb", "cc"].map(function (name) {
+                return moduleFs.promises.readFile(
+                    dir + name + ".mjs",
+                    "utf8"
+                );
+            })),
+            ["String(0);\n", "String(0);\n", "String(0);\n"]
+        );
+
+// A failed write, like a missing file, does not stop the next one.
+
+        await fsWriteFileWithParents(dir + "ro/aa.mjs", "String( 0);\n");
+        await moduleFs.promises.chmod(dir + "ro/aa.mjs", 0o444);
+        await cli(1, ["Error: EPERM"], "jslint_autofix=" + dir + "ro/aa.mjs");
+        await cli(1, [
+            "Error: EPERM",
+            "jslint " + bad
+        ], "jslint_autofix=" + dir + "ro/aa.mjs", bad);
+        await cli(1, [
+            "Error: EPERM",
+            `jslint - 0ms - ${dir}ro/aa.mjs`,
+            "jslint " + bad
+        ], "jslint_autofix=" + dir + "ro", bad);
+        await moduleFs.promises.chmod(dir + "ro/aa.mjs", 0o644);
+
+// Parameter <file> replaces argv, and <mode_cli> needs no real import-url.
+
+        assertJsonEqual(
+            await jslint.jslint_cli({
+                file: clean,
+                import_meta_url: "https://example.com/jslint.mjs",
+                mode_cli: true,
+                process_argv: ["node", "jslint.mjs", bad],
+                process_exit: processExit0
+            }),
+            0
+        );
+
+// The current directory prints as '.', and a path outside it in full, even if
+// named alike. A '\' is a separator only in windows. Parameter <source> keeps
+// it from linting any of them.
+
+        for (const file of [cwd, cwd + "2", "aa\\bb.mjs"]) {
+            await jslint.jslint_cli({
+                console_error: function (msg) {
+                    file_list.push(msg.split("\n")[0]);
+                },
+                file,
+                mode_cli: true,
+                process_argv: ["node", "jslint.mjs"],
+                process_exit: processExit1,
+                source: "String()\n"
+            });
+        }
+        assertJsonEqual(file_list, [
+            ".", cwd + "2", "aa\\bb.mjs"
+        ].map(function (file) {
+            file = file.replaceAll(modulePath.sep, "/");
+            return `\u001b[1mjslint ${file}\u001b[22m`;
+        }));
     });
     jstestIt((
         "test cli-jslint-wrapper-vim handling-behavior"
@@ -1358,6 +1571,66 @@ jstestDescribe((
             process_exit: processExit1,
             source: "(aa)=>aa; function aa([aa]){}"
         });
+    });
+    jstestIt((
+        "test cli-symlink handling-behavior"
+    ), async function () {
+        const dir = ".tmp/cli_symlink/";
+        async function cli([file, import_file]) {
+            const stderr_list = [];
+            await jslint.jslint_cli({
+                console_error: function (msg) {
+                    stderr_list.push(msg);
+                },
+                import_meta_url: moduleUrl.pathToFileURL(
+                    dir + import_file
+                ).href,
+                process_argv: ["node", dir + file],
+                process_exit: processExit1
+            });
+            return stderr_list;
+        }
+
+// Npx starts jslint.mjs by its shebang, through a symlink in linux.
+
+        assertOrThrow(sourceJslintMjs.startsWith("#!/usr/bin/env node\n"));
+        await fsWriteFileWithParents(dir + "real/jslint.mjs", "");
+        await fsWriteFileWithParents(dir + "real/jslint", "");
+        await fsWriteFileWithParents(dir + "real/jslint.cjs", "");
+        await fsWriteFileWithParents(dir + "real/jslint.js", "");
+        await fsWriteFileWithParents(dir + "upper/JSLINT.mjs", "");
+        await moduleFs.promises.unlink(dir + "link").catch(noop);
+        await moduleFs.promises.symlink(
+            modulePath.resolve(dir + "real"),
+            dir + "link",
+            "junction"
+        );
+        assertJsonEqual(
+            await Promise.all([
+                ["link/jslint", "real/jslint"],
+                ["link/jslint.cjs", "real/jslint.cjs"],
+                ["link/jslint.js", "real/jslint.js"],
+                ["link/jslint.mjs", "real/jslint.mjs"],
+                ["real/jslint.mjs", "link/jslint.mjs"],
+                ["upper/JSLINT.mjs", "upper/JSLINT.mjs"],
+                ["missing/jslint.mjs", "missing/jslint.mjs"],
+                ["missing/jslint.mjs", "missing2/jslint.mjs"],
+                ["real/jslint.mjs", "missing/jslint.mjs"],
+                ["real/my_jslint.mjs", "real/my_jslint.mjs"]
+            ].map(cli)),
+            [
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                ["jslint - no file linted"],
+                [],
+                [],
+                []
+            ]
+        );
     });
     jstestIt((
         "test cli-syntax-error handling-behavior"
@@ -1887,6 +2160,9 @@ aa();
                 "String(\"\\u{10FFFF}\");",
                 "String(String.raw`\\u{110000}${0}\\u0`);",
                 "String([].at());",
+                "String(`${String({aa: {}})}{}${0}`);",
+                "String(`${[].map(function () {\n    return `0`;\n})}${1}`);",
+                "String(`${[].map(function () {\n    return {};\n})}`);",
                 "String(`\\u{000041}`);",
                 "String(`\\u{10FFFF}`);"
             ],
@@ -2055,11 +2331,31 @@ String({get [String]() {
             regexp: [
                 `RegExp.escape("");`,
                 `String(/(?!.)(?:.)(?=.)/);`,
+                `String(/(?-i:.)/);`,
+                `String(/(?i:.)(?i:.)/);`,
                 `String(/(?im-s:.)/);`,
+
+// PR-xxx - Bugfix - Do not ask for flag 'm', which changes what this matches.
+
+                `String(/(^|,)aa|^bb$|cc$/);`,
+                `String(/.*?.+?/);`,
                 `String(/./dgimsuy);`,
                 `String(/./dgimsvy);`,
                 `String(/[\\--\\-]/);`,
-                `function aa() {\n    return /./;\n}\naa();`
+                `String(/[\\D\\W]/);`,
+
+// PR-xxx - Bugfix - Allow ES2018-feature property-escape '\p{...}'.
+
+                `String(/[\\p{L}]\\P{L}/v);`,
+                `String(/[\`]\`/);`,
+                `String(/\\B\\D\\:\\!\\|\\k/);`,
+                `String(/\\\\p{2}/);`,
+                `String(/\\d\\p{L}/u);`,
+                `String(/\\p{Script=Greek}[\\P{L}]/u);`,
+                `String(/\\u0041_[\\u0041_]/);`,
+                `String(/\\uABCD/);`,
+                `function aa() {\n    return /./;\n}\naa();`,
+                `let aa = /./;\naa = [/./];\naa();`
             ],
             scope: [
                 "(function aa(bb = aa) {\n    aa(bb);\n}());",
@@ -2208,22 +2504,15 @@ aa();
                     elemPrv, source
                 ], undefined, 4));
                 elemPrv = source;
-                [
-                    jslint.jslint,
-                    jslintCjs.jslint
-                ].forEach(function (jslint) {
-                    warnings = jslint(source, {
-                        beta: true
-                    }).warnings;
-                    assertOrThrow(
-                        warnings.length === 0,
-                        `\n\n${source}\n\n${JSON.stringify(
-                            warnings,
-                            undefined,
-                            4
-                        )}`
-                    );
-                });
+                warnings = jslint.jslint(source, {beta: true}).warnings;
+                assertOrThrow(
+                    warnings.length === 0,
+                    `\n\n${source}\n\n${JSON.stringify(
+                        warnings,
+                        undefined,
+                        4
+                    )}`
+                );
             });
         });
     });
@@ -2326,6 +2615,7 @@ function aa() {
                     : 0
                 );
                 let source = sample.trim();
+                let warnings;
                 // Assert list is sorted.
                 assertOrThrow(
                     elemPrv < elemNow,
@@ -2337,33 +2627,30 @@ function aa() {
                 );
                 elemPrv = elemNow;
                 option_dict.beta = true;
-                for (const lint of [jslint.jslint, jslintCjs.jslint]) {
-                    // test jslint's option handling-behavior
-                    let warnings;
-                    warnings = lint(
-                        source,
-                        option_dict
-                    ).warnings;
-                    assertOrThrow(
-                        warnings.length === warningsLength,
-                        JSON.stringify([source, warnings], undefined, 4)
-                    );
-                    // test jslint's directive handling-behavior
-                    source = (
-                        "/*jslint " +
-                        JSON
-                            .stringify(option_dict)
-                            .slice(1, -1)
-                            .replace((/"/g), "") +
-                        "*/\n" +
-                        source.replace((/^#!/), "//")
-                    );
-                    warnings = lint(source).warnings;
-                    assertOrThrow(
-                        warnings.length === warningsLength,
-                        JSON.stringify([source, warnings], undefined, 4)
-                    );
-                }
+                // test jslint's option handling-behavior
+                warnings = jslint.jslint(
+                    source,
+                    option_dict
+                ).warnings;
+                assertOrThrow(
+                    warnings.length === warningsLength,
+                    JSON.stringify([source, warnings], undefined, 4)
+                );
+                // test jslint's directive handling-behavior
+                source = (
+                    "/*jslint " +
+                    JSON
+                        .stringify(option_dict)
+                        .slice(1, -1)
+                        .replace((/"/g), "") +
+                    "*/\n" +
+                    source.replace((/^#!/), "//")
+                );
+                warnings = jslint.jslint(source).warnings;
+                assertOrThrow(
+                    warnings.length === warningsLength,
+                    JSON.stringify([source, warnings], undefined, 4)
+                );
             }
         });
     }
@@ -2884,6 +3171,22 @@ ff();
         });
     });
     jstestIt((
+        "test regexp-token handling-behavior"
+    ), function () {
+
+// This function will test a regexp-token's text and flags match javascript's.
+
+        [
+            /./,
+            /[\/]\//dgimsuy,
+            /\u0041{2}|\p{L}/v
+        ].forEach(function (rgx) {
+            const {flag, value} = jslint.jslint(`${rgx};`).tokens[0];
+            assertOrThrow(value === rgx.source, value);
+            assertOrThrow(flag === rgx.flags, flag);
+        });
+    });
+    jstestIt((
         "test warning-test-cause handling-behavior"
     ), async function () {
 
@@ -3341,6 +3644,51 @@ process.stdout.write(JSON.stringify(resultList));
                 );
             }), []);
         });
+    });
+});
+
+jstestDescribe((
+    "test jslint_wrapper_cjs handling-behavior"
+), function () {
+    jstestIt((
+        "test jslint_wrapper_cjs require handling-behavior"
+    ), async function () {
+
+// Node that can require() an es-module shares one jslint with import().
+// Older node, like this flag, compiles its own. A script named jslint.cjs also
+// has <jslint_cli> check its own file url. Import jslint.mjs last: the
+// coverage-report keeps a file's last script, and the compiled one differs.
+
+        await fsWriteFileWithParents(".tmp/wrapper_cjs/jslint.cjs", `
+const cjs = require("@jslint-org/jslint");
+import("@jslint-org/jslint").then(async function (esm) {
+    console.log(JSON.stringify([
+        cjs === esm.default,
+        await cjs.jslint_cli({
+            console_error: String,
+            file: "aa.js",
+            mode_cli: true,
+            process_exit: String,
+            source: "String()"
+        })
+    ]));
+});
+        `);
+        await Promise.all([
+            [], ["--no-experimental-require-module"]
+        ].map(async function (argv) {
+            assertJsonEqual(
+                await new Promise(function (resolve) {
+                    moduleChildProcess.execFile(process.execPath, [
+                        ...argv,
+                        ".tmp/wrapper_cjs/jslint.cjs"
+                    ], {timeout: 10000}, function (err, stdout, stderr) {
+                        resolve([err, stdout.trim(), stderr]);
+                    });
+                }),
+                [null, JSON.stringify([argv.length === 0, 1]), ""]
+            );
+        }));
     });
 });
 
@@ -4347,7 +4695,7 @@ jstestDescribe((
                 "--exclude=aa.js",
                 "--include-node-modules=1",
                 "--include=jslint.mjs",
-                "node", "jslint.mjs"
+                "node", "jslint.mjs", "package.json"
             ]
         });
     });
