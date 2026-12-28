@@ -759,7 +759,7 @@ const jslint_rgx_token = new RegExp(
     "^(" +
     "(\\s+)" +
     "|([a-zA-Z_$][a-zA-Z0-9_$]*)" +
-    "|[(){}\\[\\],:;'\"~\\`]" +
+    "|[(){}\\[\\],:;'\"~\\`#]" +
     "|\\?\\?=" +
 
 // PR-xxx - Bugfix - Lex 'aa?.5:0' as a ternary, not as optional-chaining.
@@ -4027,8 +4027,8 @@ function jslint_phase2_lex(state) {
             if (!match) {
 
 // test_cause:
-// ["#", "lex_token", "unexpected_char_a", "#", 1]
-// ["aa=#0", "lex_token", "unexpected_char_a", "#", 4]
+// ["@", "lex_token", "unexpected_char_a", "@", 1]
+// ["aa=@0", "lex_token", "unexpected_char_a", "@", 4]
 
                 return stop_at(
                     "unexpected_char_a",
@@ -8592,7 +8592,6 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // [";{aa}=0", "stmt_lbrace", "naked_block", "{", 2]
 // [";{}", "stmt_lbrace", "naked_block", "{", 2]
-// ["class aa{}", "stmt_lbrace", "naked_block", "{", 9]
 
         warn("naked_block", token_now);
         return block("naked");
@@ -8952,6 +8951,19 @@ function jslint_phase3_parse(state) {
         return the_try;
     }
 
+    function stmt_unexpected() {
+
+// PR-xxx - Stop at 'class', like 'with', instead of warning about each part.
+
+// test_cause:
+// [" with", "stmt_unexpected", "unexpected_a", "with", 2]
+// ["aa=class{}", "stmt_unexpected", "unexpected_a", "class", 4]
+// ["class aa{#aa}", "stmt_unexpected", "unexpected_a", "class", 1]
+// ["with", "stmt_unexpected", "unexpected_a", "with", 1]
+
+        return stop("unexpected_a", token_now);
+    }
+
     function stmt_var() {
         const for_init = token_now.for_init;
         const readonly = token_now.id === "const";
@@ -9121,15 +9133,6 @@ function jslint_phase3_parse(state) {
         }
         scope_function.loop -= 1;
         return the_while;
-    }
-
-    function stmt_with() {
-
-// test_cause:
-// [" with", "stmt_with", "unexpected_a", "with", 2]
-// ["with", "stmt_with", "unexpected_a", "with", 1]
-
-        return stop("unexpected_a", token_now);
     }
 
     function survey(name) {
@@ -9320,6 +9323,7 @@ function jslint_phase3_parse(state) {
     prefix("`", prefix_tick);
     prefix("async", prefix_async);
     prefix("await", prefix_await);
+    prefix("class", stmt_unexpected);
     prefix("function", prefix_function);
     prefix("new", prefix_new);
     prefix("typeof");
@@ -9347,7 +9351,7 @@ function jslint_phase3_parse(state) {
     stmt("try", stmt_try);
     stmt("var", stmt_var);
     stmt("while", stmt_while);
-    stmt("with", stmt_with);
+    stmt("with", stmt_unexpected);
     stmt("{", stmt_lbrace);
     symbol(")");
     symbol("*/");
@@ -9357,7 +9361,6 @@ function jslint_phase3_parse(state) {
     symbol("]");
     symbol("case");
     symbol("catch");
-    symbol("class");
     symbol("default");
     symbol("else");
     symbol("enum");
@@ -9620,7 +9623,6 @@ function jslint_phase4_walk(state) {
 // [";[async]=0", "name_lookup", "undeclared_a", "async", 3]
 // ["aa", "name_lookup", "undeclared_a", "aa", 1]
 // ["async.aa()", "name_lookup", "undeclared_a", "async", 1]
-// ["class aa{}", "name_lookup", "undeclared_a", "aa", 7]
 // ["for([,aa]of 0){}", "name_lookup", "undeclared_a", "aa", 7]
 // ["for([aa]()of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["for([aa]?.bb of 0){}", "name_lookup", "undeclared_a", "aa", 6]

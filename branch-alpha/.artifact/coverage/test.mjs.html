@@ -3411,39 +3411,39 @@ body {
 <pre><span class="lineno"><a href="#line_3246" id="line_3246"> 3246.</a></span><span class="count                ">    905</span><span>// raisers, whose first is the line that raised it. An anonymous function's</span></pre>
 <pre><span class="lineno"><a href="#line_3247" id="line_3247"> 3247.</a></span><span class="count                ">    905</span><span>// frame has no name.</span></pre>
 <pre><span class="lineno"><a href="#line_3248" id="line_3248"> 3248.</a></span><span class="count                ">    905</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_3249" id="line_3249"> 3249.</a></span><span class="count                ">   2420</span><span>            const warningsRaised = warnings.map(function (warning) {</span></pre>
-<pre><span class="lineno"><a href="#line_3250" id="line_3250"> 3250.</a></span><span class="count                ">   2420</span><span>                const frameList = Array.from(</span></pre>
-<pre><span class="lineno"><a href="#line_3251" id="line_3251"> 3251.</a></span><span class="count                ">   2420</span><span>                    String(warning.stack_trace).matchAll(rgxFrame),</span></pre>
-<pre><span class="lineno"><a href="#line_3252" id="line_3252"> 3252.</a></span><span class="count                ">  25610</span><span>                    function ([ignore, name, line]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3253" id="line_3253"> 3253.</a></span><span class="count                ">  25610</span><span>                        return [name, Number(line)];</span></pre>
-<pre><span class="lineno"><a href="#line_3254" id="line_3254"> 3254.</a></span><span class="count                ">  25610</span><span>                    }</span></pre>
-<pre><span class="lineno"><a href="#line_3255" id="line_3255"> 3255.</a></span><span class="count                ">   2420</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3256" id="line_3256"> 3256.</a></span><span class="count                ">   2420</span><span>                return {</span></pre>
-<pre><span class="lineno"><a href="#line_3257" id="line_3257"> 3257.</a></span><span class="count                ">  25610</span><span>                    aboveList: frameList.filter(function ([name]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3258" id="line_3258"> 3258.</a></span><span class="count                ">  25610</span><span>                        return !raiserList.includes(name);</span></pre>
-<pre><span class="lineno"><a href="#line_3259" id="line_3259"> 3259.</a></span><span class="count                ">  25610</span><span>                    }),</span></pre>
-<pre><span class="lineno"><a href="#line_3260" id="line_3260"> 3260.</a></span><span class="count                ">   2420</span><span>                    frameList,</span></pre>
-<pre><span class="lineno"><a href="#line_3261" id="line_3261"> 3261.</a></span><span class="count                ">   2420</span><span>                    warning</span></pre>
-<pre><span class="lineno"><a href="#line_3262" id="line_3262"> 3262.</a></span><span class="count                ">   2420</span><span>                };</span></pre>
-<pre><span class="lineno"><a href="#line_3263" id="line_3263"> 3263.</a></span><span class="count                ">   2420</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_3249" id="line_3249"> 3249.</a></span><span class="count                ">   2412</span><span>            const warningsRaised = warnings.map(function (warning) {</span></pre>
+<pre><span class="lineno"><a href="#line_3250" id="line_3250"> 3250.</a></span><span class="count                ">   2412</span><span>                const frameList = Array.from(</span></pre>
+<pre><span class="lineno"><a href="#line_3251" id="line_3251"> 3251.</a></span><span class="count                ">   2412</span><span>                    String(warning.stack_trace).matchAll(rgxFrame),</span></pre>
+<pre><span class="lineno"><a href="#line_3252" id="line_3252"> 3252.</a></span><span class="count                ">  25542</span><span>                    function ([ignore, name, line]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3253" id="line_3253"> 3253.</a></span><span class="count                ">  25542</span><span>                        return [name, Number(line)];</span></pre>
+<pre><span class="lineno"><a href="#line_3254" id="line_3254"> 3254.</a></span><span class="count                ">  25542</span><span>                    }</span></pre>
+<pre><span class="lineno"><a href="#line_3255" id="line_3255"> 3255.</a></span><span class="count                ">   2412</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3256" id="line_3256"> 3256.</a></span><span class="count                ">   2412</span><span>                return {</span></pre>
+<pre><span class="lineno"><a href="#line_3257" id="line_3257"> 3257.</a></span><span class="count                ">  25542</span><span>                    aboveList: frameList.filter(function ([name]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3258" id="line_3258"> 3258.</a></span><span class="count                ">  25542</span><span>                        return !raiserList.includes(name);</span></pre>
+<pre><span class="lineno"><a href="#line_3259" id="line_3259"> 3259.</a></span><span class="count                ">  25542</span><span>                    }),</span></pre>
+<pre><span class="lineno"><a href="#line_3260" id="line_3260"> 3260.</a></span><span class="count                ">   2412</span><span>                    frameList,</span></pre>
+<pre><span class="lineno"><a href="#line_3261" id="line_3261"> 3261.</a></span><span class="count                ">   2412</span><span>                    warning</span></pre>
+<pre><span class="lineno"><a href="#line_3262" id="line_3262"> 3262.</a></span><span class="count                ">   2412</span><span>                };</span></pre>
+<pre><span class="lineno"><a href="#line_3263" id="line_3263"> 3263.</a></span><span class="count                ">   2412</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_3264" id="line_3264"> 3264.</a></span><span class="count                ">    905</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3265" id="line_3265"> 3265.</a></span><span class="count                ">    905</span><span>// A second warning on one token is dropped, so check the warnings the user</span></pre>
 <pre><span class="lineno"><a href="#line_3266" id="line_3266"> 3266.</a></span><span class="count                ">    905</span><span>// sees, never the ones raised.</span></pre>
 <pre><span class="lineno"><a href="#line_3267" id="line_3267"> 3267.</a></span><span class="count                ">    905</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_3268" id="line_3268"> 3268.</a></span><span class="count                ">   2420</span><span>            const warningsShown = warningsRaised.filter(function ({warning}) {</span></pre>
-<pre><span class="lineno"><a href="#line_3269" id="line_3269"> 3269.</a></span><span class="count                ">   2420</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_3270" id="line_3270"> 3270.</a></span><span class="count                ">    734</span><span>                    warning.code === code &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3271" id="line_3271"> 3271.</a></span><span class="count                ">    734</span><span>                    String(warning.b || warning.a || "") === aa &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3268" id="line_3268"> 3268.</a></span><span class="count                ">   2412</span><span>            const warningsShown = warningsRaised.filter(function ({warning}) {</span></pre>
+<pre><span class="lineno"><a href="#line_3269" id="line_3269"> 3269.</a></span><span class="count                ">   2412</span><span>                return (</span></pre>
+<pre><span class="lineno"><a href="#line_3270" id="line_3270"> 3270.</a></span><span class="count                ">    733</span><span>                    warning.code === code &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3271" id="line_3271"> 3271.</a></span><span class="count                ">    733</span><span>                    String(warning.b || warning.a || "") === aa &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3272" id="line_3272"> 3272.</a></span><span class="count                ">    708</span><span>                    warning.column === column</span></pre>
-<pre><span class="lineno"><a href="#line_3273" id="line_3273"> 3273.</a></span><span class="count                ">   2420</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3274" id="line_3274"> 3274.</a></span><span class="count                ">   2420</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_3273" id="line_3273"> 3273.</a></span><span class="count                ">   2412</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3274" id="line_3274"> 3274.</a></span><span class="count                ">   2412</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_3275" id="line_3275"> 3275.</a></span><span class="count                ">    905</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3276" id="line_3276"> 3276.</a></span><span class="count                ">    905</span><span>// The shown warning raised through the code under the block.</span></pre>
 <pre><span class="lineno"><a href="#line_3277" id="line_3277"> 3277.</a></span><span class="count                ">    905</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3278" id="line_3278"> 3278.</a></span><span class="count                ">    699</span><span>            const warningsVia = warningsShown.filter(function ({frameList}) {</span></pre>
-<pre><span class="lineno"><a href="#line_3279" id="line_3279"> 3279.</a></span><span class="count                ">   2228</span><span>                return frameList.some(function ([ignore, at]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3280" id="line_3280"> 3280.</a></span><span class="count                ">   2228</span><span>                    return at === line;</span></pre>
-<pre><span class="lineno"><a href="#line_3281" id="line_3281"> 3281.</a></span><span class="count                ">   2228</span><span>                });</span></pre>
+<pre><span class="lineno"><a href="#line_3279" id="line_3279"> 3279.</a></span><span class="count                ">   2230</span><span>                return frameList.some(function ([ignore, at]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3280" id="line_3280"> 3280.</a></span><span class="count                ">   2230</span><span>                    return at === line;</span></pre>
+<pre><span class="lineno"><a href="#line_3281" id="line_3281"> 3281.</a></span><span class="count                ">   2230</span><span>                });</span></pre>
 <pre><span class="lineno"><a href="#line_3282" id="line_3282"> 3282.</a></span><span class="count                ">    699</span><span>            });</span></pre>
 <pre><span class="lineno"><a href="#line_3283" id="line_3283"> 3283.</a></span><span class="count                ">    905</span><span>            list.push({</span></pre>
 <pre><span class="lineno"><a href="#line_3284" id="line_3284"> 3284.</a></span><span class="count                ">    905</span><span>                anchor,</span></pre>
@@ -3458,9 +3458,9 @@ body {
 <pre><span class="lineno"><a href="#line_3293" id="line_3293"> 3293.</a></span><span class="count                ">    905</span><span>// it, so a coverage-check alone passes straight through one, and "0``" threw</span></pre>
 <pre><span class="lineno"><a href="#line_3294" id="line_3294"> 3294.</a></span><span class="count                ">    905</span><span>// in post_b_binary for years with its cause declared and green.</span></pre>
 <pre><span class="lineno"><a href="#line_3295" id="line_3295"> 3295.</a></span><span class="count                ">    905</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_3296" id="line_3296"> 3296.</a></span><span class="count                ">   2418</span><span>                codeless: warnings.some(function (warning) {</span></pre>
-<pre><span class="lineno"><a href="#line_3297" id="line_3297"> 3297.</a></span><span class="count                ">   2418</span><span>                    return warning.code === undefined;</span></pre>
-<pre><span class="lineno"><a href="#line_3298" id="line_3298"> 3298.</a></span><span class="count                ">   2418</span><span>                }),</span></pre>
+<pre><span class="lineno"><a href="#line_3296" id="line_3296"> 3296.</a></span><span class="count                ">   2410</span><span>                codeless: warnings.some(function (warning) {</span></pre>
+<pre><span class="lineno"><a href="#line_3297" id="line_3297"> 3297.</a></span><span class="count                ">   2410</span><span>                    return warning.code === undefined;</span></pre>
+<pre><span class="lineno"><a href="#line_3298" id="line_3298"> 3298.</a></span><span class="count                ">   2410</span><span>                }),</span></pre>
 <pre><span class="lineno"><a href="#line_3299" id="line_3299"> 3299.</a></span><span class="count                ">    905</span><span>                fn,</span></pre>
 <pre><span class="lineno"><a href="#line_3300" id="line_3300"> 3300.</a></span><span class="count                ">    905</span><span></span></pre>
 <pre><span class="lineno"><a href="#line_3301" id="line_3301"> 3301.</a></span><span class="count                ">    905</span><span>// A fixture has exactly 5 fields. Field 3 "(live)" marks a branch reached with</span></pre>
@@ -3815,16 +3815,16 @@ body {
 <pre><span class="lineno"><a href="#line_3650" id="line_3650"> 3650.</a></span><span class="count                ">      1</span><span>                /^ {4}function (?:stop|warn)(?:_at)?\([\S\s]*?\n {4}\}\n/gm</span></pre>
 <pre><span class="lineno"><a href="#line_3651" id="line_3651"> 3651.</a></span><span class="count                ">      4</span><span>            ), function (match0) {</span></pre>
 <pre><span class="lineno"><a href="#line_3652" id="line_3652"> 3652.</a></span><span class="count                ">      4</span><span>                return match0.replace(/[^\n]/g, "");</span></pre>
-<pre><span class="lineno"><a href="#line_3653" id="line_3653"> 3653.</a></span><span class="count                ">  14038</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
-<pre><span class="lineno"><a href="#line_3654" id="line_3654"> 3654.</a></span><span class="count                ">  14038</span><span>                return [ii + 1, text.trim()];</span></pre>
-<pre><span class="lineno"><a href="#line_3655" id="line_3655"> 3655.</a></span><span class="count                ">  14038</span><span>            }).filter(function ([line, text]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3656" id="line_3656"> 3656.</a></span><span class="count                ">  14038</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_3657" id="line_3657"> 3657.</a></span><span class="count                ">  11037</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3658" id="line_3658"> 3658.</a></span><span class="count                ">  11037</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3653" id="line_3653"> 3653.</a></span><span class="count                ">  14040</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
+<pre><span class="lineno"><a href="#line_3654" id="line_3654"> 3654.</a></span><span class="count                ">  14040</span><span>                return [ii + 1, text.trim()];</span></pre>
+<pre><span class="lineno"><a href="#line_3655" id="line_3655"> 3655.</a></span><span class="count                ">  14040</span><span>            }).filter(function ([line, text]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3656" id="line_3656"> 3656.</a></span><span class="count                ">  14040</span><span>                return (</span></pre>
+<pre><span class="lineno"><a href="#line_3657" id="line_3657"> 3657.</a></span><span class="count                ">  11038</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3658" id="line_3658"> 3658.</a></span><span class="count                ">  11038</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3659" id="line_3659"> 3659.</a></span><span class="count                ">    281</span><span>                    !text.includes("\"test_unknown_warning_code\"") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3660" id="line_3660"> 3660.</a></span><span class="count                ">    280</span><span>                    !raiseDict[line]</span></pre>
-<pre><span class="lineno"><a href="#line_3661" id="line_3661"> 3661.</a></span><span class="count                ">  14038</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3662" id="line_3662"> 3662.</a></span><span class="count                ">  14038</span><span>            }), []);</span></pre>
+<pre><span class="lineno"><a href="#line_3661" id="line_3661"> 3661.</a></span><span class="count                ">  14040</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3662" id="line_3662"> 3662.</a></span><span class="count                ">  14040</span><span>            }), []);</span></pre>
 <pre><span class="lineno"><a href="#line_3663" id="line_3663"> 3663.</a></span><span class="count                ">      1</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_3664" id="line_3664"> 3664.</a></span><span class="count                ">      1</span><span>    });</span></pre>
 <pre><span class="lineno"><a href="#line_3665" id="line_3665"> 3665.</a></span><span class="count                ">      1</span><span>});</span></pre>
