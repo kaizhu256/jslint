@@ -695,7 +695,7 @@ await Promise.all(fixtureList.map(async function ([
         };
     });
     const mode_autofix = (
-        option_dict.autofix === true
+        option_dict.autofix === true    // 1 is a pass count.
         ? 256
         : Math.max(0, Number(option_dict.autofix) || 0)
     );
@@ -712,8 +712,7 @@ await Promise.all(fixtureList.map(async function ([
         from: 0,
         function_body: true,
         id: "(global)",
-        level: 0,
-        line: ...
+       ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -921,15 +920,13 @@ ${name}
                 mode_conditional,
                 option
             });
-            if (
-                result_embedded === undefined ||
-                result_embedded.autofixed === undefined
-            ) {
+            if (result_embedded?.autofixed === undefined) {  // '' is a result.
                 return match0;
             }
             return (
                 match0.slice(
-     ...
+                    0,
+                    match0.length - matc...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -1560,7 +1557,7 @@ llkxqmfH8lmRQ/DAmER9opk9wR6suc1LvTiXNEe1vbhUCH2USgnEwH3vUm05JQqejGvZvOt...
 
 // Init jstestTimeStart.
 
-    if (jstestTimeStart === undefined) {
+    if (!jstestTimeStart) {
         jstestTimeStart = Date.now();
         process.on("exit", jstestOnExit);
     }
@@ -1595,7 +1592,8 @@ llkxqmfH8lmRQ/DAmER9opk9wR6suc1LvTiXNEe1vbhUCH2USgnEwH3vUm05JQqejGvZvOt...
     await Promise.all(describe.itList.map(async function (record) {
         try {
             await record.testFunction();
-            record.status =...
+            record.status = "passed";
+  ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -1695,13 +1693,13 @@ jstestIt((
 
 </span>// State 3 - Modules already imported.
 
-    if (moduleFs !== undefined) {
+    if (moduleFs) {
         return;
     }
 
 // State 2 - Wait while modules are importing.
 
-    if (moduleFsInitResolveList !== undefined) {
+    if (moduleFsInitResolveList) {
         return new Promise(function (resolve) {
             moduleFsInitResolveList.push(resolve);
         });
@@ -1864,7 +1862,7 @@ jstestIt((
 // This function will append &lt;value&gt; to list &lt;dict&gt;[&lt;key&gt;].
 
         let list = dict.get(key);
-        if (list === undefined) {
+        if (!list) {
             list = [];
             dict.set(key, list);
         }
@@ -1892,7 +1890,8 @@ jstestIt((
                 return aa + bb.delta;
             }, 0),
             end: parentTrees[0].end,
-            start: parentTrees[0].sta...
+            start: parentTrees[0].start
+        };...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

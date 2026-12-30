@@ -3786,10 +3786,10 @@ function htmlEscape(str) {
 }
 async function moduleFsInit() {
 
- if (moduleFs !== undefined) {
+ if (moduleFs) {
   return;
  }
- if (moduleFsInitResolveList !== undefined) {
+ if (moduleFsInitResolveList) {
   return new Promise(function (resolve) {
    moduleFsInitResolveList.push(resolve);
   });
@@ -3823,7 +3823,7 @@ function v8CoverageListMerge(processCovs) {
 
  function dictKeyValueAppend(dict, key, value) {
   let list = dict.get(key);
-  if (list === undefined) {
+  if (!list) {
    list = [];
    dict.set(key, list);
   }
@@ -3858,7 +3858,7 @@ function v8CoverageListMerge(processCovs) {
     nextOffset, nextTrees
    ] = queueList[queueListIi] || [];
    let openRangeEnd;
-   if (queueTrees === undefined) {
+   if (!queueTrees) {
     queueListIi += 1;
    } else if (nextOffset === undefined || nextOffset > queueOffset) {
     nextOffset = queueOffset;
@@ -3874,16 +3874,16 @@ function v8CoverageListMerge(processCovs) {
     queueListIi += 1;
    }
    if (nextOffset === undefined) {
-    if (openRange !== undefined) {
+    if (openRange) {
      resultAppendNextChild();
     }
     return true;
    }
-   if (openRange !== undefined && openRange.end <= nextOffset) {
+   if (openRange && openRange.end <= nextOffset) {
     resultAppendNextChild();
     openRange = undefined;
    }
-   if (openRange === undefined) {
+   if (!openRange) {
     openRangeEnd = nextOffset + 1;
     nextTrees.forEach(function ({
      parentIi,
@@ -3905,7 +3905,7 @@ function v8CoverageListMerge(processCovs) {
      let right;
      if (tree.end > openRange.end) {
       right = treeSplit(tree, openRange.end);
-      if (queueTrees === undefined) {
+      if (!queueTrees) {
        queueTrees = [];
       }
       queueTrees.push({
@@ -3962,7 +3962,7 @@ function v8CoverageListMerge(processCovs) {
     leftChildLen,
     tree.children.length - leftChildLen
    );
-   if (mid !== undefined) {
+   if (mid) {
     rightChildren.unshift(mid);
    }
    resultTree = {
@@ -4029,7 +4029,7 @@ function v8CoverageListMerge(processCovs) {
    };
    let parent;
    let parentCount;
-   if (root === undefined) {
+   if (!root) {
     root = node;
     stack.push([
      node, range.count
@@ -4085,7 +4085,7 @@ function v8CoverageListMerge(processCovs) {
     children.push(head);
    }
    tree.children.forEach(function (child) {
-    if (head === undefined) {
+    if (!head) {
      head = child;
     } else if (
      child.delta === head.delta && child.start === curEnd
@@ -4097,7 +4097,7 @@ function v8CoverageListMerge(processCovs) {
     }
     curEnd = child.end;
    });
-   if (head !== undefined) {
+   if (head) {
     endChain();
    }
    if (children.length === 1) {
@@ -4180,11 +4180,7 @@ function v8CoverageListMerge(processCovs) {
     return;
    }
    funcCovs.forEach(function (funcCov) {
-    count += (
-     funcCov.count !== undefined
-     ? funcCov.count
-     : funcCov.ranges[0].count
-    );
+    count += funcCov.count ?? funcCov.ranges[0].count;
     if (funcCov.isBlockCoverage) {
      trees.push(treeFromSortedRanges(funcCov.ranges));
     }
