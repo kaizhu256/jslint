@@ -3348,10 +3348,7 @@ function jslint_phase2_lex(state) {
         } else {
             char_after();
         }
-        switch (prefix === "0" && char.toLowerCase()) {
-        case "b":
-        case "o":
-        case "x":
+        if (prefix === "0" && ["b", "o", "x"].includes(char.toLowerCase())) {
 
 // An uppercase radix prefix '0B', '0O' or '0X' is valid, so warn and read the
 // digits as for its lowercase form.
@@ -3388,8 +3385,7 @@ function jslint_phase2_lex(state) {
 
                 char_after("n");
             }
-            break;
-        default:
+        } else {
             if (char === ".") {
                 read_digits("d");
             }
@@ -4373,7 +4369,7 @@ function jslint_phase2_lex(state) {
         if (
             token_prv.line === line &&
             token_prv.thru === from &&
-            (id === "(comment)" || id === "(regexp)" || id === "/") &&
+            ["(comment)", "(regexp)", "/"].includes(id) &&
             (token_prv.id === "(comment)" || token_prv.id === "(regexp)")
         ) {
 
