@@ -3597,25 +3597,16 @@ function jslint_phase2_lex(state) {
                         break;
                     case "?":
                         char_after("?");
-                        switch (char) {
 
-// ES1999-feature Negative lookahead assertion.
+// ES1999-feature Negative lookahead assertion '!', and positive '='.
+// PR-437 - Add grammar for regexp-named-capture-group '<'.
 
-                        case "!":
-
-// PR-437 - Add grammar for regexp-named-capture-group.
-
-                        case "<":
-
-// ES1999-feature Positive lookahead assertion.
-
-                        case "=":
+                        if (["!", "<", "="].includes(char)) {
                             char_after();
-                            break;
+                        } else {
 
 // PR-499 - Add ES2025-feature RegExp Modifiers.
 
-                        default:
                             modifier_seen = "";
                             while (["-", "i", "m", "s"].includes(char)) {
                                 if (modifier_seen.includes(char)) {
@@ -4145,12 +4136,9 @@ function jslint_phase2_lex(state) {
 
 // Initialize global-variables.
 
-        switch (value && key) {
-        case "browser":
-        case "couch":
-        case "devel":
-        case "ecma":
-        case "node":
+        if (value && [
+            "browser", "couch", "devel", "ecma", "node"
+        ].includes(key)) {
             Object.entries(jslint_global_dict_all).forEach(function ([
                 dict_name, dict
             ]) {
@@ -4192,7 +4180,6 @@ function jslint_phase2_lex(state) {
                     });
                 }
             });
-            break;
         }
         return true;
     }
@@ -4770,11 +4757,9 @@ function jslint_phase3_parse(state) {
             } else {
                 the_token.expression = [left, right];
             }
-            if (
-                right.arity === "assignment" ||
-                right.arity === "preassign" ||
-                right.arity === "postassign"
-            ) {
+            if ([
+                "assignment", "postassign", "preassign"
+            ].includes(right.arity)) {
 
 // test_cause:
 // ["aa=aa++", "parse_assignment_led", "unexpected_a", "++", 6]
@@ -4898,13 +4883,9 @@ function jslint_phase3_parse(state) {
 // <name>, is a constant.
 
         let key;
-        if (
-            value.id === "(number)" ||
-            value.id === "(string)" ||
-            value.id === "false" ||
-            value.id === "null" ||
-            value.id === "true"
-        ) {
+        if ([
+            "(number)", "(string)", "false", "null", "true"
+        ].includes(value.id)) {
 
 // PR-519 - Warn constant-key computed property-name. One way to write a
 // constant key: '{"aa": bb}', not '{["aa"]: bb}'.
@@ -5263,119 +5244,30 @@ function jslint_phase3_parse(state) {
 
 // Check for anticondition.
 
-        switch (the_value.id) {
-        case "%":
+        if ([
+            "%", "&", "(number)", "(string)", "*", "+", "-", "/", "<<", ">>",
+            ">>>", "?", "^", "typeof", "|", "~"
+        ].includes(the_value.id)) {
 
 // test_cause:
 // ["if(0%0){}", "condition", "unexpected_a", "%", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "&":
-
-// test_cause:
 // ["if(0&0){}", "condition", "unexpected_a", "&", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "(number)":
-
-// test_cause:
 // ["if(0){}", "condition", "unexpected_a", "0", 4]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "(string)":
-
-// test_cause:
-// ["if(\"aa\"){}", "condition", "unexpected_a", "aa", 4]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "*":
-
-// test_cause:
 // ["if(0*0){}", "condition", "unexpected_a", "*", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "+":
-
-// test_cause:
 // ["if(0+0){}", "condition", "unexpected_a", "+", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "-":
-
-// test_cause:
 // ["if(0-0){}", "condition", "unexpected_a", "-", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "/":
-
-// test_cause:
 // ["if(0/0){}", "condition", "unexpected_a", "/", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "<<":
-
-// test_cause:
 // ["if(0<<0){}", "condition", "unexpected_a", "<<", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case ">>":
-
-// test_cause:
 // ["if(0>>0){}", "condition", "unexpected_a", ">>", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case ">>>":
-
-// test_cause:
 // ["if(0>>>0){}", "condition", "unexpected_a", ">>>", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "?":
-
-// test_cause:
 // ["if(0?0:0){}", "condition", "unexpected_a", "?", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "^":
-
-// test_cause:
 // ["if(0^0){}", "condition", "unexpected_a", "^", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "typeof":
-
-// test_cause:
-// ["if(typeof 0){}", "condition", "unexpected_a", "typeof", 4]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "|":
-
-// test_cause:
 // ["if(0|0){}", "condition", "unexpected_a", "|", 5]
-
-            warn("unexpected_a", the_value);
-            break;
-        case "~":
-
-// test_cause:
+// ["if(\"aa\"){}", "condition", "unexpected_a", "aa", 4]
+// ["if(typeof 0){}", "condition", "unexpected_a", "typeof", 4]
 // ["if(~0){}", "condition", "unexpected_a", "~", 4]
 
             warn("unexpected_a", the_value);
-            break;
         }
         return the_value;
     }
@@ -6409,12 +6301,9 @@ function jslint_phase3_parse(state) {
 // Parse/loop each statement until a statement-terminator is reached.
 
         while (true) {
-            switch (token_nxt.id) {
-            case "(end)":
-            case "case":
-            case "default":
-            case "else":
-            case "}":
+            if ([
+                "(end)", "case", "default", "else", "}"
+            ].includes(token_nxt.id)) {
 
 // test_cause:
 // [";", "parse_statement_block", "(live)", "", 0]
@@ -8002,11 +7891,7 @@ function jslint_phase3_parse(state) {
                 the_export.expression.push(the_thing);
                 the_thing.statement = false;
                 the_thing.arity = "unary";
-            } else if (
-                token_nxt.id === "var" ||
-                token_nxt.id === "let" ||
-                token_nxt.id === "const"
-            ) {
+            } else if (["const", "let", "var"].includes(token_nxt.id)) {
 
 // test_cause:
 // ["export const", "stmt_export", "unexpected_a", "const", 8]
@@ -8202,18 +8087,14 @@ function jslint_phase3_parse(state) {
                 warn("expected_a", token_nxt, "const or let");
             }
             token_nxt.for_init = true;
-            switch (token_nxt.id) {
-            case "const":
-            case "let":
-            case "var":
+            if (["const", "let", "var"].includes(token_nxt.id)) {
                 the_variable = parse_statement_single();
                 the_for.for_of = the_variable;
 
 // PR-522 - Bugfix - Stop on 'for (let aa bb) {}', instead of crash.
 
                 the_operator = the_variable.operator || token_nxt;
-                break;
-            default:
+            } else {
 
 // PR-514 - Bugfix - Parse the target at rbp 110, which stops before 'in' and
 // 'of', then their right side at rbp 0, as the spec does. Parsing the whole
@@ -8532,20 +8413,7 @@ function jslint_phase3_parse(state) {
             warn("unexpected_a", the_label);
         }
         advance(":");
-        switch (token_nxt.id) {
-        case "do":
-        case "for":
-        case "switch":
-        case "while":
-
-// test_cause:
-// ["aa:do", "stmt_label", "(live)", "", 0]
-// ["aa:for", "stmt_label", "(live)", "", 0]
-// ["aa:switch", "stmt_label", "(live)", "", 0]
-// ["aa:while", "stmt_label", "(live)", "", 0]
-
-            break;
-        default:
+        if (!["do", "for", "switch", "while"].includes(token_nxt.id)) {
 
 // test_cause:
 // ["()=>{aa:0}", "stmt_label", "unexpected_label_a", "aa", 6]
@@ -8559,6 +8427,12 @@ function jslint_phase3_parse(state) {
             advance();
             return;
         }
+
+// test_cause:
+// ["aa:do", "stmt_label", "(live)", "", 0]
+// ["aa:for", "stmt_label", "(live)", "", 0]
+// ["aa:switch", "stmt_label", "(live)", "", 0]
+// ["aa:while", "stmt_label", "(live)", "", 0]
 
 // PR-504 - Add hidden scope_block for:
 // - label-name
@@ -9074,12 +8948,8 @@ function jslint_phase3_parse(state) {
                 }
                 the_operator = token_nxt;
                 advance_operator();
-                switch (the_operator.id) {
-                case "=":
-                case "in":
-                case "of":
+                if (["=", "in", "of"].includes(the_operator.id)) {
                     name.expression = parse_expression(0);
-                    break;
                 }
                 name_declare(
 
@@ -9793,9 +9663,7 @@ function jslint_phase4_walk(state) {
             if (
                 right.value === "" ||
                 (right.id === "(number)" && right.value === "0") ||
-                right.id === "(boolean)" ||
-                right.id === "null" ||
-                right.id === "undefined" ||
+                ["(boolean)", "null", "undefined"].includes(right.id) ||
                 Number.isNaN(right.value)
             ) {
 
@@ -10350,20 +10218,10 @@ function jslint_phase4_walk(state) {
 
 // These are the bitwise operators.
 
-        switch (!option_dict.bitwise && thing.id) {
-        case "&":
-        case "&=":
-        case "<<":
-        case "<<=":
-        case ">>":
-        case ">>=":
-        case ">>>":
-        case ">>>=":
-        case "^":
-        case "^=":
-        case "|":
-        case "|=":
-        case "~":
+        if (!option_dict.bitwise && [
+            "&", "&=", "<<", "<<=", ">>", ">>=", ">>>", ">>>=", "^", "^=", "|",
+            "|=", "~"
+        ].includes(thing.id)) {
 
 // test_cause:
 // ["0&0", "pre_a_bitwise", "unexpected_a", "&", 2]
@@ -10381,7 +10239,6 @@ function jslint_phase4_walk(state) {
 // ["~0", "pre_a_bitwise", "unexpected_a", "~", 1]
 
             warn("unexpected_a", thing);
-            break;
         }
         if (
             ![
@@ -10531,10 +10388,7 @@ function jslint_phase4_walk(state) {
             walk_expression(thing.for_semicolon[1]);
         }
         if (thing.for_of) {
-            switch (thing.for_of.id) {
-            case "const":
-            case "let":
-            case "var":
+            if (["const", "let", "var"].includes(thing.for_of.id)) {
 
 // PR-514 - Bugfix - Walk the iterable of destructured 'for (const [aa] of bb)',
 // which <stmt_var> keeps in <expression>, and <post_s_var> does not walk. Walk
@@ -10542,8 +10396,7 @@ function jslint_phase4_walk(state) {
 
                 walk_expression(thing.for_of.expression);
                 post_s_var(thing.for_of);
-                break;
-            default:
+            } else {
                 walk_expression(thing.for_of);
             }
         }
@@ -11023,11 +10876,7 @@ function jslint_phase5_whitage(state) {
 
 // The open and close pairs.
 
-        switch (left.id) {
-        case "${":
-        case "(":
-        case "[":
-        case "{":
+        if (["${", "(", "[", "{"].includes(left.id)) {
             whitage_opener();
             return;
         }
@@ -11234,9 +11083,7 @@ function jslint_phase5_whitage(state) {
                 right.arity === "binary" &&
                 (right.id === "+" || right.id === "-")
             ) ||
-            left.id === "function" ||
-            left.id === ":" ||
-            left.id === "async" ||
+            [":", "async", "function"].includes(left.id) ||
             (
                 (
                     left.identifier ||
@@ -11403,9 +11250,7 @@ function jslint_phase5_whitage(state) {
             if (
                 option_dict.beta &&
                 right.arity === "binary" &&
-                right.id !== "." &&
-                right.id !== "?." &&
-                right.id !== "`"
+                ![".", "?.", "`"].includes(right.id)
             ) {
 
 // test_cause:
