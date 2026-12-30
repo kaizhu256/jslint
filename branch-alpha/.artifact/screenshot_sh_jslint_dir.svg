@@ -65,19 +65,19 @@
     textLength="768"
     x="10"
     y="230"
->jslint - 3ms - ./CHANGELOG.md                                                                    </tspan>
+>jslint - 11ms - ./CHANGELOG.md                                                                   </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="252"
->jslint - 41ms - ./README.md                                                                      </tspan>
+>jslint - 50ms - ./README.md                                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="274"
->jslint - 41ms - ./asset_image_logo_256.html                                                      </tspan>
+>jslint - 51ms - ./asset_image_logo_256.html                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
@@ -113,7 +113,7 @@
     textLength="768"
     x="10"
     y="406"
->jslint - 46ms - ./hello.js                                                                       </tspan>
+>jslint - 53ms - ./hello.js                                                                       </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
@@ -149,7 +149,7 @@
     textLength="768"
     x="10"
     y="538"
->jslint - 47ms - ./hello_autofix.js                                                               </tspan>
+>jslint - 54ms - ./hello_autofix.js                                                               </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
@@ -185,73 +185,73 @@
     textLength="768"
     x="10"
     y="670"
->jslint - 50ms - ./hello_report.js                                                                </tspan>
+>jslint - 56ms - ./hello_report.js                                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="692"
->jslint - 92ms - ./index.html                                                                     </tspan>
+>jslint - 134ms - ./index.html                                                                    </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="714"
->jslint - 299ms - ./jslint.js                                                                     </tspan>
+>jslint - 403ms - ./jslint.js                                                                     </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="736"
->jslint - 466ms - ./jslint.mjs                                                                    </tspan>
+>jslint - 619ms - ./jslint.mjs                                                                    </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="758"
->jslint - 532ms - ./jslint_ci.sh                                                                  </tspan>
+>jslint - 620ms - ./jslint_wrapper_cjs.cjs                                                        </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="780"
->jslint - 533ms - ./jslint_wrapper_cjs.cjs                                                        </tspan>
+>jslint - 623ms - ./jslint_wrapper_codemirror.html                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="802"
->jslint - 534ms - ./jslint_wrapper_codemirror.html                                                </tspan>
+>jslint - 626ms - ./jslint_wrapper_codemirror.js                                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="824"
->jslint - 536ms - ./jslint_wrapper_codemirror.js                                                  </tspan>
+>jslint - 632ms - ./jslint_wrapper_vscode.js                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="846"
->jslint - 539ms - ./jslint_wrapper_vscode.js                                                      </tspan>
+>jslint - 728ms - ./jslint_ci.sh                                                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="868"
->jslint - 539ms - ./package.json                                                                  </tspan>
+>jslint - 721ms - ./package.json                                                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="890"
->jslint - 590ms - ./test.mjs                                                                      </tspan>
+>jslint - 794ms - ./test.mjs                                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="912"
->jslint - 659ms - ./test_coverage_merge_data.json                                                 </tspan>
+>jslint - 886ms - ./test_coverage_merge_data.json                                                 </tspan>
 
 </text>
 </svg>

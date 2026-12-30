@@ -2197,6 +2197,7 @@ aa();
 
                 "/*property raw*/\nString([0][String.raw`${0}`]);",
                 "/*property raw*/\nString([0][String.raw`aa`]);",
+                "/*property zz*/\nString(String[`a-b`]);",
                 "/*property*/\nString([0][`${0}`]);",
                 "String(\"\".at());",
                 "String(\"\\u{000041}\");",
