@@ -1981,7 +1981,7 @@ function jslint(
         id: "(JSLint)",
         json: state.mode_json,
         lines: line_list,
-        module: Boolean(state.mode_module),
+        module: state.mode_module,
         ok: warning_list.length === 0 && !mode_stop,
         option: option_dict,
         property: property_dict,
@@ -2416,7 +2416,7 @@ async function jslint_cli({
                 mode_conditional,
                 option
             });
-            if (result_embedded?.autofixed === undefined) {  // '' is a result.
+            if (!result_embedded?.autofixed) {
                 return match0;
             }
             return (
@@ -2510,7 +2510,7 @@ async function jslint_cli({
 // they ride along in <autofixed> too. Strip exactly them back off, so the
 // caller splices the block back between its OWN delimiters.
 
-            if (result_from_file.autofixed !== undefined) {  // '' is a result.
+            if (result_from_file.autofixed) {
                 result_from_file.autofixed = (
                     result_from_file.autofixed.slice(line_pad.length)
                 );
@@ -2556,14 +2556,13 @@ async function jslint_cli({
     async function jslint_from_file_fix(code, file) {
 
 // This function will jslint <code>, and write it back to <file> if autofixed.
-// An autofixed '' is written too.
 
         const result_file = jslint_from_file({
             code,
             file,
             option
         });
-        if (mode_autofix && result_file.autofixed !== undefined) {
+        if (mode_autofix && result_file.autofixed) {
             await fsWriteFileWithParents(file, result_file.autofixed);
         }
         return result_file;
@@ -5644,16 +5643,18 @@ function jslint_phase3_parse(state) {
 
 // PR-519 - Allow subscript of an array- or object-literal, '[aa, bb][cc]' and
 // '{aa: bb}[cc]'. Inline is the one way for a single-use lookup [owner]. A
-// constant key '[aa]["aa"]' still warns, as its dot notation would.
+// constant key '[aa]["aa"]' still warns, as its dot notation would, and so does
+// '[aa][""]', whose <name> is ''.
 
 // test_cause:
 // ["aa=[aa][0]", "infix_lbracket", "(live)", "", 0]
 // ["aa={aa:0}[aa]", "infix_lbracket", "(live)", "", 0]
 
-        if (name || (left.id !== "{" && left.id !== "[")) {
+        if (name !== undefined || (left.id !== "{" && left.id !== "[")) {
 
 // test_cause:
 // ["0[0]", "check_left", "unexpected_a", "[", 2]
+// ["aa=[aa][\"\"]", "check_left", "unexpected_a", "[", 8]
 // ["aa=[aa][\"aa\"]", "check_left", "unexpected_a", "[", 8]
 
             check_left(left, the_token);
@@ -12216,7 +12217,7 @@ pyNj+JctcQLXenBOCms46aMkenIx45WpXqxxVJQLz/vgpmAVa0fmDv6Pue9xVTBPfVxCUGfj\
         html += detail("variable", role_list("variable"));
         html += detail("exception", role_list("exception"));
         html += detail("closure", id_list(function (entry) {
-            return is_own(entry) && Boolean(entry.closure);
+            return is_own(entry) && entry.closure;
         }));
         html += detail("outer", id_list(function (entry) {
             return !is_own(entry) && entry.scope_declared.id !== "(global)";
@@ -12662,11 +12663,10 @@ function v8CoverageListMerge(processCovs) {
             let [
                 nextOffset, nextTrees
             ] = queueList[queueListIi] || [];
-            let openRangeEnd;
             if (!queueTrees) {
                 queueListIi += 1;
 
-// Increment nextOffset, nextTrees. A nextOffset of 0 is valid.
+// Increment nextOffset, nextTrees.
 
             } else if (nextOffset === undefined || nextOffset > queueOffset) {
                 nextOffset = queueOffset;
@@ -12687,7 +12687,7 @@ function v8CoverageListMerge(processCovs) {
 
 // Reached end of queueList.
 
-            if (nextOffset === undefined) {
+            if (nextOffset === undefined) {     // 0 is an offset.
                 if (openRange) {
 
 // Append nested-children from parentToChildDict (within openRange) to
@@ -12706,47 +12706,33 @@ function v8CoverageListMerge(processCovs) {
                 openRange = undefined;
             }
             if (!openRange) {
-                openRangeEnd = nextOffset + 1;
-                nextTrees.forEach(function ({
-                    parentIi,
-                    tree
-                }) {
-                    openRangeEnd = Math.max(openRangeEnd, tree.end);
-
-// Append children from nextTrees to parentToChildDict.
-
-                    dictKeyValueAppend(parentToChildDict, parentIi, tree);
-                });
-                queueOffset = openRangeEnd;
+                queueOffset = nextTrees.reduce(function (end, {tree}) {
+                    return Math.max(end, tree.end);
+                }, nextOffset + 1);
                 openRange = {
-                    end: openRangeEnd,
+                    end: queueOffset,
                     start: nextOffset
                 };
-            } else {
-                nextTrees.forEach(function ({
-                    parentIi,
-                    tree
-                }) {
-                    let right;
-                    if (tree.end > openRange.end) {
-                        right = treeSplit(tree, openRange.end);
-                        if (!queueTrees) {
-                            queueTrees = [];
-                        }
+            }
+            nextTrees.forEach(function ({
+                parentIi,
+                tree
+            }) {
+                if (tree.end > openRange.end) {
 
 // new RangeTreeWithParent().
 
-                        queueTrees.push({
-                            parentIi,
-                            tree: right
-                        });
-                    }
+                    queueTrees = queueTrees || [];
+                    queueTrees.push({
+                        parentIi,
+                        tree: treeSplit(tree, openRange.end)
+                    });
+                }
 
 // Append children from nextTrees to parentToChildDict.
 
-                    dictKeyValueAppend(parentToChildDict, parentIi, tree);
-                });
-            }
+                dictKeyValueAppend(parentToChildDict, parentIi, tree);
+            });
         }
         function resultAppendNextChild() {
 
@@ -12845,16 +12831,7 @@ function v8CoverageListMerge(processCovs) {
 
 // init queueList.
 
-        queueList = Array.from(startToTreeDict).map(function ([
-            startOffset, trees
-        ]) {
-
-// new StartEvent().
-
-            return [
-                startOffset, trees
-            ];
-        }).sort(function (aa, bb) {
+        queueList = Array.from(startToTreeDict).sort(function (aa, bb) {
             return aa[0] - bb[0];
         });
         while (true) {
@@ -12884,9 +12861,7 @@ function v8CoverageListMerge(processCovs) {
 
 // Normalize-and-sort functions[xxx].ranges.
 
-        scriptCov.functions.forEach(function (funcCov) {
-            sortFunc(funcCov);
-        });
+        scriptCov.functions.forEach(sortFunc);
 
 // Sort functions by root range (pre-order sort).
 

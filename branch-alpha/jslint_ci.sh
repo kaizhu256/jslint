@@ -3857,7 +3857,6 @@ function v8CoverageListMerge(processCovs) {
    let [
     nextOffset, nextTrees
    ] = queueList[queueListIi] || [];
-   let openRangeEnd;
    if (!queueTrees) {
     queueListIi += 1;
    } else if (nextOffset === undefined || nextOffset > queueOffset) {
@@ -3873,7 +3872,7 @@ function v8CoverageListMerge(processCovs) {
     }
     queueListIi += 1;
    }
-   if (nextOffset === undefined) {
+   if (nextOffset === undefined) {  // 0 is an offset.
     if (openRange) {
      resultAppendNextChild();
     }
@@ -3884,38 +3883,27 @@ function v8CoverageListMerge(processCovs) {
     openRange = undefined;
    }
    if (!openRange) {
-    openRangeEnd = nextOffset + 1;
-    nextTrees.forEach(function ({
-     parentIi,
-     tree
-    }) {
-     openRangeEnd = Math.max(openRangeEnd, tree.end);
-     dictKeyValueAppend(parentToChildDict, parentIi, tree);
-    });
-    queueOffset = openRangeEnd;
+    queueOffset = nextTrees.reduce(function (end, {tree}) {
+     return Math.max(end, tree.end);
+    }, nextOffset + 1);
     openRange = {
-     end: openRangeEnd,
+     end: queueOffset,
      start: nextOffset
     };
-   } else {
-    nextTrees.forEach(function ({
-     parentIi,
-     tree
-    }) {
-     let right;
-     if (tree.end > openRange.end) {
-      right = treeSplit(tree, openRange.end);
-      if (!queueTrees) {
-       queueTrees = [];
-      }
-      queueTrees.push({
-       parentIi,
-       tree: right
-      });
-     }
-     dictKeyValueAppend(parentToChildDict, parentIi, tree);
-    });
    }
+   nextTrees.forEach(function ({
+    parentIi,
+    tree
+   }) {
+    if (tree.end > openRange.end) {
+     queueTrees = queueTrees || [];
+     queueTrees.push({
+      parentIi,
+      tree: treeSplit(tree, openRange.end)
+     });
+    }
+    dictKeyValueAppend(parentToChildDict, parentIi, tree);
+   });
   }
   function resultAppendNextChild() {
    let treesMatching = [];
@@ -3982,13 +3970,7 @@ function v8CoverageListMerge(processCovs) {
     });
    });
   });
-  queueList = Array.from(startToTreeDict).map(function ([
-   startOffset, trees
-  ]) {
-   return [
-    startOffset, trees
-   ];
-  }).sort(function (aa, bb) {
+  queueList = Array.from(startToTreeDict).sort(function (aa, bb) {
    return aa[0] - bb[0];
   });
   while (true) {
@@ -4008,9 +3990,7 @@ function v8CoverageListMerge(processCovs) {
 
  function sortScript(scriptCov) {
 
-  scriptCov.functions.forEach(function (funcCov) {
-   sortFunc(funcCov);
-  });
+  scriptCov.functions.forEach(sortFunc);
   scriptCov.functions.sort(function (aa, bb) {
    return compareRangeList(aa.ranges[0], bb.ranges[0]);
   });

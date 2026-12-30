@@ -920,13 +920,14 @@ ${name}
                 mode_conditional,
                 option
             });
-            if (result_embedded?.autofixed === undefined) {  // '' is a result.
+            if (!result_embedded?.autofixed) {
                 return match0;
             }
             return (
                 match0.slice(
                     0,
-                    match0.length - matc...
+                    match0.length - match1.length - suffix.length
+       ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

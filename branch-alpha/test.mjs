@@ -1751,6 +1751,9 @@ String(BigInt(0n));
 String(typeof String === "bigint");
                 `)
             ],
+            comment: [
+                "/*\n\n*/"
+            ],
             date: [
                 (`
 Date.getTime();
