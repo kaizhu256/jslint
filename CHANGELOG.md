@@ -1,7 +1,6 @@
 # Changelog
 
 # Todo
-- jslint-style - Review inconsistencies of aa === undefined vs !aa in jslint.mjs.
 - jslint - Relax warning use_open for ternary-operator inside template-literal substitution '${...}'.
 - jslint - Revisit autofix of top-level whitespace, e.g. warning expected_space_a_b on line break inside closed-form expression, and on line break between an accessor's 'get' and its name.
 - jslint-directive - Add new directive 'tab' to support tab-indent.
