@@ -11010,13 +11010,13 @@ function jslint_phase5_whitage(state) {
 // ", "one_space", "(live)", "", 0]
 
             expected_at(margin);
-        } else if (left.thru + 1 !== right.from && nr_comments_skipped === 0) {
-
-// test_cause:
-// ["String(0,0);", "one_space", "expected_space_a_b", "0", 10]
-
-            warn("expected_space_a_b", right, artifact(left), artifact(right));
+            return;
         }
+
+// PR-xxx - Bugfix - Warn if closed form breaks a line, even if a comment sits
+// between, or <right> starts 1 column past <left>.
+
+        one_space_only();
     }
 
     function one_space_only() {
@@ -11024,6 +11024,18 @@ function jslint_phase5_whitage(state) {
             left.line !== right.line ||
             (left.thru + 1 !== right.from && nr_comments_skipped === 0)
         ) {
+
+// test_cause:
+// ["
+// String(0,//
+// 0);
+// ", "one_space_only", "expected_space_a_b", "0", 1]
+// ["String(0,0);", "one_space_only", "expected_space_a_b", "0", 10]
+// ["
+// String(0,
+//           0);
+// ", "one_space_only", "expected_space_a_b", "0", 11]
+
             warn("expected_space_a_b", right, artifact(left), artifact(right));
         }
     }
