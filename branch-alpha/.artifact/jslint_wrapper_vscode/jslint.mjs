@@ -3828,7 +3828,13 @@ function jslint_phase2_lex(state) {
         let the_token;
         if (
             [
-                "case", "delete", "in", "instanceof", "new", "typeof", "void",
+                "case",
+                "delete",
+                "in",
+                "instanceof",
+                "new",
+                "typeof",
+                "void",
                 "yield"
             ].includes(id)
         ) {
@@ -3850,7 +3856,13 @@ function jslint_phase2_lex(state) {
 
         if (
             [
-                "(global)", "await", "default", "do", "else", "of", "return",
+                "(global)",
+                "await",
+                "default",
+                "do",
+                "else",
+                "of",
+                "return",
                 "throw"
             ].includes(id) ||
             !(/(?:[\w$)\]`]|\+\+|--|^\.)$/).test(id)
@@ -4133,7 +4145,11 @@ function jslint_phase2_lex(state) {
 // Initialize global-variables.
 
         if (value && [
-            "browser", "couch", "devel", "ecma", "node"
+            "browser",
+            "couch",
+            "devel",
+            "ecma",
+            "node"
         ].includes(key)) {
             Object.entries(jslint_global_dict_all).forEach(function ([
                 dict_name, dict
@@ -4754,7 +4770,9 @@ function jslint_phase3_parse(state) {
                 the_token.expression = [left, right];
             }
             if ([
-                "assignment", "postassign", "preassign"
+                "assignment",
+                "postassign",
+                "preassign"
             ].includes(right.arity)) {
 
 // test_cause:
@@ -4880,7 +4898,11 @@ function jslint_phase3_parse(state) {
 
         let key;
         if ([
-            "(number)", "(string)", "false", "null", "true"
+            "(number)",
+            "(string)",
+            "false",
+            "null",
+            "true"
         ].includes(value.id)) {
 
 // PR-519 - Warn constant-key computed property-name. One way to write a
@@ -5241,8 +5263,22 @@ function jslint_phase3_parse(state) {
 // Check for anticondition.
 
         if ([
-            "%", "&", "(number)", "(string)", "*", "+", "-", "/", "<<", ">>",
-            ">>>", "?", "^", "typeof", "|", "~"
+            "%",
+            "&",
+            "(number)",
+            "(string)",
+            "*",
+            "+",
+            "-",
+            "/",
+            "<<",
+            ">>",
+            ">>>",
+            "?",
+            "^",
+            "typeof",
+            "|",
+            "~"
         ].includes(the_value.id)) {
 
 // test_cause:
@@ -6298,7 +6334,11 @@ function jslint_phase3_parse(state) {
 
         while (true) {
             if ([
-                "(end)", "case", "default", "else", "}"
+                "(end)",
+                "case",
+                "default",
+                "else",
+                "}"
             ].includes(token_nxt.id)) {
 
 // test_cause:
@@ -9757,7 +9797,13 @@ function jslint_phase4_walk(state) {
 // deadcode-revive - Let a token carry more than one warning, and list "void".
 
                 [
-                    "!", "!!", "+", "-", "await", "typeof", "~"
+                    "!",
+                    "!!",
+                    "+",
+                    "-",
+                    "await",
+                    "typeof",
+                    "~"
                 ].includes(thing.expression[0].id)
             ) {
 
@@ -9882,7 +9928,11 @@ function jslint_phase4_walk(state) {
             }
         } else if (left.identifier) {
             is_primitive = [
-                "BigInt", "Boolean", "Number", "String", "Symbol"
+                "BigInt",
+                "Boolean",
+                "Number",
+                "String",
+                "Symbol"
             ].includes(left.id);
             if (the_new !== undefined) {
 
@@ -10215,8 +10265,19 @@ function jslint_phase4_walk(state) {
 // These are the bitwise operators.
 
         if (!option_dict.bitwise && [
-            "&", "&=", "<<", "<<=", ">>", ">>=", ">>>", ">>>=", "^", "^=", "|",
-            "|=", "~"
+            "&",
+            "&=",
+            "<<",
+            "<<=",
+            ">>",
+            ">>=",
+            ">>>",
+            ">>>=",
+            "^",
+            "^=",
+            "|",
+            "|=",
+            "~"
         ].includes(thing.id)) {
 
 // test_cause:
@@ -10238,7 +10299,15 @@ function jslint_phase4_walk(state) {
         }
         if (
             ![
-                "&&", "&&=", "(", "=", "??", "??=", "`", "||", "||="
+                "&&",
+                "&&=",
+                "(",
+                "=",
+                "??",
+                "??=",
+                "`",
+                "||",
+                "||="
             ].includes(thing.id) &&
 
 // PR-514 - Bugfix - Skip the 'of' or 'in' node of a for-loop-head, so
@@ -10293,8 +10362,13 @@ function jslint_phase4_walk(state) {
 
                     warn("unexpected_typeof_a", right, right.value);
                 } else if (![
-                    "bigint", "boolean", "function", "number", "object",
-                    "string", "symbol"
+                    "bigint",
+                    "boolean",
+                    "function",
+                    "number",
+                    "object",
+                    "string",
+                    "symbol"
                 ].includes(right.value)) {
 
 // test_cause:
@@ -11052,7 +11126,12 @@ function jslint_phase5_whitage(state) {
         if (
             left.arity === "ternary" ||
             [
-                "await", "case", "catch", "else", "finally", "while"
+                "await",
+                "case",
+                "catch",
+                "else",
+                "finally",
+                "while"
             ].includes(left.id) ||
             ["catch", "else", "finally"].includes(right.id) ||
             (right.id === "while" && !right.statement) ||
