@@ -9994,6 +9994,7 @@ function jslint_phase4_walk(state) {
         let arg;
         let array;
         let cack;
+        let is_primitive;
         let left = thing.expression[0];
         let new_date;
         let paren;
@@ -10011,6 +10012,9 @@ function jslint_phase4_walk(state) {
                 warn("wrap_immediate", thing);
             }
         } else if (left.identifier) {
+            is_primitive = [
+                "BigInt", "Boolean", "Number", "String", "Symbol"
+            ].includes(left.id);
             if (the_new !== undefined) {
 
 // PR-517 - deadcode-confirmed - A branch for 'new Function' never showed its
@@ -10024,14 +10028,7 @@ function jslint_phase4_walk(state) {
 //         warn("unexpected_a", left, "new Function");
 //     }
 
-                if (
-                    left.id[0] > "Z" ||
-                    left.id === "BigInt" ||
-                    left.id === "Boolean" ||
-                    left.id === "Number" ||
-                    left.id === "String" ||
-                    left.id === "Symbol"
-                ) {
+                if (left.id[0] > "Z" || is_primitive) {
 
 // test_cause:
 // ["new BigInt()", "post_b_lparen", "unexpected_a", "new", 1]
@@ -10068,11 +10065,7 @@ function jslint_phase4_walk(state) {
                 if (
                     left.id[0] >= "A" &&
                     left.id[0] <= "Z" &&
-                    left.id !== "BigInt" &&
-                    left.id !== "Boolean" &&
-                    left.id !== "Number" &&
-                    left.id !== "String" &&
-                    left.id !== "Symbol"
+                    !is_primitive
                 ) {
 
 // test_cause:
