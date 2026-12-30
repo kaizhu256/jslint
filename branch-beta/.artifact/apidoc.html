@@ -1007,7 +1007,6 @@ await Promise.all(fixtureList.map(async function ([
         warn_at,
         warning_list
     } = state;
-    const opener_stack = [];    // Stack of opener tokens: (, [, {, ${.
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
@@ -1019,6 +1018,7 @@ await Promise.all(fixtureList.map(async function ([
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
+    let opener_stack = [];      // Stack of opener tokens: (, [, {, ${.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
     let token_mega;             // The innermost open megastring, if any.

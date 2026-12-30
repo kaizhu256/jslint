@@ -371,6 +371,28 @@ jstestDescribe((
         });
     });
     jstestIt((
+        "test globExclude-top-level handling-behavior"
+    ), function () {
+
+// A wildcard must not run on from one pathname into the next.
+
+        const pathnameList = ["aa.js", "bb.mjs", "cc.txt", "dd.js"];
+        assertJsonEqual(
+            globExclude({
+                includeList: ["*.js"],
+                pathnameList
+            }).pathnameList,
+            ["aa.js", "dd.js"]
+        );
+        assertJsonEqual(
+            globExclude({
+                excludeList: ["*.js"],
+                pathnameList
+            }).pathnameList,
+            ["bb.mjs", "cc.txt"]
+        );
+    });
+    jstestIt((
         "test globToRegexp handling-behavior"
     ), function () {
         Object.entries({
@@ -1169,23 +1191,6 @@ jstestDescribe((
         });
     });
     jstestIt((
-        "test cli-file-kinds handling-behavior"
-    ), function () {
-        [
-            ".",                // test dir handling-behavior
-            "jslint.mjs"        // test file handling-behavior
-        ].forEach(function (file) {
-            jslint.jslint_cli({
-                file,
-                mode_cli: true,
-                process_env: {
-                    JSLINT_BETA: "1"
-                },
-                process_exit: processExit0
-            });
-        });
-    });
-    jstestIt((
         "test cli-file-list handling-behavior"
     ), async function () {
         const bad = ".tmp/cli_file_list/bad.mjs";
@@ -1198,6 +1203,7 @@ jstestDescribe((
         const none = "jslint - no file linted";
         const refused = "jslint_report - requires exactly 1 javascript file";
         const report = "jslint_report=.tmp/cli_file_list/r.html";
+        const skipped = "jslint - skipped subdirectory";
 
         async function cli(exit_code, stderr_expected, ...argv) {
             const exit_list = [];
@@ -1280,16 +1286,24 @@ jstestDescribe((
             ));
         }));
         await cli(1, [`jslint ${dir}raw/large.js`], dir + "raw/large.js");
-        await moduleFs.promises.unlink(dir + "raw/link.js").catch(noop);
-        await moduleFs.promises.symlink(
-            modulePath.resolve(dir + "sub"),
-            dir + "raw/link.js",
-            "junction"
-        );
         await cli(1, [
             `jslint ${dir}raw/bad.js`,
             `jslint - 0ms - ${dir}raw/bad.js`
         ], dir + "raw");
+
+// It names a subdirectory, or a symlink to one, but not a dot-directory.
+
+        await moduleFs.promises.mkdir(dir + "link/.dot", {recursive: true});
+        await moduleFs.promises.unlink(dir + "link/sub").catch(noop);
+        await moduleFs.promises.symlink(
+            modulePath.resolve(dir + "sub"),
+            dir + "link/sub",
+            "junction"
+        );
+        await cli(1, [
+            `${skipped} ${dir}link/sub`,
+            `${none} in ${dir}link`
+        ], dir + "link");
 
 // It lints each known extension.
 
@@ -1325,6 +1339,7 @@ jstestDescribe((
         await cli(1, [none], "");
         await cli(1, [
             `jslint - 0ms - ${dir}js/aa.js`,
+            `${skipped} ${dir}empty/empty.js`,
             none + " in " + dir + "empty"
         ], dir + "js", dir + "empty");
         await cli(1, [none], "jslint_autofix");

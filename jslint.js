@@ -217,6 +217,7 @@
     indexOf,
     isArray,
     isBlockCoverage,
+    isDirectory,
     isHole,
     isNaN,
     is_equal,
@@ -367,6 +368,7 @@
     start,
     startOffset,
     startsWith,
+    stat,
     statement,
     status,
     stdio,
@@ -757,7 +759,7 @@ const jslint_rgx_token = new RegExp(
     "^(" +
     "(\\s+)" +
     "|([a-zA-Z_$][a-zA-Z0-9_$]*)" +
-    "|[(){}\\[\\],:;'\"~\\`]" +
+    "|[(){}\\[\\],:;'\"~\\`#]" +
     "|\\?\\?=" +
 
 // PR-xxx - Bugfix - Lex 'aa?.5:0' as a ternary, not as optional-chaining.
@@ -1059,7 +1061,7 @@ function globExclude({
 
 // Change strRegex from string to regexp.
 
-        strRegex = new RegExp("^" + strRegex + "$", "gm");
+        strRegex = new RegExp("^" + strRegex + "$");
         return strRegex;
     }
 
@@ -1069,40 +1071,24 @@ function globExclude({
     globAssertNotWeird(includeList, "pattern");
     globAssertNotWeird(pathnameList, "pathname");
 
-// Optimization
-// Concat pathnames into a single, newline-separated string,
-// whose pathnames can all be filtered with a single, regexp-pass.
-
-    pathnameList = pathnameList.join("\n");
-
 // 1. Exclude pathnames in <pathnameList> that don't match glob-patterns in
 //    <includeList>.
+// PR-xxx - Bugfix - Match each pathname by itself. A wildcard could match a
+// newline between joined pathnames, so '*.js' took 'aa.mjs' and lost 'bb.js'.
 
     if (includeList.length > 0) {
         includeList = includeList.map(globToRegexp);
-        includeList.forEach(function (pattern) {
-            pathnameList = pathnameList.replace(pattern, "\u0000$&");
+        pathnameList = pathnameList.filter(function (pathname) {
+            return includeList.some((rgx) => rgx.test(pathname));
         });
-        pathnameList = pathnameList.replace((
-            /^[^\u0000].*/gm
-        ), "");
-        pathnameList = pathnameList.replace((
-            /^\u0000+/gm
-        ), "");
     }
 
 // 2. Exclude pathnames in <pathnameList> that match glob-patterns in
 //    <excludeList>.
 
     excludeList = excludeList.map(globToRegexp);
-    excludeList.forEach(function (pattern) {
-        pathnameList = pathnameList.replace(pattern, "");
-    });
-
-// Split newline-separated pathnames back to list.
-
-    pathnameList = pathnameList.split("\n").filter(function (elem) {
-        return elem;
+    pathnameList = pathnameList.filter(function (pathname) {
+        return !excludeList.some((rgx) => rgx.test(pathname));
     });
     return {
         excludeList,
@@ -2608,8 +2594,16 @@ async function jslint_cli({
         if (data) {
             await Promise.all(data.map(async function (name) {
                 const file2 = file + "/" + name;
+                const stat = await moduleFs.promises.stat(file2).catch(empty);
                 const time_start = Date.now();
                 let code;
+
+// PR-xxx - Name a subdirectory, or a symlink to one, since it is not linted.
+
+                if (stat.isDirectory?.() && !name.startsWith(".")) {
+                    console_error("jslint - skipped subdirectory " + file2);
+                    return;
+                }
 
 // PR-409 - Skip dotfile (e.g. .foo.js) when reading directory.
 
@@ -2624,14 +2618,7 @@ async function jslint_cli({
                 code = await moduleFs.promises.readFile(
                     file2,
                     "utf8"
-                ).catch(function (err) {
-
-// Skip a subdirectory, or a symlink to one.
-
-                    if (err.code !== "EISDIR") {
-                        on_error(err);
-                    }
-                });
+                ).catch(on_error);
                 if (!(code && code.length < 1048576)) {
                     return;
                 }
@@ -2871,7 +2858,6 @@ function jslint_phase2_lex(state) {
         warn_at,
         warning_list
     } = state;
-    const opener_stack = [];    // Stack of opener tokens: (, [, {, ${.
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
@@ -2883,6 +2869,7 @@ function jslint_phase2_lex(state) {
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
+    let opener_stack = [];      // Stack of opener tokens: (, [, {, ${.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
     let token_mega;             // The innermost open megastring, if any.
@@ -3243,10 +3230,9 @@ function jslint_phase2_lex(state) {
     function lex_megastring() {
         const token_mega_outer = token_mega;
         const warning_list_untagged = [];
-        let depth;
-        let id;
         let ii;
         let match;
+        let opener;
 
 // PR-xxx - Bugfix - Allow a megastring inside another megastring's '${...}'.
 
@@ -3284,7 +3270,7 @@ function jslint_phase2_lex(state) {
 
                 column += 2;
                 line_source = line_source.slice(2);
-                token_create("${");
+                opener = token_create("${");
 
 // Lex/loop through each token inside megastring-expression `${...}`.
 
@@ -3293,15 +3279,8 @@ function jslint_phase2_lex(state) {
 // test_cause:
 // ["`${{}}`", "lex_megastring", "(live)", "", 0]
 
-                depth = 1;
-                while (depth > 0) {
-                    id = lex_token().id;
-                    if (id === "{") {
-                        depth += 1;
-                    }
-                    if (id === "}") {
-                        depth -= 1;
-                    }
+                while (opener_popped !== opener) {
+                    lex_token();
                 }
                 break;
             case "\\":
@@ -3339,6 +3318,7 @@ function jslint_phase2_lex(state) {
                 if (read_line() === undefined) {
 
 // test_cause:
+// [" `${`0`}", "lex_megastring", "unclosed_mega", "`", 2]
 // [" `0", "lex_megastring", "unclosed_mega", "`", 2]
 // ["`", "lex_megastring", "unclosed_mega", "`", 1]
 
@@ -4047,8 +4027,8 @@ function jslint_phase2_lex(state) {
             if (!match) {
 
 // test_cause:
-// ["#", "lex_token", "unexpected_char_a", "#", 1]
-// ["aa=#0", "lex_token", "unexpected_char_a", "#", 4]
+// ["@", "lex_token", "unexpected_char_a", "@", 1]
+// ["aa=@0", "lex_token", "unexpected_char_a", "@", 4]
 
                 return stop_at(
                     "unexpected_char_a",
@@ -4502,11 +4482,15 @@ function jslint_phase2_lex(state) {
 
 // PR-522 - A dangling '}' closes nothing, so forget the last opener. Else
 // 'let bb} = aa' marked an earlier, closed '{' as a pattern.
+// PR-xxx - Look past any unclosed '(' or '[', so '`${aa(bb}`' ends at its '}',
+// but keep them, so the ')' in 'aa(bb}cc)' is not warned instead of the '}'.
 
-            opener_popped = empty();
-            if (opener_stack[0]?.id === "{" || opener_stack[0]?.id === "${") {
-                opener_popped = opener_stack.shift();
-            }
+            opener_popped = opener_stack.find(function (opener) {
+                return opener.id === "{" || opener.id === "${";
+            }) || empty();
+            opener_stack = opener_stack.filter(function (opener) {
+                return opener !== opener_popped;
+            });
             break;
         }
         switch (token_prv_expr.id + " " + id) {
@@ -4709,6 +4693,7 @@ function jslint_phase3_parse(state) {
                 match === undefined
 
 // test_cause:
+// ["`${[0}`", "advance", "expected_a_b", "}", 6]
 // ["aa={};bb}=0", "advance", "expected_a_b", "}", 9]
 // ["let[...aa=0]=0", "advance", "expected_a_b", "=", 10]
 // ["let{...aa=0}=0", "advance", "expected_a_b", "=", 10]
@@ -4719,6 +4704,8 @@ function jslint_phase3_parse(state) {
                 ? stop("expected_a_b", token_nxt, id, artifact())
 
 // test_cause:
+// ["`${(0}`", "advance", "expected_a_b_from_c_d", "(", 6]
+// ["aa(bb}cc)", "advance", "expected_a_b_from_c_d", "(", 6]
 // ["{\"aa\":0", "advance", "expected_a_b_from_c_d", "{", 7]
 
                 : stop(
@@ -8610,7 +8597,6 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // [";{aa}=0", "stmt_lbrace", "naked_block", "{", 2]
 // [";{}", "stmt_lbrace", "naked_block", "{", 2]
-// ["class aa{}", "stmt_lbrace", "naked_block", "{", 9]
 
         warn("naked_block", token_now);
         return block("naked");
@@ -8970,6 +8956,19 @@ function jslint_phase3_parse(state) {
         return the_try;
     }
 
+    function stmt_unexpected() {
+
+// PR-xxx - Stop at 'class', like 'with', instead of warning about each part.
+
+// test_cause:
+// [" with", "stmt_unexpected", "unexpected_a", "with", 2]
+// ["aa=class{}", "stmt_unexpected", "unexpected_a", "class", 4]
+// ["class aa{#aa}", "stmt_unexpected", "unexpected_a", "class", 1]
+// ["with", "stmt_unexpected", "unexpected_a", "with", 1]
+
+        return stop("unexpected_a", token_now);
+    }
+
     function stmt_var() {
         const for_init = token_now.for_init;
         const readonly = token_now.id === "const";
@@ -9139,15 +9138,6 @@ function jslint_phase3_parse(state) {
         }
         scope_function.loop -= 1;
         return the_while;
-    }
-
-    function stmt_with() {
-
-// test_cause:
-// [" with", "stmt_with", "unexpected_a", "with", 2]
-// ["with", "stmt_with", "unexpected_a", "with", 1]
-
-        return stop("unexpected_a", token_now);
     }
 
     function survey(name) {
@@ -9338,6 +9328,7 @@ function jslint_phase3_parse(state) {
     prefix("`", prefix_tick);
     prefix("async", prefix_async);
     prefix("await", prefix_await);
+    prefix("class", stmt_unexpected);
     prefix("function", prefix_function);
     prefix("new", prefix_new);
     prefix("typeof");
@@ -9365,7 +9356,7 @@ function jslint_phase3_parse(state) {
     stmt("try", stmt_try);
     stmt("var", stmt_var);
     stmt("while", stmt_while);
-    stmt("with", stmt_with);
+    stmt("with", stmt_unexpected);
     stmt("{", stmt_lbrace);
     symbol(")");
     symbol("*/");
@@ -9375,7 +9366,6 @@ function jslint_phase3_parse(state) {
     symbol("]");
     symbol("case");
     symbol("catch");
-    symbol("class");
     symbol("default");
     symbol("else");
     symbol("enum");
@@ -9638,7 +9628,6 @@ function jslint_phase4_walk(state) {
 // [";[async]=0", "name_lookup", "undeclared_a", "async", 3]
 // ["aa", "name_lookup", "undeclared_a", "aa", 1]
 // ["async.aa()", "name_lookup", "undeclared_a", "async", 1]
-// ["class aa{}", "name_lookup", "undeclared_a", "aa", 7]
 // ["for([,aa]of 0){}", "name_lookup", "undeclared_a", "aa", 7]
 // ["for([aa]()of 0){}", "name_lookup", "undeclared_a", "aa", 6]
 // ["for([aa]?.bb of 0){}", "name_lookup", "undeclared_a", "aa", 6]
@@ -10010,6 +9999,7 @@ function jslint_phase4_walk(state) {
         let arg;
         let array;
         let cack;
+        let is_primitive;
         let left = thing.expression[0];
         let new_date;
         let paren;
@@ -10027,6 +10017,9 @@ function jslint_phase4_walk(state) {
                 warn("wrap_immediate", thing);
             }
         } else if (left.identifier) {
+            is_primitive = [
+                "BigInt", "Boolean", "Number", "String", "Symbol"
+            ].includes(left.id);
             if (the_new !== undefined) {
 
 // PR-517 - deadcode-confirmed - A branch for 'new Function' never showed its
@@ -10040,14 +10033,7 @@ function jslint_phase4_walk(state) {
 //         warn("unexpected_a", left, "new Function");
 //     }
 
-                if (
-                    left.id[0] > "Z" ||
-                    left.id === "BigInt" ||
-                    left.id === "Boolean" ||
-                    left.id === "Number" ||
-                    left.id === "String" ||
-                    left.id === "Symbol"
-                ) {
+                if (left.id[0] > "Z" || is_primitive) {
 
 // test_cause:
 // ["new BigInt()", "post_b_lparen", "unexpected_a", "new", 1]
@@ -10084,11 +10070,7 @@ function jslint_phase4_walk(state) {
                 if (
                     left.id[0] >= "A" &&
                     left.id[0] <= "Z" &&
-                    left.id !== "BigInt" &&
-                    left.id !== "Boolean" &&
-                    left.id !== "Number" &&
-                    left.id !== "String" &&
-                    left.id !== "Symbol"
+                    !is_primitive
                 ) {
 
 // test_cause:

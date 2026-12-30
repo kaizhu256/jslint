@@ -115,6 +115,11 @@ node jslint.mjs hello.js
 
 ![screenshot](https://kaizhu256.github.io/jslint/branch-beta/.artifact/screenshot_sh_jslint_file.svg)
 
+- to lint several files, list them all
+```shell
+node jslint.mjs aa.js bb.js
+```
+
 
 <br><br>
 
