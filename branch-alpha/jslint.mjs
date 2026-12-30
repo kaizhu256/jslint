@@ -1305,10 +1305,15 @@ function jslint(
     }
 
     function is_weird({arity, id}) {
-        return (
-            ["(regexp)", "=>", "function", "{"].includes(id) ||
-            (id === "[" && arity === "unary")
-        );
+        switch (id) {
+        case "(regexp)":
+        case "=>":
+        case "function":
+        case "{":
+            return true;
+        default:
+            return id === "[" && arity === "unary";
+        }
     }
 
     function scope_block_pop() {
@@ -7199,8 +7204,13 @@ function jslint_phase3_parse(state) {
 
                         default_megastring = true;
                     }
-                    if (["${", "(", "[", "{"].includes(token.id)) {
+                    switch (token.id) {
+                    case "${":
+                    case "(":
+                    case "[":
+                    case "{":
                         depth += 1;
+                        break;
                     }
                     token_before = token;
                 }
@@ -10442,24 +10452,34 @@ function jslint_phase4_walk(state) {
 // ["typeof 0===0;", "pre_b_binary", "expected_string_a", "0", 12]
 
                     warn("expected_string_a", right);
-                } else if (["null", "undefined"].includes(right.value)) {
-
-// test_cause:
-// ["
-// typeof aa==="undefined"
-// ", "pre_b_binary", "unexpected_typeof_a", "undefined", 13]
-
-                    warn("unexpected_typeof_a", right, right.value);
-                } else if (![
-                    "bigint", "boolean", "function", "number", "object",
-                    "string", "symbol"
-                ].includes(right.value)) {
+                } else {
+                    switch (right.value) {
+                    case "bigint":
+                    case "boolean":
+                    case "function":
+                    case "number":
+                    case "object":
+                    case "string":
+                    case "symbol":
+                        break;
+                    default:
 
 // test_cause:
 // ["\"aa\"===typeof 0", "pre_b_binary", "expected_type_string_a", "aa", 1]
 // ["typeof 0===\"aa\"", "pre_b_binary", "expected_type_string_a", "aa", 12]
+// ["
+// typeof aa==="undefined"
+// ", "pre_b_binary", "unexpected_typeof_a", "undefined", 13]
 
-                    warn("expected_type_string_a", right, right.value);
+                        warn((
+                            (
+                                right.value === "null" ||
+                                right.value === "undefined"
+                            )
+                            ? "unexpected_typeof_a"
+                            : "expected_type_string_a"
+                        ), right, right.value);
+                    }
                 }
             }
         }
