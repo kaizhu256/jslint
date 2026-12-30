@@ -11126,9 +11126,6 @@ function jslint_phase5_whitage(state) {
             return;
         }
 
-// If left is ',' or ';' or right is a statement, then if open,
-// right must go at the margin, or if closed, a space between.
-
         if (right.switch) {
             at_margin(-mode_indent);
             return;
@@ -11144,11 +11141,24 @@ function jslint_phase5_whitage(state) {
             expected_at(0);
             return;
         }
-        if (left.id === ",") {
+
+// If left is ',' or ';', then if open, right must go at the margin, or if
+// closed, a space between.
+
+// PR-xxx - Bugfix - Check space after ';' in 1-line for-header.
+
+        if (left.id === "," || left.id === ";") {
             if (!open || closer === "]") {
 
 // test_cause:
 // ["String(0,0);", "whitage_default", "(live)", "", 0]
+// ["
+// function aa() {
+//     for (let bb = 0;bb < 0; bb += 1) {
+//         aa(bb);
+//     }
+// }
+// ", "one_space_only", "expected_space_a_b", "bb", 21]
 
                 one_space();
                 return;
@@ -11161,6 +11171,17 @@ function jslint_phase5_whitage(state) {
 // ["
 // String(
 // 0,0);
+// ", "whitage_default", "(live)", "", 0]
+// ["
+// function aa() {
+//     for (
+//         let bb = 0;
+// bb < 0;
+//         bb += 1
+//     ) {
+//         aa(bb);
+//     }
+// }
 // ", "whitage_default", "(live)", "", 0]
 
             at_margin(0);
@@ -11231,26 +11252,6 @@ function jslint_phase5_whitage(state) {
                 return;
             }
             at_margin(mode_indent);
-            return;
-        }
-        if (left.id === ";") {
-            if (open) {
-
-// test_cause:
-// ["
-// function aa() {
-//     for (
-//         let bb = 0;
-// bb < 0;
-//         bb += 1
-//     ) {
-//         aa(bb);
-//     }
-// }
-// ", "whitage_default", "(live)", "", 0]
-
-                at_margin(0);
-            }
             return;
         }
         if (left.getset) {
