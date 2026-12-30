@@ -2509,6 +2509,7 @@ let aa = 0;
 // PR-xxx - Allow a ternary on 1 line in parens.
 
 aa = (aa ? 0 : 1);
+aa = (aa /* bb */ ? 0 : 1);
 aa(aa ? 0 : 1);
 aa(\`$\{(aa ? 0 : 1)}\`);
                 `)

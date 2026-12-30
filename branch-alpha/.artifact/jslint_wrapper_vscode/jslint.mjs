@@ -1718,7 +1718,10 @@ function jslint(
             );
             break;
         case "use_open":
-            mm = `Wrap a ternary expression in parens.`;
+            mm = (
+                `Wrap a ternary expression in parens, on 1 line` +
+                ` or with a line break after the left paren.`
+            );
             break;
         case "use_spaces":
             mm = `Use spaces, not tabs.`;
@@ -10949,6 +10952,11 @@ function jslint_phase5_whitage(state) {
 // test_cause:
 // ["
 // String(
+//     0, 0
+// );
+// ", "expected_at", "expected_a_at_b_c", "4", 8]
+// ["
+// String(
 //     0,
 //   0
 // );
@@ -10992,21 +11000,7 @@ function jslint_phase5_whitage(state) {
     }
 
     function one_space() {
-        if (left.line === right.line || !open) {
-            if (left.thru + 1 !== right.from && nr_comments_skipped === 0) {
-
-// test_cause:
-// ["String(0,0);", "one_space", "expected_space_a_b", "0", 10]
-
-                warn(
-                    "expected_space_a_b",
-                    right,
-                    artifact(left),
-                    artifact(right)
-                );
-            }
-            return;
-        }
+        if (left.line !== right.line && open) {
 
 // test_cause:
 // ["
@@ -11015,11 +11009,21 @@ function jslint_phase5_whitage(state) {
 // 0};
 // ", "one_space", "(live)", "", 0]
 
-        expected_at(margin);
+            expected_at(margin);
+        } else if (left.thru + 1 !== right.from && nr_comments_skipped === 0) {
+
+// test_cause:
+// ["String(0,0);", "one_space", "expected_space_a_b", "0", 10]
+
+            warn("expected_space_a_b", right, artifact(left), artifact(right));
+        }
     }
 
     function one_space_only() {
-        if (left.line !== right.line || left.thru + 1 !== right.from) {
+        if (
+            left.line !== right.line ||
+            (left.thru + 1 !== right.from && nr_comments_skipped === 0)
+        ) {
             warn("expected_space_a_b", right, artifact(left), artifact(right));
         }
     }
@@ -11129,10 +11133,7 @@ function jslint_phase5_whitage(state) {
             return;
         }
         if (left.id === ",") {
-            if (
-                !open ||
-                (closer === "]" && left.line === right.line)
-            ) {
+            if (!open || closer === "]") {
 
 // test_cause:
 // ["String(0,0);", "whitage_default", "(live)", "", 0]
@@ -11170,6 +11171,18 @@ function jslint_phase5_whitage(state) {
             }
 
 // PR-xxx - Allow a ternary on 1 line in parens, e.g. '(aa ? bb : cc)'.
+
+            if (left.line !== right.line) {
+
+// test_cause:
+// ["
+// String(String//
+// ?0:1);
+// ", "whitage_default", "use_open", "?", 1]
+
+                warn("use_open", right);
+                return;
+            }
 
 // test_cause:
 // ["String(String?0:1);", "one_space_only", "expected_space_a_b", "?", 14]
@@ -11230,22 +11243,6 @@ function jslint_phase5_whitage(state) {
         }
         if (left.getset) {
 
-// PR-514 - Bugfix - On one line, <one_space> still lets a comment sit between
-// the 'get' or 'set' and its name.
-
-            if (left.line === right.line) {
-
-// test_cause:
-// ["
-// /*jslint getset*/
-// String({get aa() {
-//     return;
-// }});
-// ", "whitage_default", "(live)", "", 0]
-
-                one_space();
-            } else {
-
 // test_cause:
 // ["
 // /*jslint getset*/
@@ -11257,8 +11254,7 @@ function jslint_phase5_whitage(state) {
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
 
-                one_space_only();
-            }
+            one_space_only();
             return;
         }
         if (
@@ -11272,6 +11268,10 @@ function jslint_phase5_whitage(state) {
         ) {
 
 // test_cause:
+// ["
+// if(String())//
+// {String();}
+// ", "one_space_only", "expected_space_a_b", "{", 1]
 // ["if(String()){String();}", "whitage_default", "(live)", "", 0]
 
             one_space_only();

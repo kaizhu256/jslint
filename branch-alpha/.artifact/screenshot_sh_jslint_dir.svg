@@ -1,5 +1,5 @@
-<svg height="822" width="800" xmlns="http://www.w3.org/2000/svg">
-<rect height="822" fill="#222" width="800"></rect>
+<svg height="932" width="800" xmlns="http://www.w3.org/2000/svg">
+<rect height="932" fill="#222" width="800"></rect>
 <text
     fill="#7f7"
     font-family="consolas, menlo, monospace"
@@ -65,31 +65,31 @@
     textLength="768"
     x="10"
     y="230"
->jslint - 8ms - ./CHANGELOG.md                                                                    </tspan>
+>jslint - 5ms - ./CHANGELOG.md                                                                    </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="252"
->jslint - 83ms - ./README.md                                                                      </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="274"
->jslint - 83ms - ./asset_image_logo_256.html                                                      </tspan>
-<tspan
-    lengthAdjust="spacingAndGlyphs"
-    textLength="768"
-    x="10"
-    y="296"
 >jslint ./hello.js                                                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
-    y="318"
+    y="274"
 > 1. Undeclared 'console'. // line 1, column 1                                                    </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="296"
+>    console.log('hello world');                                                                  </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="318"
+> 2. Use double quotes, not single quotes. // line 1, column 13                                   </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
@@ -101,127 +101,157 @@
     textLength="768"
     x="10"
     y="362"
-> 2. Use double quotes, not single quotes. // line 1, column 13                                   </tspan>
+>jslint - 11ms - ./hello.js                                                                       </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="384"
->    console.log('hello world');                                                                  </tspan>
+>jslint ./hello_autofix.js                                                                        </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="406"
->jslint - 91ms - ./hello.js                                                                       </tspan>
+> 1. Expected 'hello world' at column 5, not column 1. // line 4, column 1                        </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="428"
->jslint - 91ms - ./hello_autofix.js                                                               </tspan>
+>    "hello world");                                                                              </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="450"
->jslint ./hello_report.js                                                                         </tspan>
+> 2. Expected ')' at column 1, not column 14. // line 4, column 14                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="472"
-> 1. Undeclared 'console'. // line 1, column 17                                                   </tspan>
+>    "hello world");                                                                              </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="494"
->    function foo() {console.log('hello world');}                                                 </tspan>
+>jslint - 14ms - ./hello_autofix.js                                                               </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="516"
-> 2. Use double quotes, not single quotes. // line 1, column 29                                   </tspan>
+>jslint ./hello_report.js                                                                         </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="538"
->    function foo() {console.log('hello world');}                                                 </tspan>
+> 1. Undeclared 'console'. // line 1, column 17                                                   </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="560"
->jslint - 92ms - ./hello_report.js                                                                </tspan>
+>    function foo() {console.log('hello world');}                                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="582"
->jslint - 122ms - ./index.html                                                                    </tspan>
+> 2. Use double quotes, not single quotes. // line 1, column 29                                   </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="604"
->jslint - 378ms - ./jslint.js                                                                     </tspan>
+>    function foo() {console.log('hello world');}                                                 </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="626"
->jslint - 569ms - ./jslint.mjs                                                                    </tspan>
+>jslint - 16ms - ./hello_report.js                                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="648"
->jslint - 660ms - ./jslint_ci.sh                                                                  </tspan>
+>jslint - 43ms - ./README.md                                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="670"
->jslint - 663ms - ./jslint_wrapper_cjs.cjs                                                        </tspan>
+>jslint - 294ms - ./jslint.mjs                                                                    </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="692"
->jslint - 665ms - ./jslint_wrapper_codemirror.html                                                </tspan>
+>jslint - 393ms - ./jslint_ci.sh                                                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="714"
->jslint - 667ms - ./jslint_wrapper_codemirror.js                                                  </tspan>
+>jslint - 395ms - ./jslint_wrapper_cjs.cjs                                                        </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="736"
->jslint - 672ms - ./jslint_wrapper_vscode.js                                                      </tspan>
+>jslint - 396ms - ./jslint_wrapper_codemirror.html                                                </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="758"
->jslint - 668ms - ./package.json                                                                  </tspan>
+>jslint - 400ms - ./jslint_wrapper_codemirror.js                                                  </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="780"
->jslint - 730ms - ./test.mjs                                                                      </tspan>
+>jslint - 413ms - ./jslint_wrapper_vscode.js                                                      </tspan>
 <tspan
     lengthAdjust="spacingAndGlyphs"
     textLength="768"
     x="10"
     y="802"
->jslint - 809ms - ./test_coverage_merge_data.json                                                 </tspan>
+>jslint - 425ms - ./index.html                                                                    </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="824"
+>jslint - 425ms - ./asset_image_logo_256.html                                                     </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="846"
+>jslint - 616ms - ./jslint.js                                                                     </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="868"
+>jslint - 617ms - ./package.json                                                                  </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="890"
+>jslint - 690ms - ./test_coverage_merge_data.json                                                 </tspan>
+<tspan
+    lengthAdjust="spacingAndGlyphs"
+    textLength="768"
+    x="10"
+    y="912"
+>jslint - 729ms - ./test.mjs                                                                      </tspan>
 
 </text>
 </svg>
