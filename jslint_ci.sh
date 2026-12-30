@@ -1670,9 +1670,7 @@ import moduleFs from "fs";
                 );
                 runListBad = runList.filter(function (run) {
                     return runIsDone(run) && ![
-                        "neutral",
-                        "skipped",
-                        "success"
+                        "neutral", "skipped", "success"
                     ].includes(run.conclusion);
                 });
                 moduleAssert.ok(

@@ -1305,10 +1305,15 @@ function jslint(
     }
 
     function is_weird({arity, id}) {
-        return (
-            ["(regexp)", "=>", "function", "{"].includes(id) ||
-            (id === "[" && arity === "unary")
-        );
+        switch (id) {
+        case "(regexp)":
+        case "=>":
+        case "function":
+        case "{":
+            return true;
+        default:
+            return id === "[" && arity === "unary";
+        }
     }
 
     function scope_block_pop() {
@@ -3839,12 +3844,15 @@ function jslint_phase2_lex(state) {
             : token_prv_expr.id
         );
         let the_token;
-        if (
-            [
-                "case", "delete", "in", "instanceof", "new", "typeof", "void",
-                "yield"
-            ].includes(id)
-        ) {
+        switch (id) {
+        case "case":
+        case "delete":
+        case "in":
+        case "instanceof":
+        case "new":
+        case "typeof":
+        case "void":
+        case "yield":
 
 // test_cause:
 // ["case /./", "lex_slash_or_regexp", "unexpected_a", "(regexp)", 6]
@@ -4898,13 +4906,12 @@ function jslint_phase3_parse(state) {
 // <name>, is a constant.
 
         let key;
-        if (
-            value.id === "(number)" ||
-            value.id === "(string)" ||
-            value.id === "false" ||
-            value.id === "null" ||
-            value.id === "true"
-        ) {
+        switch (value.id) {
+        case "(number)":
+        case "(string)":
+        case "false":
+        case "null":
+        case "true":
 
 // PR-519 - Warn constant-key computed property-name. One way to write a
 // constant key: '{"aa": bb}', not '{["aa"]: bb}'.
@@ -4937,6 +4944,7 @@ function jslint_phase3_parse(state) {
                 ))
                 : key
             ), `[${key}]`);
+            break;
         }
     }
 
@@ -7196,8 +7204,13 @@ function jslint_phase3_parse(state) {
 
                         default_megastring = true;
                     }
-                    if (["${", "(", "[", "{"].includes(token.id)) {
+                    switch (token.id) {
+                    case "${":
+                    case "(":
+                    case "[":
+                    case "{":
                         depth += 1;
+                        break;
                     }
                     token_before = token;
                 }
@@ -7921,7 +7934,65 @@ function jslint_phase3_parse(state) {
         let the_thing;
 
         the_export.expression = [];
-        if (token_nxt.id === "default") {
+        switch (token_nxt.id) {
+
+// PR-439 - Add grammar for "export async function ...".
+
+        case "async":
+        case "function":
+
+// test_cause:
+// ["export async function aa(){}", "stmt_export", "freeze_exports", "async", 8]
+// ["export function aa(){}", "stmt_export", "freeze_exports", "function", 8]
+
+            warn("freeze_exports");
+            the_name = token_nxt;
+            the_thing = parse_statement_single();
+            if (the_thing.id !== "function") {
+
+// PR-522 - Bugfix - Stop on 'export async', instead of crash.
+
+// test_cause:
+// ["export async", "stmt_export", "unexpected_a", "async", 8]
+// ["export async.aa", "stmt_export", "unexpected_a", "async", 8]
+// ["export async=>0", "stmt_export", "unexpected_a", "async", 8]
+
+                return stop("unexpected_a", the_name);
+            }
+            the_name = the_thing.name;
+            the_id = the_name.id;
+            the_name.used = true;
+
+// PR-517 - deadcode-confirmed - This duplicate is never shown. An earlier
+// export of <the_id> needs it declared at top level, so declaring it again
+// above warns redefinition_a_b on the same token first, and <warn> drops a
+// second warning on one token.
+//
+// deadcode-revive - Check for the duplicate before <parse_statement_single>
+// declares the name, or let a token carry more than one warning.
+//
+// if (export_dict[the_id] !== undefined) {
+//     warn("duplicate_a", the_name);
+// }
+
+            export_dict[the_id] = the_thing;
+            the_export.expression.push(the_thing);
+            the_thing.statement = false;
+            the_thing.arity = "unary";
+            break;
+        case "const":
+        case "let":
+        case "var":
+
+// test_cause:
+// ["export const", "stmt_export", "unexpected_a", "const", 8]
+// ["export let", "stmt_export", "unexpected_a", "let", 8]
+// ["export var", "stmt_export", "unexpected_a", "var", 8]
+
+            warn("unexpected_a");
+            parse_statement_single();
+            break;
+        case "default":
             if (export_dict.default !== undefined) {
 
 // test_cause:
@@ -7958,101 +8029,45 @@ function jslint_phase3_parse(state) {
             }
             export_dict.default = the_thing;
             the_export.expression.push(the_thing);
-        } else {
-
-// PR-439 - Add grammar for "export async function ...".
-
-            if (token_nxt.id === "function" || token_nxt.id === "async") {
-
-// test_cause:
-// ["export async function aa(){}", "stmt_export", "freeze_exports", "async", 8]
-// ["export function aa(){}", "stmt_export", "freeze_exports", "function", 8]
-
-                warn("freeze_exports");
-                the_name = token_nxt;
-                the_thing = parse_statement_single();
-                if (the_thing.id !== "function") {
-
-// PR-522 - Bugfix - Stop on 'export async', instead of crash.
-
-// test_cause:
-// ["export async", "stmt_export", "unexpected_a", "async", 8]
-// ["export async.aa", "stmt_export", "unexpected_a", "async", 8]
-// ["export async=>0", "stmt_export", "unexpected_a", "async", 8]
-
-                    return stop("unexpected_a", the_name);
-                }
-                the_name = the_thing.name;
-                the_id = the_name.id;
-                the_name.used = true;
-
-// PR-517 - deadcode-confirmed - This duplicate is never shown. An earlier
-// export of <the_id> needs it declared at top level, so declaring it again
-// above warns redefinition_a_b on the same token first, and <warn> drops a
-// second warning on one token.
-//
-// deadcode-revive - Check for the duplicate before <parse_statement_single>
-// declares the name, or let a token carry more than one warning.
-//
-// if (export_dict[the_id] !== undefined) {
-//     warn("duplicate_a", the_name);
-// }
-
-                export_dict[the_id] = the_thing;
-                the_export.expression.push(the_thing);
-                the_thing.statement = false;
-                the_thing.arity = "unary";
-            } else if (
-                token_nxt.id === "var" ||
-                token_nxt.id === "let" ||
-                token_nxt.id === "const"
-            ) {
-
-// test_cause:
-// ["export const", "stmt_export", "unexpected_a", "const", 8]
-// ["export let", "stmt_export", "unexpected_a", "let", 8]
-// ["export var", "stmt_export", "unexpected_a", "var", 8]
-
-                warn("unexpected_a");
-                parse_statement_single();
-            } else if (token_nxt.id === "{") {
+            break;
+        case "{":
 
 // test_cause:
 // ["export {}", "stmt_export", "(live)", "", 0]
 
-                advance("{");
-                parse_comma_list(function () {
-                    if (!token_nxt.identifier) {
+            advance("{");
+            parse_comma_list(function () {
+                if (!token_nxt.identifier) {
 
 // test_cause:
 // ["export {}", "stmt_export", "expected_identifier_a", "}", 9]
 // ["export {};", "stmt_export", "expected_identifier_a", "}", 9]
 
-                        return stop("expected_identifier_a", token_nxt);
-                    }
-                    the_id = token_nxt.id;
-                    export_list.push(token_nxt);
-                    the_name = token_global.context[the_id];
-                    if (the_name === undefined) {
+                    return stop("expected_identifier_a", token_nxt);
+                }
+                the_id = token_nxt.id;
+                export_list.push(token_nxt);
+                the_name = token_global.context[the_id];
+                if (the_name === undefined) {
 
 // test_cause:
 // ["export {aa}", "stmt_export", "unexpected_a", "aa", 9]
 
-                        warn("unexpected_a");
-                    } else {
-                        the_name.used = true;
-                        if (export_dict[the_id] !== undefined) {
+                    warn("unexpected_a");
+                } else {
+                    the_name.used = true;
+                    if (export_dict[the_id] !== undefined) {
 
 // test_cause:
 // ["let aa;export{aa,aa}", "stmt_export", "duplicate_a", "aa", 18]
 
-                            warn("duplicate_a");
-                        }
-                        export_dict[the_id] = the_name;
+                        warn("duplicate_a");
                     }
-                    advance();
-                    the_export.expression.push(the_thing);
-                });
+                    export_dict[the_id] = the_name;
+                }
+                advance();
+                the_export.expression.push(the_thing);
+            });
 
 // PR-439 - Check exported properties are ordered.
 
@@ -8061,16 +8076,16 @@ function jslint_phase3_parse(state) {
 // let aa;let bb;export {bb, aa};
 // ", "check_ordered", "expected_a_b_before_c_d", "aa", 27]
 
-                check_ordered("export", export_list);
-                advance("}");
-                semicolon();
-            } else {
+            check_ordered("export", export_list);
+            advance("}");
+            semicolon();
+            break;
+        default:
 
 // test_cause:
 // ["export", "stmt_export", "unexpected_a", "(end)", 6]
 
-                return stop("unexpected_a");
-            }
+            return stop("unexpected_a");
         }
         state.mode_module = true;
         return the_export;
@@ -10320,11 +10335,8 @@ function jslint_phase4_walk(state) {
     }
 
     function post_u_unary(thing) {
-        if (thing.id === "`") {
-            thing.constant = thing.expression.every(function (thing) {
-                return thing.constant;
-            });
-        } else if (thing.id === "!") {
+        switch (thing.id) {
+        case "!":
             if (thing.expression.constant === true) {
 
 // test_cause:
@@ -10332,7 +10344,8 @@ function jslint_phase4_walk(state) {
 
                 warn("unexpected_a", thing);
             }
-        } else if (thing.id === "!!") {
+            break;
+        case "!!":
             if (!option_dict.convert) {
 
 // test_cause:
@@ -10341,7 +10354,15 @@ function jslint_phase4_walk(state) {
 
                 warn("expected_a_b", thing, "Boolean(...)", "!!");
             }
-        } else if (thing.id !== "new") {
+            break;
+        case "`":
+            thing.constant = thing.expression.every(function (thing) {
+                return thing.constant;
+            });
+            break;
+        case "new":
+            break;
+        default:
             thing.constant = thing.expression?.constant;
         }
     }
@@ -10431,24 +10452,34 @@ function jslint_phase4_walk(state) {
 // ["typeof 0===0;", "pre_b_binary", "expected_string_a", "0", 12]
 
                     warn("expected_string_a", right);
-                } else if (["null", "undefined"].includes(right.value)) {
-
-// test_cause:
-// ["
-// typeof aa==="undefined"
-// ", "pre_b_binary", "unexpected_typeof_a", "undefined", 13]
-
-                    warn("unexpected_typeof_a", right, right.value);
-                } else if (![
-                    "bigint", "boolean", "function", "number", "object",
-                    "string", "symbol"
-                ].includes(right.value)) {
+                } else {
+                    switch (right.value) {
+                    case "bigint":
+                    case "boolean":
+                    case "function":
+                    case "number":
+                    case "object":
+                    case "string":
+                    case "symbol":
+                        break;
+                    default:
 
 // test_cause:
 // ["\"aa\"===typeof 0", "pre_b_binary", "expected_type_string_a", "aa", 1]
 // ["typeof 0===\"aa\"", "pre_b_binary", "expected_type_string_a", "aa", 12]
+// ["
+// typeof aa==="undefined"
+// ", "pre_b_binary", "unexpected_typeof_a", "undefined", 13]
 
-                    warn("expected_type_string_a", right, right.value);
+                        warn((
+                            (
+                                right.value === "null" ||
+                                right.value === "undefined"
+                            )
+                            ? "unexpected_typeof_a"
+                            : "expected_type_string_a"
+                        ), right, right.value);
+                    }
                 }
             }
         }
@@ -10641,9 +10672,17 @@ function jslint_phase4_walk(state) {
 
                     walk_statement(thing.block);
                 }
-                if (
-                    thing.arity === "preassign" || thing.arity === "postassign"
-                ) {
+                switch (thing.arity) {
+                case "assignment":
+                case "statement":
+
+// test_cause:
+// ["aa[aa=0]", "walk_expression", "unexpected_statement_a", "=", 6]
+
+                    warn("unexpected_statement_a", thing);
+                    break;
+                case "postassign":
+                case "preassign":
 
 // test_cause:
 // ["if(++aa){}", "walk_expression", "unexpected_a", "++", 4]
@@ -10652,15 +10691,7 @@ function jslint_phase4_walk(state) {
 // ["if(aa--){}", "walk_expression", "unexpected_a", "--", 6]
 
                     warn("unexpected_a", thing);
-                } else if (
-                    thing.arity === "statement" ||
-                    thing.arity === "assignment"
-                ) {
-
-// test_cause:
-// ["aa[aa=0]", "walk_expression", "unexpected_statement_a", "=", 6]
-
-                    warn("unexpected_statement_a", thing);
+                    break;
                 }
 
 // test_cause:
