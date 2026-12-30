@@ -380,9 +380,9 @@ jstestIt((
     }
 }</pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
-    })).result[0].functions[0].ranges, rangeListCreate([
-        [0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]
-    ]));
+            }
+        ]
+    });
 });
 jstestIt((
     "test merge-unshared-function handling-behavior"
@@ -695,7 +695,10 @@ await Promise.all(fixtureList.map(async function ([
         };
     });
     const mode_autofix = (
-        option_dict.autofix === true    // 1 is a pass count.
+
+// Not truthiness - 1 is a pass count.
+
+        option_dict.autofix === true
         ? 256
         : Math.max(0, Number(option_dict.autofix) || 0)
     );
@@ -711,8 +714,7 @@ await Promise.all(fixtureList.map(async function ([
         finally: 0,
         from: 0,
         function_body: true,
-        id: "(global)",
-       ...
+        id: "(g...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -1896,9 +1898,9 @@ jstestIt((
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
-    })).result[0].functions[0].ranges, rangeListCreate([
-        [0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]
-    ]));
+            }
+        ]
+    });
 });
 jstestIt((
     "test merge-unshared-function handling-behavior"

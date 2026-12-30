@@ -1422,6 +1422,24 @@ jstestDescribe((
             0
         );
 
+// An empty <source> is linted too, instead of the file on disk, but null is
+// not a source.
+
+        await jslint.jslint_cli({
+            file: bad,
+            mode_cli: true,
+            process_argv: ["node", "jslint.mjs"],
+            process_exit: processExit0,
+            source: ""
+        });
+        await jslint.jslint_cli({
+            file: clean,
+            mode_cli: true,
+            process_argv: ["node", "jslint.mjs"],
+            process_exit: processExit0,
+            source: null
+        });
+
 // The current directory prints as '.', and a path outside it in full, even if
 // named alike. A '\' is a separator only in windows. Parameter <source> keeps
 // it from linting any of them.
@@ -2174,6 +2192,12 @@ aa();
                 `)
             ],
             literal: [
+
+// A template with '${', or with a tag, is not a constant key.
+
+                "/*property raw*/\nString([0][String.raw`${0}`]);",
+                "/*property raw*/\nString([0][String.raw`aa`]);",
+                "/*property*/\nString([0][`${0}`]);",
                 "String(\"\".at());",
                 "String(\"\\u{000041}\");",
                 "String(\"\\u{10FFFF}\");",
@@ -4538,6 +4562,52 @@ jstestDescribe((
         });
     });
     jstestIt((
+        "test merge-ranges handling-behavior"
+    ), function () {
+        function rangeListCreate(list) {
+            return list.map(function ([startOffset, endOffset, count]) {
+                return {count, endOffset, startOffset};
+            });
+        }
+        [
+            [
+
+// Two ranges are split at the same offset.
+
+                [[0, 5, 1], [0, 2, 0]],
+                [[0, 5, 1], [1, 4, 0]],
+                [[0, 5, 1], [1, 3, 0]],
+                [[0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]]
+            ], [
+
+// An empty range is in both lists.
+
+                [[0, 5, 1], [2, 2, 0]],
+                [[0, 5, 1], [2, 2, 0]],
+                [[0, 5, 2], [2, 2, 1]]
+            ]
+        ].forEach(function (list) {
+            const expected = list.pop();
+            assertJsonEqual(v8CoverageListMerge(list.map(function (ranges) {
+                return {
+                    result: [
+                        {
+                            functions: [
+                                {
+                                    functionName: "test",
+                                    isBlockCoverage: true,
+                                    ranges: rangeListCreate(ranges)
+                                }
+                            ],
+                            scriptId: "123",
+                            url: "/lib.js"
+                        }
+                    ]
+                };
+            })).result[0].functions[0].ranges, rangeListCreate(expected));
+        });
+    });
+    jstestIt((
         "test merge-two-identical-lists handling-behavior"
     ), function () {
         assertJsonEqual(v8CoverageListMerge([
@@ -4580,38 +4650,6 @@ jstestDescribe((
                 }
             ]
         });
-    });
-    jstestIt((
-        "test merge-two-splits-at-same-offset handling-behavior"
-    ), function () {
-        function rangeListCreate(list) {
-            return list.map(function ([startOffset, endOffset, count]) {
-                return {count, endOffset, startOffset};
-            });
-        }
-        assertJsonEqual(v8CoverageListMerge([
-            [[0, 5, 1], [0, 2, 0]],
-            [[0, 5, 1], [1, 4, 0]],
-            [[0, 5, 1], [1, 3, 0]]
-        ].map(function (list) {
-            return {
-                result: [
-                    {
-                        functions: [
-                            {
-                                functionName: "test",
-                                isBlockCoverage: true,
-                                ranges: rangeListCreate(list)
-                            }
-                        ],
-                        scriptId: "123",
-                        url: "/lib.js"
-                    }
-                ]
-            };
-        })).result[0].functions[0].ranges, rangeListCreate([
-            [0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]
-        ]));
     });
     jstestIt((
         "test merge-unshared-function handling-behavior"

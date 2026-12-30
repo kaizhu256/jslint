@@ -1134,7 +1134,10 @@ function jslint(
         };
     });
     const mode_autofix = (
-        option_dict.autofix === true    // 1 is a pass count.
+
+// Not truthiness - 1 is a pass count.
+
+        option_dict.autofix === true
         ? 256
         : Math.max(0, Number(option_dict.autofix) || 0)
     );
@@ -2584,7 +2587,7 @@ async function jslint_cli({
             file = file.slice(process.cwd().length + 1) || ".";
         }
         file = file.replaceAll(modulePath.sep, "/").replace((/\/$/), "");
-        if (source) {
+        if (typeof source === "string") {
             return jslint_from_file_fix(source, file);
         }
 
@@ -3107,7 +3110,10 @@ function jslint_phase2_lex(state) {
                 }
                 snippet.push(line_source);
                 line_source = read_line();
-                if (line_source === undefined) {    // '' is a blank line.
+
+// Not truthiness - '' is a blank line.
+
+                if (line_source === undefined) {
 
 // test_cause:
 // ["/*", "lex_comment", "unclosed_comment", "", 2]
@@ -4559,7 +4565,10 @@ function jslint_phase2_lex(state) {
 
     option_set_item("ecma", true);
     Object.keys(option_dict).sort().forEach(function (key) {
-        option_set_item(key, option_dict[key] === true);  // 'false' is truthy.
+
+// Not truthiness - 'false' is truthy.
+
+        option_set_item(key, option_dict[key] === true);
     });
     object_assign_from_list(global_dict, global_list, "user-defined");
 
@@ -5396,7 +5405,10 @@ function jslint_phase3_parse(state) {
             ? value
             : function () {
                 token_now.constant = true;
-                if (value !== undefined) {      // Keep false and null.
+
+// Not truthiness - false and null are values.
+
+                if (value !== undefined) {
                     token_now.value = value;
                 }
                 return token_now;
@@ -5627,7 +5639,13 @@ function jslint_phase3_parse(state) {
         const the_token = token_now;
         let name;
         let the_subscript = parse_expression(0);
-        if (the_subscript.id === "(string)" || the_subscript.id === "`") {
+
+// A template with '${', or with a tag, is not a constant key.
+
+        if (
+            the_subscript.id === "(string)" ||
+            (the_subscript.id === "`" && the_subscript.expression.length === 0)
+        ) {
             name = survey(the_subscript);
 
 // PR-404 - Add new sub-directive "subscript" to play nice with Google Closure.
@@ -9215,8 +9233,9 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["/*property aa*/\naa.bb", "survey", "unregistered_property_a", "bb", 4]
+// ["/*property aa*/\naa[`bb`]", "survey", "unregistered_property_a", "bb", 4]
 
-                warn("unregistered_property_a", name);
+                warn("unregistered_property_a", name, id);
             }
         } else if (
             !option_dict.nomen &&
@@ -12648,9 +12667,8 @@ function v8CoverageListMerge(processCovs) {
 
 // This function will return <resultChildren> with <parentTrees> merged.
 
-        const queueList = [];   // List of children, sorted by tree.start.
+        const queueList = [];   // Stack of children, lowest tree.start last.
         const resultChildren = [];
-        let queueListIi = 0;
         function treeSplit(tree, offset) {
 
 // This function will split <tree> along <offset> and return the right-side.
@@ -12692,36 +12710,33 @@ function v8CoverageListMerge(processCovs) {
             });
         });
         queueList.sort(function (aa, bb) {
-            return aa.tree.start - bb.tree.start;
+            return bb.tree.start - aa.tree.start;
         });
 
 // Merge each range [start, end) of overlapping children into one child. Those
 // at <start> set <end>, and one that goes past <end> is split.
 
-        while (queueListIi < queueList.length) {
+        while (queueList.length > 0) {
             const parentToChildDict = new Map();    // Map parent to children.
-            const rangeList = [queueList[queueListIi]];
+            const rangeList = [queueList.pop()];
             const {start} = rangeList[0].tree;
-            let end = Math.max(start + 1, rangeList[0].tree.end);
-            queueListIi += 1;
-            while (queueList[queueListIi]?.tree.start < end) {
-                const elem = queueList[queueListIi];
+            let {end} = rangeList[0].tree;
+            while (queueList.at(-1)?.tree.start < end) {
+                const elem = queueList.pop();
                 if (elem.tree.start === start) {
                     end = Math.max(end, elem.tree.end);
                 }
                 rangeList.push(elem);
-                queueListIi += 1;
             }
             for (const {parentIi, tree} of rangeList) {
                 if (tree.end > end) {
 
-// Requeue the right-side, in a slot already consumed.
+// Requeue the right-side.
 
-                    queueListIi -= 1;
-                    queueList[queueListIi] = {
+                    queueList.push({
                         parentIi,
                         tree: treeSplit(tree, end)
-                    };
+                    });
                 }
                 dictKeyValueAppend(parentToChildDict, parentIi, tree);
             }

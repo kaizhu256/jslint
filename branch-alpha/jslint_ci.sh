@@ -3845,9 +3845,8 @@ function v8CoverageListMerge(processCovs) {
  }
 
  function mergeTreeListToChildren(parentTrees) {
-  const queueList = [];   // List of children, sorted by tree.start.
+  const queueList = [];   // Stack of children, lowest tree.start last.
   const resultChildren = [];
-  let queueListIi = 0;
   function treeSplit(tree, offset) {
    const {children, delta, end} = tree;
    const childrenRight = [];
@@ -3878,29 +3877,26 @@ function v8CoverageListMerge(processCovs) {
    });
   });
   queueList.sort(function (aa, bb) {
-   return aa.tree.start - bb.tree.start;
+   return bb.tree.start - aa.tree.start;
   });
-  while (queueListIi < queueList.length) {
+  while (queueList.length > 0) {
    const parentToChildDict = new Map(); // Map parent to children.
-   const rangeList = [queueList[queueListIi]];
+   const rangeList = [queueList.pop()];
    const {start} = rangeList[0].tree;
-   let end = Math.max(start + 1, rangeList[0].tree.end);
-   queueListIi += 1;
-   while (queueList[queueListIi]?.tree.start < end) {
-    const elem = queueList[queueListIi];
+   let {end} = rangeList[0].tree;
+   while (queueList.at(-1)?.tree.start < end) {
+    const elem = queueList.pop();
     if (elem.tree.start === start) {
      end = Math.max(end, elem.tree.end);
     }
     rangeList.push(elem);
-    queueListIi += 1;
    }
    for (const {parentIi, tree} of rangeList) {
     if (tree.end > end) {
-     queueListIi -= 1;
-     queueList[queueListIi] = {
+     queueList.push({
       parentIi,
       tree: treeSplit(tree, end)
-     };
+     });
     }
     dictKeyValueAppend(parentToChildDict, parentIi, tree);
    }
