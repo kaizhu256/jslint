@@ -374,15 +374,16 @@ jstestDescribe((
         "test globExclude-top-level handling-behavior"
     ), function () {
 
-// A wildcard must not run on from one pathname into the next.
+// A wildcard must not run on from one pathname into the next, and 2 matches in
+// a row must both count.
 
-        const pathnameList = ["aa.js", "bb.mjs", "cc.txt", "dd.js"];
+        const pathnameList = ["aa.js", "bb.mjs", "cc.txt", "dd.js", "ee.js"];
         assertJsonEqual(
             globExclude({
                 includeList: ["*.js"],
                 pathnameList
             }).pathnameList,
-            ["aa.js", "dd.js"]
+            ["aa.js", "dd.js", "ee.js"]
         );
         assertJsonEqual(
             globExclude({
