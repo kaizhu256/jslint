@@ -2858,7 +2858,6 @@ function jslint_phase2_lex(state) {
         warn_at,
         warning_list
     } = state;
-    const opener_stack = [];    // Stack of opener tokens: (, [, {, ${.
     let char;                   // The current character being lexed.
     let column = 0;             // The column number of the next character.
     let from;                   // The starting column number of the token.
@@ -2870,6 +2869,7 @@ function jslint_phase2_lex(state) {
     let mode_regexp;            // true if regular expression literal seen on
                                 // ... this line.
     let opener_popped = empty();        // Last token popped from opener_stack.
+    let opener_stack = [];      // Stack of opener tokens: (, [, {, ${.
     let snippet = "";           // A piece of string.
     let token_1;                // The first token.
     let token_mega;             // The innermost open megastring, if any.
@@ -4482,11 +4482,15 @@ function jslint_phase2_lex(state) {
 
 // PR-522 - A dangling '}' closes nothing, so forget the last opener. Else
 // 'let bb} = aa' marked an earlier, closed '{' as a pattern.
-// PR-xxx - Pop any unclosed '(' or '[' too, so '`${aa(bb}`' ends at its '}'.
+// PR-xxx - Look past any unclosed '(' or '[', so '`${aa(bb}`' ends at its '}',
+// but keep them, so the ')' in 'aa(bb}cc)' is not warned instead of the '}'.
 
-            do {
-                opener_popped = opener_stack.shift() || empty();
-            } while (["(", "["].includes(opener_popped.id));
+            opener_popped = opener_stack.find(function (opener) {
+                return opener.id === "{" || opener.id === "${";
+            }) || empty();
+            opener_stack = opener_stack.filter(function (opener) {
+                return opener !== opener_popped;
+            });
             break;
         }
         switch (token_prv_expr.id + " " + id) {
@@ -4701,6 +4705,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["`${(0}`", "advance", "expected_a_b_from_c_d", "(", 6]
+// ["aa(bb}cc)", "advance", "expected_a_b_from_c_d", "(", 6]
 // ["{\"aa\":0", "advance", "expected_a_b_from_c_d", "{", 7]
 
                 : stop(

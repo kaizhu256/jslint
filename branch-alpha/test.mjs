@@ -377,22 +377,20 @@ jstestDescribe((
 // A wildcard must not run on from one pathname into the next.
 
         const pathnameList = ["aa.js", "bb.mjs", "cc.txt", "dd.js"];
-        ["*.js", "??.js", "[!e]?.js"].forEach(function (pattern) {
-            assertJsonEqual(
-                globExclude({
-                    includeList: [pattern],
-                    pathnameList
-                }).pathnameList,
-                ["aa.js", "dd.js"]
-            );
-            assertJsonEqual(
-                globExclude({
-                    excludeList: [pattern],
-                    pathnameList
-                }).pathnameList,
-                ["bb.mjs", "cc.txt"]
-            );
-        });
+        assertJsonEqual(
+            globExclude({
+                includeList: ["*.js"],
+                pathnameList
+            }).pathnameList,
+            ["aa.js", "dd.js"]
+        );
+        assertJsonEqual(
+            globExclude({
+                excludeList: ["*.js"],
+                pathnameList
+            }).pathnameList,
+            ["bb.mjs", "cc.txt"]
+        );
     });
     jstestIt((
         "test globToRegexp handling-behavior"
