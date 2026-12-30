@@ -12648,196 +12648,103 @@ function v8CoverageListMerge(processCovs) {
 
 // This function will return <resultChildren> with <parentTrees> merged.
 
-        let openRange;
-        let parentToChildDict = new Map();      // Map parent to child.
-        let queueList;
+        const queueList = [];   // List of children, sorted by tree.start.
+        const resultChildren = [];
         let queueListIi = 0;
-        let queueOffset;
-        let queueTrees;
-        let resultChildren = [];
-        let startToTreeDict = new Map();        // Map tree.start to tree.
-        function nextXxx() {
-
-// Increment nextOffset, nextTrees.
-
-            let [
-                nextOffset, nextTrees
-            ] = queueList[queueListIi] || [];
-            if (!queueTrees) {
-                queueListIi += 1;
-
-// Increment nextOffset, nextTrees.
-
-            } else if (nextOffset === undefined || nextOffset > queueOffset) {
-                nextOffset = queueOffset;
-                nextTrees = queueTrees;
-                queueTrees = undefined;
-
-// Concat queueTrees to nextTrees.
-
-            } else {
-                if (nextOffset === queueOffset) {
-                    queueTrees.forEach(function (tree) {
-                        nextTrees.push(tree);
-                    });
-                    queueTrees = undefined;
-                }
-                queueListIi += 1;
-            }
-
-// Reached end of queueList.
-
-            if (nextOffset === undefined) {     // 0 is an offset.
-                if (openRange) {
-
-// Append nested-children from parentToChildDict (within openRange) to
-// resultChildren.
-
-                    resultAppendNextChild();
-                }
-                return true;
-            }
-            if (openRange && openRange.end <= nextOffset) {
-
-// Append nested-children from parentToChildDict (within openRange) to
-// resultChildren.
-
-                resultAppendNextChild();
-                openRange = undefined;
-            }
-            if (!openRange) {
-                queueOffset = nextTrees.reduce(function (end, {tree}) {
-                    return Math.max(end, tree.end);
-                }, nextOffset + 1);
-                openRange = {
-                    end: queueOffset,
-                    start: nextOffset
-                };
-            }
-            nextTrees.forEach(function ({
-                parentIi,
-                tree
-            }) {
-                if (tree.end > openRange.end) {
-
-// new RangeTreeWithParent().
-
-                    queueTrees = queueTrees || [];
-                    queueTrees.push({
-                        parentIi,
-                        tree: treeSplit(tree, openRange.end)
-                    });
-                }
-
-// Append children from nextTrees to parentToChildDict.
-
-                dictKeyValueAppend(parentToChildDict, parentIi, tree);
-            });
-        }
-        function resultAppendNextChild() {
-
-// This function will append next child to <resultChildren>.
-
-            let treesMatching = [];
-            parentToChildDict.forEach(function (nested) {
-                if (
-                    nested.length === 1 &&
-                    nested[0].start === openRange.start &&
-                    nested[0].end === openRange.end
-                ) {
-                    treesMatching.push(nested[0]);
-                } else {
-
-// new rangeTreeCreate().
-
-                    treesMatching.push({
-                        children: nested,
-                        delta: 0,
-                        end: openRange.end,
-                        start: openRange.start
-                    });
-                }
-            });
-            parentToChildDict.clear();
-
-// Recurse mergeTreeList.
-
-            resultChildren.push(mergeTreeList(treesMatching));
-        }
         function treeSplit(tree, offset) {
 
 // This function will split <tree> along <offset> and return the right-side.
 // @precondition `tree.start < offset && offset < tree.end`
 // @return RangeTree Right part
 
-            let child;
-            let ii = 0;
-            let leftChildLen = tree.children.length;
-            let mid;
-            let resultTree;
-            let rightChildren;
-
-// TODO(perf): Binary search (check overhead) //jslint-ignore-line
-
-            while (ii < tree.children.length) {
-                child = tree.children[ii];
-                if (child.start < offset && offset < child.end) {
-
-// Recurse treeSplit.
-
-                    mid = treeSplit(child, offset);
-                    leftChildLen = ii + 1;
-                    break;
-                }
+            const {children, delta, end} = tree;
+            const childrenRight = [];
+            for (const child of children) {
                 if (child.start >= offset) {
-                    leftChildLen = ii;
-                    break;
+                    childrenRight.push(child);
+                } else if (child.end > offset) {
+
+// Recurse treeSplit, outside a callback, to nest twice as deep.
+
+                    childrenRight.push(treeSplit(child, offset));
                 }
-                ii += 1;
             }
-            rightChildren = tree.children.splice(
-                leftChildLen,
-                tree.children.length - leftChildLen
-            );
-            if (mid) {
-                rightChildren.unshift(mid);
-            }
-
-// new rangeTreeCreate().
-
-            resultTree = {
-                children: rightChildren,
-                delta: tree.delta,
-                end: tree.end,
+            tree.children = children.filter(function (child) {
+                return child.start < offset;
+            });
+            tree.end = offset;
+            return {
+                children: childrenRight,
+                delta,
+                end,
                 start: offset
             };
-            tree.end = offset;
-            return resultTree;
         }
 
-// Init startToTreeDict.
+// Init queueList.
 
-        parentTrees.forEach(function (parentTree, parentIi) {
-            parentTree.children.forEach(function (child) {
-
-// Append child with child.start to startToTreeDict.
-
-                dictKeyValueAppend(startToTreeDict, child.start, {
+        parentTrees.forEach(function ({children}, parentIi) {
+            children.forEach(function (tree) {
+                queueList.push({
                     parentIi,
-                    tree: child
+                    tree
                 });
             });
         });
-
-// init queueList.
-
-        queueList = Array.from(startToTreeDict).sort(function (aa, bb) {
-            return aa[0] - bb[0];
+        queueList.sort(function (aa, bb) {
+            return aa.tree.start - bb.tree.start;
         });
-        while (true) {
-            if (nextXxx()) {
-                break;
+
+// Merge each range [start, end) of overlapping children into one child. Those
+// at <start> set <end>, and one that goes past <end> is split.
+
+        while (queueListIi < queueList.length) {
+            const parentToChildDict = new Map();    // Map parent to children.
+            const rangeList = [queueList[queueListIi]];
+            const {start} = rangeList[0].tree;
+            let end = Math.max(start + 1, rangeList[0].tree.end);
+            queueListIi += 1;
+            while (queueList[queueListIi]?.tree.start < end) {
+                const elem = queueList[queueListIi];
+                if (elem.tree.start === start) {
+                    end = Math.max(end, elem.tree.end);
+                }
+                rangeList.push(elem);
+                queueListIi += 1;
             }
+            for (const {parentIi, tree} of rangeList) {
+                if (tree.end > end) {
+
+// Requeue the right-side, in a slot already consumed.
+
+                    queueListIi -= 1;
+                    queueList[queueListIi] = {
+                        parentIi,
+                        tree: treeSplit(tree, end)
+                    };
+                }
+                dictKeyValueAppend(parentToChildDict, parentIi, tree);
+            }
+
+// Recurse mergeTreeList.
+
+            resultChildren.push(mergeTreeList(
+                Array.from(parentToChildDict.values()).map(function (nested) {
+                    return (
+                        (
+                            nested[0].start === start &&
+                            nested[0].end === end
+                        )
+                        ? nested[0]
+                        : {
+                            children: nested,
+                            delta: 0,
+                            end,
+                            start
+                        }
+                    );
+                })
+            ));
         }
         return resultChildren;
     }

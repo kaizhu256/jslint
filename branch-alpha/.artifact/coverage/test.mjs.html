@@ -150,11 +150,11 @@ body {
     </td>
     <td style="text-align: right;">
          100.00 %<br>
-        4866 / 4866
+        4898 / 4898
     </td>
     <td style="text-align: right;">
         <br>
-        0 / 4866
+        0 / 4898
     </td>
     </tr>
 </tbody>
@@ -3817,16 +3817,16 @@ body {
 <pre><span class="lineno"><a href="#line_3652" id="line_3652"> 3652.</a></span><span class="count                ">      1</span><span>                /^ {4}function (?:stop|warn)(?:_at)?\([\S\s]*?\n {4}\}\n/gm</span></pre>
 <pre><span class="lineno"><a href="#line_3653" id="line_3653"> 3653.</a></span><span class="count                ">      4</span><span>            ), function (match0) {</span></pre>
 <pre><span class="lineno"><a href="#line_3654" id="line_3654"> 3654.</a></span><span class="count                ">      4</span><span>                return match0.replace(/[^\n]/g, "");</span></pre>
-<pre><span class="lineno"><a href="#line_3655" id="line_3655"> 3655.</a></span><span class="count                ">  14035</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
-<pre><span class="lineno"><a href="#line_3656" id="line_3656"> 3656.</a></span><span class="count                ">  14035</span><span>                return [ii + 1, text.trim()];</span></pre>
-<pre><span class="lineno"><a href="#line_3657" id="line_3657"> 3657.</a></span><span class="count                ">  14035</span><span>            }).filter(function ([line, text]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3658" id="line_3658"> 3658.</a></span><span class="count                ">  14035</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_3659" id="line_3659"> 3659.</a></span><span class="count                ">  11032</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3660" id="line_3660"> 3660.</a></span><span class="count                ">  11032</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3655" id="line_3655"> 3655.</a></span><span class="count                ">  13942</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
+<pre><span class="lineno"><a href="#line_3656" id="line_3656"> 3656.</a></span><span class="count                ">  13942</span><span>                return [ii + 1, text.trim()];</span></pre>
+<pre><span class="lineno"><a href="#line_3657" id="line_3657"> 3657.</a></span><span class="count                ">  13942</span><span>            }).filter(function ([line, text]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3658" id="line_3658"> 3658.</a></span><span class="count                ">  13942</span><span>                return (</span></pre>
+<pre><span class="lineno"><a href="#line_3659" id="line_3659"> 3659.</a></span><span class="count                ">  10952</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3660" id="line_3660"> 3660.</a></span><span class="count                ">  10952</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3661" id="line_3661"> 3661.</a></span><span class="count                ">    280</span><span>                    !text.includes("\"test_unknown_warning_code\"") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3662" id="line_3662"> 3662.</a></span><span class="count                ">    279</span><span>                    !raiseDict[line]</span></pre>
-<pre><span class="lineno"><a href="#line_3663" id="line_3663"> 3663.</a></span><span class="count                ">  14035</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3664" id="line_3664"> 3664.</a></span><span class="count                ">  14035</span><span>            }), []);</span></pre>
+<pre><span class="lineno"><a href="#line_3663" id="line_3663"> 3663.</a></span><span class="count                ">  13942</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3664" id="line_3664"> 3664.</a></span><span class="count                ">  13942</span><span>            }), []);</span></pre>
 <pre><span class="lineno"><a href="#line_3665" id="line_3665"> 3665.</a></span><span class="count                ">      1</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_3666" id="line_3666"> 3666.</a></span><span class="count                ">      1</span><span>    });</span></pre>
 <pre><span class="lineno"><a href="#line_3667" id="line_3667"> 3667.</a></span><span class="count                ">      1</span><span>});</span></pre>
@@ -4747,288 +4747,320 @@ body {
 <pre><span class="lineno"><a href="#line_4582" id="line_4582"> 4582.</a></span><span class="count                ">      1</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_4583" id="line_4583"> 4583.</a></span><span class="count                ">      1</span><span>    });</span></pre>
 <pre><span class="lineno"><a href="#line_4584" id="line_4584"> 4584.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4585" id="line_4585"> 4585.</a></span><span class="count                ">      1</span><span>        "test merge-unshared-function handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4585" id="line_4585"> 4585.</a></span><span class="count                ">      1</span><span>        "test merge-two-splits-at-same-offset handling-behavior"</span></pre>
 <pre><span class="lineno"><a href="#line_4586" id="line_4586"> 4586.</a></span><span class="count                ">      1</span><span>    ), function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4587" id="line_4587"> 4587.</a></span><span class="count                ">      1</span><span>        assertJsonEqual(v8CoverageListMerge([</span></pre>
-<pre><span class="lineno"><a href="#line_4588" id="line_4588"> 4588.</a></span><span class="count                ">      1</span><span>            {</span></pre>
-<pre><span class="lineno"><a href="#line_4589" id="line_4589"> 4589.</a></span><span class="count                ">      1</span><span>                result: [</span></pre>
-<pre><span class="lineno"><a href="#line_4590" id="line_4590"> 4590.</a></span><span class="count                ">      1</span><span>                    {</span></pre>
-<pre><span class="lineno"><a href="#line_4591" id="line_4591"> 4591.</a></span><span class="count                ">      1</span><span>                        functions: [</span></pre>
-<pre><span class="lineno"><a href="#line_4592" id="line_4592"> 4592.</a></span><span class="count                ">      1</span><span>                            {</span></pre>
-<pre><span class="lineno"><a href="#line_4593" id="line_4593"> 4593.</a></span><span class="count                ">      1</span><span>                                functionName: "test",</span></pre>
-<pre><span class="lineno"><a href="#line_4594" id="line_4594"> 4594.</a></span><span class="count                ">      1</span><span>                                isBlockCoverage: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4595" id="line_4595"> 4595.</a></span><span class="count                ">      1</span><span>                                ranges: [</span></pre>
-<pre><span class="lineno"><a href="#line_4596" id="line_4596"> 4596.</a></span><span class="count                ">      1</span><span>                                    {</span></pre>
-<pre><span class="lineno"><a href="#line_4597" id="line_4597"> 4597.</a></span><span class="count                ">      1</span><span>                                        count: 2,</span></pre>
-<pre><span class="lineno"><a href="#line_4598" id="line_4598"> 4598.</a></span><span class="count                ">      1</span><span>                                        endOffset: 4,</span></pre>
-<pre><span class="lineno"><a href="#line_4599" id="line_4599"> 4599.</a></span><span class="count                ">      1</span><span>                                        startOffset: 0</span></pre>
-<pre><span class="lineno"><a href="#line_4600" id="line_4600"> 4600.</a></span><span class="count                ">      1</span><span>                                    }</span></pre>
-<pre><span class="lineno"><a href="#line_4601" id="line_4601"> 4601.</a></span><span class="count                ">      1</span><span>                                ]</span></pre>
-<pre><span class="lineno"><a href="#line_4602" id="line_4602"> 4602.</a></span><span class="count                ">      1</span><span>                            }</span></pre>
-<pre><span class="lineno"><a href="#line_4603" id="line_4603"> 4603.</a></span><span class="count                ">      1</span><span>                        ],</span></pre>
-<pre><span class="lineno"><a href="#line_4604" id="line_4604"> 4604.</a></span><span class="count                ">      1</span><span>                        moduleUrl: "/lib.js",</span></pre>
-<pre><span class="lineno"><a href="#line_4605" id="line_4605"> 4605.</a></span><span class="count                ">      1</span><span>                        scriptId: "1"</span></pre>
-<pre><span class="lineno"><a href="#line_4606" id="line_4606"> 4606.</a></span><span class="count                ">      1</span><span>                    }</span></pre>
-<pre><span class="lineno"><a href="#line_4607" id="line_4607"> 4607.</a></span><span class="count                ">      1</span><span>                ]</span></pre>
-<pre><span class="lineno"><a href="#line_4608" id="line_4608"> 4608.</a></span><span class="count                ">      1</span><span>            },</span></pre>
-<pre><span class="lineno"><a href="#line_4609" id="line_4609"> 4609.</a></span><span class="count                ">      1</span><span>            {</span></pre>
-<pre><span class="lineno"><a href="#line_4610" id="line_4610"> 4610.</a></span><span class="count                ">      1</span><span>                result: [</span></pre>
-<pre><span class="lineno"><a href="#line_4611" id="line_4611"> 4611.</a></span><span class="count                ">      1</span><span>                    {</span></pre>
-<pre><span class="lineno"><a href="#line_4612" id="line_4612"> 4612.</a></span><span class="count                ">      1</span><span>                        functions: [],</span></pre>
-<pre><span class="lineno"><a href="#line_4613" id="line_4613"> 4613.</a></span><span class="count                ">      1</span><span>                        moduleUrl: "/lib.js",</span></pre>
-<pre><span class="lineno"><a href="#line_4614" id="line_4614"> 4614.</a></span><span class="count                ">      1</span><span>                        scriptId: "2"</span></pre>
-<pre><span class="lineno"><a href="#line_4615" id="line_4615"> 4615.</a></span><span class="count                ">      1</span><span>                    }</span></pre>
-<pre><span class="lineno"><a href="#line_4616" id="line_4616"> 4616.</a></span><span class="count                ">      1</span><span>                ]</span></pre>
-<pre><span class="lineno"><a href="#line_4617" id="line_4617"> 4617.</a></span><span class="count                ">      1</span><span>            }</span></pre>
-<pre><span class="lineno"><a href="#line_4618" id="line_4618"> 4618.</a></span><span class="count                ">      1</span><span>        ]), {</span></pre>
-<pre><span class="lineno"><a href="#line_4619" id="line_4619"> 4619.</a></span><span class="count                ">      1</span><span>            result: [</span></pre>
-<pre><span class="lineno"><a href="#line_4620" id="line_4620"> 4620.</a></span><span class="count                ">      1</span><span>                {</span></pre>
-<pre><span class="lineno"><a href="#line_4621" id="line_4621"> 4621.</a></span><span class="count                ">      1</span><span>                    functions: [</span></pre>
-<pre><span class="lineno"><a href="#line_4622" id="line_4622"> 4622.</a></span><span class="count                ">      1</span><span>                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4623" id="line_4623"> 4623.</a></span><span class="count                ">      1</span><span>                            functionName: "test",</span></pre>
-<pre><span class="lineno"><a href="#line_4624" id="line_4624"> 4624.</a></span><span class="count                ">      1</span><span>                            isBlockCoverage: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4625" id="line_4625"> 4625.</a></span><span class="count                ">      1</span><span>                            ranges: [</span></pre>
-<pre><span class="lineno"><a href="#line_4626" id="line_4626"> 4626.</a></span><span class="count                ">      1</span><span>                                {</span></pre>
-<pre><span class="lineno"><a href="#line_4627" id="line_4627"> 4627.</a></span><span class="count                ">      1</span><span>                                    count: 2,</span></pre>
-<pre><span class="lineno"><a href="#line_4628" id="line_4628"> 4628.</a></span><span class="count                ">      1</span><span>                                    endOffset: 4,</span></pre>
-<pre><span class="lineno"><a href="#line_4629" id="line_4629"> 4629.</a></span><span class="count                ">      1</span><span>                                    startOffset: 0</span></pre>
-<pre><span class="lineno"><a href="#line_4630" id="line_4630"> 4630.</a></span><span class="count                ">      1</span><span>                                }</span></pre>
-<pre><span class="lineno"><a href="#line_4631" id="line_4631"> 4631.</a></span><span class="count                ">      1</span><span>                            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4632" id="line_4632"> 4632.</a></span><span class="count                ">      1</span><span>                        }</span></pre>
-<pre><span class="lineno"><a href="#line_4633" id="line_4633"> 4633.</a></span><span class="count                ">      1</span><span>                    ],</span></pre>
-<pre><span class="lineno"><a href="#line_4634" id="line_4634"> 4634.</a></span><span class="count                ">      1</span><span>                    scriptId: "0"</span></pre>
-<pre><span class="lineno"><a href="#line_4635" id="line_4635"> 4635.</a></span><span class="count                ">      1</span><span>                }</span></pre>
-<pre><span class="lineno"><a href="#line_4636" id="line_4636"> 4636.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4637" id="line_4637"> 4637.</a></span><span class="count                ">      1</span><span>        });</span></pre>
-<pre><span class="lineno"><a href="#line_4638" id="line_4638"> 4638.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4639" id="line_4639"> 4639.</a></span><span class="count                ">      1</span><span>});</span></pre>
-<pre><span class="lineno"><a href="#line_4640" id="line_4640"> 4640.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4641" id="line_4641"> 4641.</a></span><span class="count                ">      1</span><span>jstestDescribe((</span></pre>
-<pre><span class="lineno"><a href="#line_4642" id="line_4642"> 4642.</a></span><span class="count                ">      1</span><span>    "test v8CoverageReportCreate handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4643" id="line_4643"> 4643.</a></span><span class="count                ">      1</span><span>), function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4644" id="line_4644"> 4644.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4645" id="line_4645"> 4645.</a></span><span class="count                ">      1</span><span>        "test coverage-hole-closing-midline handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4646" id="line_4646"> 4646.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4647" id="line_4647"> 4647.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4648" id="line_4648"> 4648.</a></span><span class="count                ">      1</span><span>// Pin two branches of &lt;v8CoverageReportCreate&gt; that line coverage cannot see.</span></pre>
-<pre><span class="lineno"><a href="#line_4649" id="line_4649"> 4649.</a></span><span class="count                ">      1</span><span>// A hole ending before end-of-line must close with a bare span, the</span></pre>
-<pre><span class="lineno"><a href="#line_4650" id="line_4650"> 4650.</a></span><span class="count                ">      1</span><span>// deadcode-dispelled case, and a hole on an ignored line must render "ignore".</span></pre>
-<pre><span class="lineno"><a href="#line_4651" id="line_4651"> 4651.</a></span><span class="count                ">      1</span><span>// Passing 0 makes each "&amp;&amp; ..." a hole, while the ";" after it is covered.</span></pre>
-<pre><span class="lineno"><a href="#line_4652" id="line_4652"> 4652.</a></span><span class="count                ">      1</span><span></span></pre>
-<pre><span class="lineno"><a href="#line_4653" id="line_4653"> 4653.</a></span><span class="count                ">      1</span><span>        const dir = ".tmp/coverage_hole/";</span></pre>
-<pre><span class="lineno"><a href="#line_4654" id="line_4654"> 4654.</a></span><span class="count                ">      1</span><span>        const file = dir + "coverage_hole.js";</span></pre>
-<pre><span class="lineno"><a href="#line_4655" id="line_4655"> 4655.</a></span><span class="count                ">      1</span><span>        await fsWriteFileWithParents(file, (</span></pre>
-<pre><span class="lineno"><a href="#line_4656" id="line_4656"> 4656.</a></span><span class="count                ">      1</span><span>            "function aa(bb) {\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4657" id="line_4657"> 4657.</a></span><span class="count                ">      1</span><span>            "    return bb &amp;&amp; bb.cc;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4658" id="line_4658"> 4658.</a></span><span class="count                ">      1</span><span>            "}\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4659" id="line_4659"> 4659.</a></span><span class="count                ">      1</span><span>            "function dd(ee) {\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4660" id="line_4660"> 4660.</a></span><span class="count                ">      1</span><span>            "    return ee &amp;&amp; ee.ff; //coverage-ignore-line\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4661" id="line_4661"> 4661.</a></span><span class="count                ">      1</span><span>            "}\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4662" id="line_4662"> 4662.</a></span><span class="count                ">      1</span><span>            "aa(0);\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4663" id="line_4663"> 4663.</a></span><span class="count                ">      1</span><span>            "dd(0);\n"</span></pre>
-<pre><span class="lineno"><a href="#line_4664" id="line_4664"> 4664.</a></span><span class="count                ">      1</span><span>        ));</span></pre>
-<pre><span class="lineno"><a href="#line_4665" id="line_4665"> 4665.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
-<pre><span class="lineno"><a href="#line_4666" id="line_4666"> 4666.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
-<pre><span class="lineno"><a href="#line_4667" id="line_4667"> 4667.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4668" id="line_4668"> 4668.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
-<pre><span class="lineno"><a href="#line_4669" id="line_4669"> 4669.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4670" id="line_4670"> 4670.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=" + dir,</span></pre>
-<pre><span class="lineno"><a href="#line_4671" id="line_4671"> 4671.</a></span><span class="count                ">      1</span><span>                "node",</span></pre>
-<pre><span class="lineno"><a href="#line_4672" id="line_4672"> 4672.</a></span><span class="count                ">      1</span><span>                file</span></pre>
-<pre><span class="lineno"><a href="#line_4673" id="line_4673"> 4673.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4674" id="line_4674"> 4674.</a></span><span class="count                ">      1</span><span>        });</span></pre>
-<pre><span class="lineno"><a href="#line_4675" id="line_4675"> 4675.</a></span><span class="count                ">      1</span><span>        assertOrThrow((</span></pre>
-<pre><span class="lineno"><a href="#line_4676" id="line_4676"> 4676.</a></span><span class="count                ">      1</span><span>            await moduleFs.promises.readFile(dir + file + ".html", "utf8")</span></pre>
-<pre><span class="lineno"><a href="#line_4677" id="line_4677"> 4677.</a></span><span class="count                ">      1</span><span>        ).includes(</span></pre>
-<pre><span class="lineno"><a href="#line_4678" id="line_4678"> 4678.</a></span><span class="count                ">      1</span><span>            "&lt;span class=\"uncovered\"&gt;&amp;amp;&amp;amp; bb.cc&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;"</span></pre>
-<pre><span class="lineno"><a href="#line_4679" id="line_4679"> 4679.</a></span><span class="count                ">      1</span><span>        ), "expected a hole closing mid-line in " + dir + file + ".html");</span></pre>
-<pre><span class="lineno"><a href="#line_4680" id="line_4680"> 4680.</a></span><span class="count                ">      1</span><span>        assertOrThrow((</span></pre>
-<pre><span class="lineno"><a href="#line_4681" id="line_4681"> 4681.</a></span><span class="count                ">      1</span><span>            await moduleFs.promises.readFile(dir + file + ".html", "utf8")</span></pre>
-<pre><span class="lineno"><a href="#line_4682" id="line_4682"> 4682.</a></span><span class="count                ">      1</span><span>        ).includes(</span></pre>
-<pre><span class="lineno"><a href="#line_4683" id="line_4683"> 4683.</a></span><span class="count                ">      1</span><span>            "&lt;span class=\"ignore\"&gt;&amp;amp;&amp;amp; ee.ff&lt;/span&gt;&lt;span&gt;;"</span></pre>
-<pre><span class="lineno"><a href="#line_4684" id="line_4684"> 4684.</a></span><span class="count                ">      1</span><span>        ), "expected an ignored hole in " + dir + file + ".html");</span></pre>
-<pre><span class="lineno"><a href="#line_4685" id="line_4685"> 4685.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4686" id="line_4686"> 4686.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4687" id="line_4687"> 4687.</a></span><span class="count                ">      1</span><span>        "test coverage-ignore handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4688" id="line_4688"> 4688.</a></span><span class="count                ">      1</span><span>    ), function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4689" id="line_4689"> 4689.</a></span><span class="count                ignore">     -0</span><span>        switch (noop() </span><span class="ignore">&amp;&amp; noop()</span><span>) { //coverage-ignore-line</span></pre>
-<pre><span class="lineno"><a href="#line_4690" id="line_4690"> 4690.</a></span><span class="count                ignore">     -0</span><span>        </span><span class="ignore">case 1: //coverage-ignore-line</span></pre>
-<pre><span class="lineno"><a href="#line_4691" id="line_4691"> 4691.</a></span><span class="count                ignore">     -0</span><span></span><span class="ignore">            break;</span><span> //coverage-ignore-line</span></pre>
-<pre><span class="lineno"><a href="#line_4692" id="line_4692"> 4692.</a></span><span class="count                ">      1</span><span>/*coverage-disable*/</span></pre>
-<pre><span class="lineno"><a href="#line_4693" id="line_4693"> 4693.</a></span><span class="count                ignore">     -0</span><span>        </span><span class="ignore">case 2:</span></pre>
-<pre><span class="lineno"><a href="#line_4694" id="line_4694"> 4694.</a></span><span class="count                ignore">     -0</span><span></span><span class="ignore">            break;</span></pre>
-<pre><span class="lineno"><a href="#line_4695" id="line_4695"> 4695.</a></span><span class="count                ">      1</span><span>/*coverage-enable*/</span></pre>
-<pre><span class="lineno"><a href="#line_4696" id="line_4696"> 4696.</a></span><span class="count                ">      1</span><span>        case undefined:</span></pre>
-<pre><span class="lineno"><a href="#line_4697" id="line_4697"> 4697.</a></span><span class="count                ">      1</span><span>            break;</span></pre>
-<pre><span class="lineno"><a href="#line_4698" id="line_4698"> 4698.</a></span><span class="count                ">      1</span><span>        }</span></pre>
-<pre><span class="lineno"><a href="#line_4699" id="line_4699"> 4699.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4700" id="line_4700"> 4700.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4701" id="line_4701"> 4701.</a></span><span class="count                ">      1</span><span>        "test coverage-report-jslint-mjs handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4702" id="line_4702"> 4702.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4703" id="line_4703"> 4703.</a></span><span class="count                ">      1</span><span>        // test remove-old-coverage handling-behavior</span></pre>
-<pre><span class="lineno"><a href="#line_4704" id="line_4704"> 4704.</a></span><span class="count                ">      1</span><span>        await fsWriteFileWithParents(</span></pre>
-<pre><span class="lineno"><a href="#line_4705" id="line_4705"> 4705.</a></span><span class="count                ">      1</span><span>            ".tmp/coverage_jslint/coverage-0-0-0.json",</span></pre>
-<pre><span class="lineno"><a href="#line_4706" id="line_4706"> 4706.</a></span><span class="count                ">      1</span><span>            ""</span></pre>
-<pre><span class="lineno"><a href="#line_4707" id="line_4707"> 4707.</a></span><span class="count                ">      1</span><span>        );</span></pre>
-<pre><span class="lineno"><a href="#line_4708" id="line_4708"> 4708.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
-<pre><span class="lineno"><a href="#line_4709" id="line_4709"> 4709.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
-<pre><span class="lineno"><a href="#line_4710" id="line_4710"> 4710.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4711" id="line_4711"> 4711.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
-<pre><span class="lineno"><a href="#line_4712" id="line_4712"> 4712.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4713" id="line_4713"> 4713.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_jslint",</span></pre>
-<pre><span class="lineno"><a href="#line_4714" id="line_4714"> 4714.</a></span><span class="count                ">      1</span><span>                "--exclude=aa.js",</span></pre>
-<pre><span class="lineno"><a href="#line_4715" id="line_4715"> 4715.</a></span><span class="count                ">      1</span><span>                "--include-node-modules=1",</span></pre>
-<pre><span class="lineno"><a href="#line_4716" id="line_4716"> 4716.</a></span><span class="count                ">      1</span><span>                "--include=jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4717" id="line_4717"> 4717.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs", "package.json"</span></pre>
-<pre><span class="lineno"><a href="#line_4718" id="line_4718"> 4718.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4719" id="line_4719"> 4719.</a></span><span class="count                ">      1</span><span>        });</span></pre>
-<pre><span class="lineno"><a href="#line_4720" id="line_4720"> 4720.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4721" id="line_4721"> 4721.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4722" id="line_4722"> 4722.</a></span><span class="count                ">      1</span><span>        "test misc handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4723" id="line_4723"> 4723.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4724" id="line_4724"> 4724.</a></span><span class="count                ">      1</span><span>        await Promise.all([</span></pre>
-<pre><span class="lineno"><a href="#line_4725" id="line_4725"> 4725.</a></span><span class="count                ">      1</span><span>            [</span></pre>
-<pre><span class="lineno"><a href="#line_4726" id="line_4726"> 4726.</a></span><span class="count                ">      1</span><span>                ".tmp/coverage_misc/aa.js", "\n".repeat(0x100)</span></pre>
-<pre><span class="lineno"><a href="#line_4727" id="line_4727"> 4727.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
-<pre><span class="lineno"><a href="#line_4728" id="line_4728"> 4728.</a></span><span class="count                ">      1</span><span>                ".tmp/coverage_misc/coverage-0-0-0.json", JSON.stringify({</span></pre>
-<pre><span class="lineno"><a href="#line_4729" id="line_4729"> 4729.</a></span><span class="count                ">      1</span><span>                    "result": [</span></pre>
-<pre><span class="lineno"><a href="#line_4730" id="line_4730"> 4730.</a></span><span class="count                ">      1</span><span>                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4731" id="line_4731"> 4731.</a></span><span class="count                ">      1</span><span>                            "functions": [</span></pre>
-<pre><span class="lineno"><a href="#line_4732" id="line_4732"> 4732.</a></span><span class="count                ">      1</span><span>                                {</span></pre>
-<pre><span class="lineno"><a href="#line_4733" id="line_4733"> 4733.</a></span><span class="count                ">      1</span><span>                                    "functionName": "",</span></pre>
-<pre><span class="lineno"><a href="#line_4734" id="line_4734"> 4734.</a></span><span class="count                ">      1</span><span>                                    "isBlockCoverage": true,</span></pre>
-<pre><span class="lineno"><a href="#line_4735" id="line_4735"> 4735.</a></span><span class="count                ">      1</span><span>                                    "ranges": [</span></pre>
-<pre><span class="lineno"><a href="#line_4736" id="line_4736"> 4736.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4737" id="line_4737"> 4737.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
-<pre><span class="lineno"><a href="#line_4738" id="line_4738"> 4738.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0xf0,</span></pre>
-<pre><span class="lineno"><a href="#line_4739" id="line_4739"> 4739.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x10</span></pre>
-<pre><span class="lineno"><a href="#line_4740" id="line_4740"> 4740.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
-<pre><span class="lineno"><a href="#line_4741" id="line_4741"> 4741.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4742" id="line_4742"> 4742.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
-<pre><span class="lineno"><a href="#line_4743" id="line_4743"> 4743.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x40,</span></pre>
-<pre><span class="lineno"><a href="#line_4744" id="line_4744"> 4744.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x20</span></pre>
-<pre><span class="lineno"><a href="#line_4745" id="line_4745"> 4745.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
-<pre><span class="lineno"><a href="#line_4746" id="line_4746"> 4746.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4747" id="line_4747"> 4747.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
-<pre><span class="lineno"><a href="#line_4748" id="line_4748"> 4748.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x80,</span></pre>
-<pre><span class="lineno"><a href="#line_4749" id="line_4749"> 4749.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x60</span></pre>
-<pre><span class="lineno"><a href="#line_4750" id="line_4750"> 4750.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
-<pre><span class="lineno"><a href="#line_4751" id="line_4751"> 4751.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4752" id="line_4752"> 4752.</a></span><span class="count                ">      1</span><span>                                            "count": 0,</span></pre>
-<pre><span class="lineno"><a href="#line_4753" id="line_4753"> 4753.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x45,</span></pre>
-<pre><span class="lineno"><a href="#line_4754" id="line_4754"> 4754.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x25</span></pre>
-<pre><span class="lineno"><a href="#line_4755" id="line_4755"> 4755.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
-<pre><span class="lineno"><a href="#line_4756" id="line_4756"> 4756.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
-<pre><span class="lineno"><a href="#line_4757" id="line_4757"> 4757.</a></span><span class="count                ">      1</span><span>                                            "count": 0,</span></pre>
-<pre><span class="lineno"><a href="#line_4758" id="line_4758"> 4758.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x85,</span></pre>
-<pre><span class="lineno"><a href="#line_4759" id="line_4759"> 4759.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x65</span></pre>
-<pre><span class="lineno"><a href="#line_4760" id="line_4760"> 4760.</a></span><span class="count                ">      1</span><span>                                        }</span></pre>
-<pre><span class="lineno"><a href="#line_4761" id="line_4761"> 4761.</a></span><span class="count                ">      1</span><span>                                    ]</span></pre>
-<pre><span class="lineno"><a href="#line_4762" id="line_4762"> 4762.</a></span><span class="count                ">      1</span><span>                                }</span></pre>
-<pre><span class="lineno"><a href="#line_4763" id="line_4763"> 4763.</a></span><span class="count                ">      1</span><span>                            ],</span></pre>
-<pre><span class="lineno"><a href="#line_4764" id="line_4764"> 4764.</a></span><span class="count                ">      1</span><span>                            "scriptId": "0",</span></pre>
-<pre><span class="lineno"><a href="#line_4765" id="line_4765"> 4765.</a></span><span class="count                ">      1</span><span>                            "url": "file:///" + modulePath.resolve(</span></pre>
-<pre><span class="lineno"><a href="#line_4766" id="line_4766"> 4766.</a></span><span class="count                ">      1</span><span>                                ".tmp/coverage_misc/aa.js"</span></pre>
-<pre><span class="lineno"><a href="#line_4767" id="line_4767"> 4767.</a></span><span class="count                ">      1</span><span>                            )</span></pre>
-<pre><span class="lineno"><a href="#line_4768" id="line_4768"> 4768.</a></span><span class="count                ">      1</span><span>                        }</span></pre>
-<pre><span class="lineno"><a href="#line_4769" id="line_4769"> 4769.</a></span><span class="count                ">      1</span><span>                    ]</span></pre>
-<pre><span class="lineno"><a href="#line_4770" id="line_4770"> 4770.</a></span><span class="count                ">      1</span><span>                }, undefined, 4)</span></pre>
-<pre><span class="lineno"><a href="#line_4771" id="line_4771"> 4771.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4772" id="line_4772"> 4772.</a></span><span class="count                ">      2</span><span>        ].map(async function ([</span></pre>
-<pre><span class="lineno"><a href="#line_4773" id="line_4773"> 4773.</a></span><span class="count                ">      2</span><span>            file, data</span></pre>
-<pre><span class="lineno"><a href="#line_4774" id="line_4774"> 4774.</a></span><span class="count                ">      2</span><span>        ]) {</span></pre>
-<pre><span class="lineno"><a href="#line_4775" id="line_4775"> 4775.</a></span><span class="count                ">      2</span><span>            await fsWriteFileWithParents(file, data);</span></pre>
-<pre><span class="lineno"><a href="#line_4776" id="line_4776"> 4776.</a></span><span class="count                ">      2</span><span>        }));</span></pre>
-<pre><span class="lineno"><a href="#line_4777" id="line_4777"> 4777.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
-<pre><span class="lineno"><a href="#line_4778" id="line_4778"> 4778.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
-<pre><span class="lineno"><a href="#line_4779" id="line_4779"> 4779.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4780" id="line_4780"> 4780.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
-<pre><span class="lineno"><a href="#line_4781" id="line_4781"> 4781.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4782" id="line_4782"> 4782.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_misc"</span></pre>
-<pre><span class="lineno"><a href="#line_4783" id="line_4783"> 4783.</a></span><span class="count                ">      1</span><span>                // "node", ".tmp/coverage_misc/aa.js"</span></pre>
-<pre><span class="lineno"><a href="#line_4784" id="line_4784"> 4784.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4785" id="line_4785"> 4785.</a></span><span class="count                ">      1</span><span>        });</span></pre>
-<pre><span class="lineno"><a href="#line_4786" id="line_4786"> 4786.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4787" id="line_4787"> 4787.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4788" id="line_4788"> 4788.</a></span><span class="count                ">      1</span><span>        "test npm handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4789" id="line_4789"> 4789.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4790" id="line_4790"> 4790.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
-<pre><span class="lineno"><a href="#line_4791" id="line_4791"> 4791.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
-<pre><span class="lineno"><a href="#line_4792" id="line_4792"> 4792.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4793" id="line_4793"> 4793.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
-<pre><span class="lineno"><a href="#line_4794" id="line_4794"> 4794.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4795" id="line_4795"> 4795.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_npm",</span></pre>
-<pre><span class="lineno"><a href="#line_4796" id="line_4796"> 4796.</a></span><span class="count                ">      1</span><span>                "npm", "--version"</span></pre>
-<pre><span class="lineno"><a href="#line_4797" id="line_4797"> 4797.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4798" id="line_4798"> 4798.</a></span><span class="count                ">      1</span><span>        });</span></pre>
-<pre><span class="lineno"><a href="#line_4799" id="line_4799"> 4799.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4800" id="line_4800"> 4800.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4801" id="line_4801"> 4801.</a></span><span class="count                ">      1</span><span>        "test null-case handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4802" id="line_4802"> 4802.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4803" id="line_4803"> 4803.</a></span><span class="count                ">      1</span><span>        await assertErrorThrownAsync(function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4804" id="line_4804"> 4804.</a></span><span class="count                ">      1</span><span>            return v8CoverageReportCreate({});</span></pre>
-<pre><span class="lineno"><a href="#line_4805" id="line_4805"> 4805.</a></span><span class="count                ">      1</span><span>        }, "invalid coverageDir");</span></pre>
-<pre><span class="lineno"><a href="#line_4806" id="line_4806"> 4806.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4807" id="line_4807"> 4807.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
-<pre><span class="lineno"><a href="#line_4808" id="line_4808"> 4808.</a></span><span class="count                ">      1</span><span>        "test report-fixture handling-behavior"</span></pre>
-<pre><span class="lineno"><a href="#line_4809" id="line_4809"> 4809.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
-<pre><span class="lineno"><a href="#line_4810" id="line_4810"> 4810.</a></span><span class="count                ">      1</span><span>        const fixtureList = [</span></pre>
-<pre><span class="lineno"><a href="#line_4811" id="line_4811"> 4811.</a></span><span class="count                ">      1</span><span>            [</span></pre>
-<pre><span class="lineno"><a href="#line_4812" id="line_4812"> 4812.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_high.js", (</span></pre>
-<pre><span class="lineno"><a href="#line_4813" id="line_4813"> 4813.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4814" id="line_4814"> 4814.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4815" id="line_4815"> 4815.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
-<pre><span class="lineno"><a href="#line_4816" id="line_4816"> 4816.</a></span><span class="count                ">      1</span><span>                )</span></pre>
-<pre><span class="lineno"><a href="#line_4817" id="line_4817"> 4817.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
-<pre><span class="lineno"><a href="#line_4818" id="line_4818"> 4818.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_ignore.js", (</span></pre>
-<pre><span class="lineno"><a href="#line_4819" id="line_4819"> 4819.</a></span><span class="count                ">      1</span><span>                    "/*coverage-ignore-file*/\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4820" id="line_4820"> 4820.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4821" id="line_4821"> 4821.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4822" id="line_4822"> 4822.</a></span><span class="count                ">      1</span><span>                    "case 1:break;//coverage-ignore-line\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4823" id="line_4823"> 4823.</a></span><span class="count                ">      1</span><span>                    "/*coverage-disable*/\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4824" id="line_4824"> 4824.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4825" id="line_4825"> 4825.</a></span><span class="count                ">      1</span><span>                    "/*coverage-enable*/\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4826" id="line_4826"> 4826.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
-<pre><span class="lineno"><a href="#line_4827" id="line_4827"> 4827.</a></span><span class="count                ">      1</span><span>                )</span></pre>
-<pre><span class="lineno"><a href="#line_4828" id="line_4828"> 4828.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
-<pre><span class="lineno"><a href="#line_4829" id="line_4829"> 4829.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_low.js", (</span></pre>
-<pre><span class="lineno"><a href="#line_4830" id="line_4830"> 4830.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4831" id="line_4831"> 4831.</a></span><span class="count                ">      1</span><span>                    "case 1:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4832" id="line_4832"> 4832.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4833" id="line_4833"> 4833.</a></span><span class="count                ">      1</span><span>                    "case 3:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4834" id="line_4834"> 4834.</a></span><span class="count                ">      1</span><span>                    "case 4:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4835" id="line_4835"> 4835.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
-<pre><span class="lineno"><a href="#line_4836" id="line_4836"> 4836.</a></span><span class="count                ">      1</span><span>                )</span></pre>
-<pre><span class="lineno"><a href="#line_4837" id="line_4837"> 4837.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
-<pre><span class="lineno"><a href="#line_4838" id="line_4838"> 4838.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_medium.js", (</span></pre>
-<pre><span class="lineno"><a href="#line_4839" id="line_4839"> 4839.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4840" id="line_4840"> 4840.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4841" id="line_4841"> 4841.</a></span><span class="count                ">      1</span><span>                    "case 1:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4842" id="line_4842"> 4842.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
-<pre><span class="lineno"><a href="#line_4843" id="line_4843"> 4843.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
-<pre><span class="lineno"><a href="#line_4844" id="line_4844"> 4844.</a></span><span class="count                ">      1</span><span>                )</span></pre>
-<pre><span class="lineno"><a href="#line_4845" id="line_4845"> 4845.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
-<pre><span class="lineno"><a href="#line_4846" id="line_4846"> 4846.</a></span><span class="count                ">      1</span><span>        ];</span></pre>
-<pre><span class="lineno"><a href="#line_4847" id="line_4847"> 4847.</a></span><span class="count                ">      4</span><span>        await Promise.all(fixtureList.map(async function ([</span></pre>
-<pre><span class="lineno"><a href="#line_4848" id="line_4848"> 4848.</a></span><span class="count                ">      4</span><span>            file, data</span></pre>
-<pre><span class="lineno"><a href="#line_4849" id="line_4849"> 4849.</a></span><span class="count                ">      4</span><span>        ], ii) {</span></pre>
-<pre><span class="lineno"><a href="#line_4850" id="line_4850"> 4850.</a></span><span class="count                ">      4</span><span>            const dir = ".tmp/coverage_" + ii + "/";</span></pre>
-<pre><span class="lineno"><a href="#line_4851" id="line_4851"> 4851.</a></span><span class="count                ">      4</span><span>            file = dir + file;</span></pre>
-<pre><span class="lineno"><a href="#line_4852" id="line_4852"> 4852.</a></span><span class="count                ">      4</span><span>            await fsWriteFileWithParents(file, data);</span></pre>
-<pre><span class="lineno"><a href="#line_4853" id="line_4853"> 4853.</a></span><span class="count                ">      4</span><span>            await jslint.jslint_cli({</span></pre>
-<pre><span class="lineno"><a href="#line_4854" id="line_4854"> 4854.</a></span><span class="count                ">      4</span><span>                console_error: noop, // comment to debug</span></pre>
-<pre><span class="lineno"><a href="#line_4855" id="line_4855"> 4855.</a></span><span class="count                ">      4</span><span>                mode_cli: true,</span></pre>
-<pre><span class="lineno"><a href="#line_4856" id="line_4856"> 4856.</a></span><span class="count                ">      4</span><span>                process_argv: [</span></pre>
-<pre><span class="lineno"><a href="#line_4857" id="line_4857"> 4857.</a></span><span class="count                ">      4</span><span>                    "node", "jslint.mjs",</span></pre>
-<pre><span class="lineno"><a href="#line_4858" id="line_4858"> 4858.</a></span><span class="count                ">      4</span><span>                    "v8_coverage_report=" + dir,</span></pre>
-<pre><span class="lineno"><a href="#line_4859" id="line_4859"> 4859.</a></span><span class="count                ">      4</span><span>                    "node",</span></pre>
-<pre><span class="lineno"><a href="#line_4860" id="line_4860"> 4860.</a></span><span class="count                ">      4</span><span>                    file</span></pre>
-<pre><span class="lineno"><a href="#line_4861" id="line_4861"> 4861.</a></span><span class="count                ">      4</span><span>                ]</span></pre>
-<pre><span class="lineno"><a href="#line_4862" id="line_4862"> 4862.</a></span><span class="count                ">      4</span><span>            });</span></pre>
-<pre><span class="lineno"><a href="#line_4863" id="line_4863"> 4863.</a></span><span class="count                ">      4</span><span>        }));</span></pre>
-<pre><span class="lineno"><a href="#line_4864" id="line_4864"> 4864.</a></span><span class="count                ">      1</span><span>    });</span></pre>
-<pre><span class="lineno"><a href="#line_4865" id="line_4865"> 4865.</a></span><span class="count                ">      1</span><span>});</span></pre>
-<pre><span class="lineno"><a href="#line_4866" id="line_4866"> 4866.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_4587" id="line_4587"> 4587.</a></span><span class="count                ">      4</span><span>        function rangeListCreate(list) {</span></pre>
+<pre><span class="lineno"><a href="#line_4588" id="line_4588"> 4588.</a></span><span class="count                ">     10</span><span>            return list.map(function ([startOffset, endOffset, count]) {</span></pre>
+<pre><span class="lineno"><a href="#line_4589" id="line_4589"> 4589.</a></span><span class="count                ">     10</span><span>                return {count, endOffset, startOffset};</span></pre>
+<pre><span class="lineno"><a href="#line_4590" id="line_4590"> 4590.</a></span><span class="count                ">     10</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_4591" id="line_4591"> 4591.</a></span><span class="count                ">      4</span><span>        }</span></pre>
+<pre><span class="lineno"><a href="#line_4592" id="line_4592"> 4592.</a></span><span class="count                ">      1</span><span>        assertJsonEqual(v8CoverageListMerge([</span></pre>
+<pre><span class="lineno"><a href="#line_4593" id="line_4593"> 4593.</a></span><span class="count                ">      1</span><span>            [[0, 5, 1], [0, 2, 0]],</span></pre>
+<pre><span class="lineno"><a href="#line_4594" id="line_4594"> 4594.</a></span><span class="count                ">      1</span><span>            [[0, 5, 1], [1, 4, 0]],</span></pre>
+<pre><span class="lineno"><a href="#line_4595" id="line_4595"> 4595.</a></span><span class="count                ">      1</span><span>            [[0, 5, 1], [1, 3, 0]]</span></pre>
+<pre><span class="lineno"><a href="#line_4596" id="line_4596"> 4596.</a></span><span class="count                ">      3</span><span>        ].map(function (list) {</span></pre>
+<pre><span class="lineno"><a href="#line_4597" id="line_4597"> 4597.</a></span><span class="count                ">      3</span><span>            return {</span></pre>
+<pre><span class="lineno"><a href="#line_4598" id="line_4598"> 4598.</a></span><span class="count                ">      3</span><span>                result: [</span></pre>
+<pre><span class="lineno"><a href="#line_4599" id="line_4599"> 4599.</a></span><span class="count                ">      3</span><span>                    {</span></pre>
+<pre><span class="lineno"><a href="#line_4600" id="line_4600"> 4600.</a></span><span class="count                ">      3</span><span>                        functions: [</span></pre>
+<pre><span class="lineno"><a href="#line_4601" id="line_4601"> 4601.</a></span><span class="count                ">      3</span><span>                            {</span></pre>
+<pre><span class="lineno"><a href="#line_4602" id="line_4602"> 4602.</a></span><span class="count                ">      3</span><span>                                functionName: "test",</span></pre>
+<pre><span class="lineno"><a href="#line_4603" id="line_4603"> 4603.</a></span><span class="count                ">      3</span><span>                                isBlockCoverage: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4604" id="line_4604"> 4604.</a></span><span class="count                ">      3</span><span>                                ranges: rangeListCreate(list)</span></pre>
+<pre><span class="lineno"><a href="#line_4605" id="line_4605"> 4605.</a></span><span class="count                ">      3</span><span>                            }</span></pre>
+<pre><span class="lineno"><a href="#line_4606" id="line_4606"> 4606.</a></span><span class="count                ">      3</span><span>                        ],</span></pre>
+<pre><span class="lineno"><a href="#line_4607" id="line_4607"> 4607.</a></span><span class="count                ">      3</span><span>                        scriptId: "123",</span></pre>
+<pre><span class="lineno"><a href="#line_4608" id="line_4608"> 4608.</a></span><span class="count                ">      3</span><span>                        url: "/lib.js"</span></pre>
+<pre><span class="lineno"><a href="#line_4609" id="line_4609"> 4609.</a></span><span class="count                ">      3</span><span>                    }</span></pre>
+<pre><span class="lineno"><a href="#line_4610" id="line_4610"> 4610.</a></span><span class="count                ">      3</span><span>                ]</span></pre>
+<pre><span class="lineno"><a href="#line_4611" id="line_4611"> 4611.</a></span><span class="count                ">      3</span><span>            };</span></pre>
+<pre><span class="lineno"><a href="#line_4612" id="line_4612"> 4612.</a></span><span class="count                ">      3</span><span>        })).result[0].functions[0].ranges, rangeListCreate([</span></pre>
+<pre><span class="lineno"><a href="#line_4613" id="line_4613"> 4613.</a></span><span class="count                ">      1</span><span>            [0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]</span></pre>
+<pre><span class="lineno"><a href="#line_4614" id="line_4614"> 4614.</a></span><span class="count                ">      1</span><span>        ]));</span></pre>
+<pre><span class="lineno"><a href="#line_4615" id="line_4615"> 4615.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4616" id="line_4616"> 4616.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4617" id="line_4617"> 4617.</a></span><span class="count                ">      1</span><span>        "test merge-unshared-function handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4618" id="line_4618"> 4618.</a></span><span class="count                ">      1</span><span>    ), function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4619" id="line_4619"> 4619.</a></span><span class="count                ">      1</span><span>        assertJsonEqual(v8CoverageListMerge([</span></pre>
+<pre><span class="lineno"><a href="#line_4620" id="line_4620"> 4620.</a></span><span class="count                ">      1</span><span>            {</span></pre>
+<pre><span class="lineno"><a href="#line_4621" id="line_4621"> 4621.</a></span><span class="count                ">      1</span><span>                result: [</span></pre>
+<pre><span class="lineno"><a href="#line_4622" id="line_4622"> 4622.</a></span><span class="count                ">      1</span><span>                    {</span></pre>
+<pre><span class="lineno"><a href="#line_4623" id="line_4623"> 4623.</a></span><span class="count                ">      1</span><span>                        functions: [</span></pre>
+<pre><span class="lineno"><a href="#line_4624" id="line_4624"> 4624.</a></span><span class="count                ">      1</span><span>                            {</span></pre>
+<pre><span class="lineno"><a href="#line_4625" id="line_4625"> 4625.</a></span><span class="count                ">      1</span><span>                                functionName: "test",</span></pre>
+<pre><span class="lineno"><a href="#line_4626" id="line_4626"> 4626.</a></span><span class="count                ">      1</span><span>                                isBlockCoverage: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4627" id="line_4627"> 4627.</a></span><span class="count                ">      1</span><span>                                ranges: [</span></pre>
+<pre><span class="lineno"><a href="#line_4628" id="line_4628"> 4628.</a></span><span class="count                ">      1</span><span>                                    {</span></pre>
+<pre><span class="lineno"><a href="#line_4629" id="line_4629"> 4629.</a></span><span class="count                ">      1</span><span>                                        count: 2,</span></pre>
+<pre><span class="lineno"><a href="#line_4630" id="line_4630"> 4630.</a></span><span class="count                ">      1</span><span>                                        endOffset: 4,</span></pre>
+<pre><span class="lineno"><a href="#line_4631" id="line_4631"> 4631.</a></span><span class="count                ">      1</span><span>                                        startOffset: 0</span></pre>
+<pre><span class="lineno"><a href="#line_4632" id="line_4632"> 4632.</a></span><span class="count                ">      1</span><span>                                    }</span></pre>
+<pre><span class="lineno"><a href="#line_4633" id="line_4633"> 4633.</a></span><span class="count                ">      1</span><span>                                ]</span></pre>
+<pre><span class="lineno"><a href="#line_4634" id="line_4634"> 4634.</a></span><span class="count                ">      1</span><span>                            }</span></pre>
+<pre><span class="lineno"><a href="#line_4635" id="line_4635"> 4635.</a></span><span class="count                ">      1</span><span>                        ],</span></pre>
+<pre><span class="lineno"><a href="#line_4636" id="line_4636"> 4636.</a></span><span class="count                ">      1</span><span>                        moduleUrl: "/lib.js",</span></pre>
+<pre><span class="lineno"><a href="#line_4637" id="line_4637"> 4637.</a></span><span class="count                ">      1</span><span>                        scriptId: "1"</span></pre>
+<pre><span class="lineno"><a href="#line_4638" id="line_4638"> 4638.</a></span><span class="count                ">      1</span><span>                    }</span></pre>
+<pre><span class="lineno"><a href="#line_4639" id="line_4639"> 4639.</a></span><span class="count                ">      1</span><span>                ]</span></pre>
+<pre><span class="lineno"><a href="#line_4640" id="line_4640"> 4640.</a></span><span class="count                ">      1</span><span>            },</span></pre>
+<pre><span class="lineno"><a href="#line_4641" id="line_4641"> 4641.</a></span><span class="count                ">      1</span><span>            {</span></pre>
+<pre><span class="lineno"><a href="#line_4642" id="line_4642"> 4642.</a></span><span class="count                ">      1</span><span>                result: [</span></pre>
+<pre><span class="lineno"><a href="#line_4643" id="line_4643"> 4643.</a></span><span class="count                ">      1</span><span>                    {</span></pre>
+<pre><span class="lineno"><a href="#line_4644" id="line_4644"> 4644.</a></span><span class="count                ">      1</span><span>                        functions: [],</span></pre>
+<pre><span class="lineno"><a href="#line_4645" id="line_4645"> 4645.</a></span><span class="count                ">      1</span><span>                        moduleUrl: "/lib.js",</span></pre>
+<pre><span class="lineno"><a href="#line_4646" id="line_4646"> 4646.</a></span><span class="count                ">      1</span><span>                        scriptId: "2"</span></pre>
+<pre><span class="lineno"><a href="#line_4647" id="line_4647"> 4647.</a></span><span class="count                ">      1</span><span>                    }</span></pre>
+<pre><span class="lineno"><a href="#line_4648" id="line_4648"> 4648.</a></span><span class="count                ">      1</span><span>                ]</span></pre>
+<pre><span class="lineno"><a href="#line_4649" id="line_4649"> 4649.</a></span><span class="count                ">      1</span><span>            }</span></pre>
+<pre><span class="lineno"><a href="#line_4650" id="line_4650"> 4650.</a></span><span class="count                ">      1</span><span>        ]), {</span></pre>
+<pre><span class="lineno"><a href="#line_4651" id="line_4651"> 4651.</a></span><span class="count                ">      1</span><span>            result: [</span></pre>
+<pre><span class="lineno"><a href="#line_4652" id="line_4652"> 4652.</a></span><span class="count                ">      1</span><span>                {</span></pre>
+<pre><span class="lineno"><a href="#line_4653" id="line_4653"> 4653.</a></span><span class="count                ">      1</span><span>                    functions: [</span></pre>
+<pre><span class="lineno"><a href="#line_4654" id="line_4654"> 4654.</a></span><span class="count                ">      1</span><span>                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4655" id="line_4655"> 4655.</a></span><span class="count                ">      1</span><span>                            functionName: "test",</span></pre>
+<pre><span class="lineno"><a href="#line_4656" id="line_4656"> 4656.</a></span><span class="count                ">      1</span><span>                            isBlockCoverage: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4657" id="line_4657"> 4657.</a></span><span class="count                ">      1</span><span>                            ranges: [</span></pre>
+<pre><span class="lineno"><a href="#line_4658" id="line_4658"> 4658.</a></span><span class="count                ">      1</span><span>                                {</span></pre>
+<pre><span class="lineno"><a href="#line_4659" id="line_4659"> 4659.</a></span><span class="count                ">      1</span><span>                                    count: 2,</span></pre>
+<pre><span class="lineno"><a href="#line_4660" id="line_4660"> 4660.</a></span><span class="count                ">      1</span><span>                                    endOffset: 4,</span></pre>
+<pre><span class="lineno"><a href="#line_4661" id="line_4661"> 4661.</a></span><span class="count                ">      1</span><span>                                    startOffset: 0</span></pre>
+<pre><span class="lineno"><a href="#line_4662" id="line_4662"> 4662.</a></span><span class="count                ">      1</span><span>                                }</span></pre>
+<pre><span class="lineno"><a href="#line_4663" id="line_4663"> 4663.</a></span><span class="count                ">      1</span><span>                            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4664" id="line_4664"> 4664.</a></span><span class="count                ">      1</span><span>                        }</span></pre>
+<pre><span class="lineno"><a href="#line_4665" id="line_4665"> 4665.</a></span><span class="count                ">      1</span><span>                    ],</span></pre>
+<pre><span class="lineno"><a href="#line_4666" id="line_4666"> 4666.</a></span><span class="count                ">      1</span><span>                    scriptId: "0"</span></pre>
+<pre><span class="lineno"><a href="#line_4667" id="line_4667"> 4667.</a></span><span class="count                ">      1</span><span>                }</span></pre>
+<pre><span class="lineno"><a href="#line_4668" id="line_4668"> 4668.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4669" id="line_4669"> 4669.</a></span><span class="count                ">      1</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_4670" id="line_4670"> 4670.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4671" id="line_4671"> 4671.</a></span><span class="count                ">      1</span><span>});</span></pre>
+<pre><span class="lineno"><a href="#line_4672" id="line_4672"> 4672.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_4673" id="line_4673"> 4673.</a></span><span class="count                ">      1</span><span>jstestDescribe((</span></pre>
+<pre><span class="lineno"><a href="#line_4674" id="line_4674"> 4674.</a></span><span class="count                ">      1</span><span>    "test v8CoverageReportCreate handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4675" id="line_4675"> 4675.</a></span><span class="count                ">      1</span><span>), function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4676" id="line_4676"> 4676.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4677" id="line_4677"> 4677.</a></span><span class="count                ">      1</span><span>        "test coverage-hole-closing-midline handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4678" id="line_4678"> 4678.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4679" id="line_4679"> 4679.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_4680" id="line_4680"> 4680.</a></span><span class="count                ">      1</span><span>// Pin two branches of &lt;v8CoverageReportCreate&gt; that line coverage cannot see.</span></pre>
+<pre><span class="lineno"><a href="#line_4681" id="line_4681"> 4681.</a></span><span class="count                ">      1</span><span>// A hole ending before end-of-line must close with a bare span, the</span></pre>
+<pre><span class="lineno"><a href="#line_4682" id="line_4682"> 4682.</a></span><span class="count                ">      1</span><span>// deadcode-dispelled case, and a hole on an ignored line must render "ignore".</span></pre>
+<pre><span class="lineno"><a href="#line_4683" id="line_4683"> 4683.</a></span><span class="count                ">      1</span><span>// Passing 0 makes each "&amp;&amp; ..." a hole, while the ";" after it is covered.</span></pre>
+<pre><span class="lineno"><a href="#line_4684" id="line_4684"> 4684.</a></span><span class="count                ">      1</span><span></span></pre>
+<pre><span class="lineno"><a href="#line_4685" id="line_4685"> 4685.</a></span><span class="count                ">      1</span><span>        const dir = ".tmp/coverage_hole/";</span></pre>
+<pre><span class="lineno"><a href="#line_4686" id="line_4686"> 4686.</a></span><span class="count                ">      1</span><span>        const file = dir + "coverage_hole.js";</span></pre>
+<pre><span class="lineno"><a href="#line_4687" id="line_4687"> 4687.</a></span><span class="count                ">      1</span><span>        await fsWriteFileWithParents(file, (</span></pre>
+<pre><span class="lineno"><a href="#line_4688" id="line_4688"> 4688.</a></span><span class="count                ">      1</span><span>            "function aa(bb) {\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4689" id="line_4689"> 4689.</a></span><span class="count                ">      1</span><span>            "    return bb &amp;&amp; bb.cc;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4690" id="line_4690"> 4690.</a></span><span class="count                ">      1</span><span>            "}\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4691" id="line_4691"> 4691.</a></span><span class="count                ">      1</span><span>            "function dd(ee) {\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4692" id="line_4692"> 4692.</a></span><span class="count                ">      1</span><span>            "    return ee &amp;&amp; ee.ff; //coverage-ignore-line\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4693" id="line_4693"> 4693.</a></span><span class="count                ">      1</span><span>            "}\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4694" id="line_4694"> 4694.</a></span><span class="count                ">      1</span><span>            "aa(0);\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4695" id="line_4695"> 4695.</a></span><span class="count                ">      1</span><span>            "dd(0);\n"</span></pre>
+<pre><span class="lineno"><a href="#line_4696" id="line_4696"> 4696.</a></span><span class="count                ">      1</span><span>        ));</span></pre>
+<pre><span class="lineno"><a href="#line_4697" id="line_4697"> 4697.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
+<pre><span class="lineno"><a href="#line_4698" id="line_4698"> 4698.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
+<pre><span class="lineno"><a href="#line_4699" id="line_4699"> 4699.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4700" id="line_4700"> 4700.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
+<pre><span class="lineno"><a href="#line_4701" id="line_4701"> 4701.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4702" id="line_4702"> 4702.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=" + dir,</span></pre>
+<pre><span class="lineno"><a href="#line_4703" id="line_4703"> 4703.</a></span><span class="count                ">      1</span><span>                "node",</span></pre>
+<pre><span class="lineno"><a href="#line_4704" id="line_4704"> 4704.</a></span><span class="count                ">      1</span><span>                file</span></pre>
+<pre><span class="lineno"><a href="#line_4705" id="line_4705"> 4705.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4706" id="line_4706"> 4706.</a></span><span class="count                ">      1</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_4707" id="line_4707"> 4707.</a></span><span class="count                ">      1</span><span>        assertOrThrow((</span></pre>
+<pre><span class="lineno"><a href="#line_4708" id="line_4708"> 4708.</a></span><span class="count                ">      1</span><span>            await moduleFs.promises.readFile(dir + file + ".html", "utf8")</span></pre>
+<pre><span class="lineno"><a href="#line_4709" id="line_4709"> 4709.</a></span><span class="count                ">      1</span><span>        ).includes(</span></pre>
+<pre><span class="lineno"><a href="#line_4710" id="line_4710"> 4710.</a></span><span class="count                ">      1</span><span>            "&lt;span class=\"uncovered\"&gt;&amp;amp;&amp;amp; bb.cc&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;"</span></pre>
+<pre><span class="lineno"><a href="#line_4711" id="line_4711"> 4711.</a></span><span class="count                ">      1</span><span>        ), "expected a hole closing mid-line in " + dir + file + ".html");</span></pre>
+<pre><span class="lineno"><a href="#line_4712" id="line_4712"> 4712.</a></span><span class="count                ">      1</span><span>        assertOrThrow((</span></pre>
+<pre><span class="lineno"><a href="#line_4713" id="line_4713"> 4713.</a></span><span class="count                ">      1</span><span>            await moduleFs.promises.readFile(dir + file + ".html", "utf8")</span></pre>
+<pre><span class="lineno"><a href="#line_4714" id="line_4714"> 4714.</a></span><span class="count                ">      1</span><span>        ).includes(</span></pre>
+<pre><span class="lineno"><a href="#line_4715" id="line_4715"> 4715.</a></span><span class="count                ">      1</span><span>            "&lt;span class=\"ignore\"&gt;&amp;amp;&amp;amp; ee.ff&lt;/span&gt;&lt;span&gt;;"</span></pre>
+<pre><span class="lineno"><a href="#line_4716" id="line_4716"> 4716.</a></span><span class="count                ">      1</span><span>        ), "expected an ignored hole in " + dir + file + ".html");</span></pre>
+<pre><span class="lineno"><a href="#line_4717" id="line_4717"> 4717.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4718" id="line_4718"> 4718.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4719" id="line_4719"> 4719.</a></span><span class="count                ">      1</span><span>        "test coverage-ignore handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4720" id="line_4720"> 4720.</a></span><span class="count                ">      1</span><span>    ), function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4721" id="line_4721"> 4721.</a></span><span class="count                ignore">     -0</span><span>        switch (noop() </span><span class="ignore">&amp;&amp; noop()</span><span>) { //coverage-ignore-line</span></pre>
+<pre><span class="lineno"><a href="#line_4722" id="line_4722"> 4722.</a></span><span class="count                ignore">     -0</span><span>        </span><span class="ignore">case 1: //coverage-ignore-line</span></pre>
+<pre><span class="lineno"><a href="#line_4723" id="line_4723"> 4723.</a></span><span class="count                ignore">     -0</span><span></span><span class="ignore">            break;</span><span> //coverage-ignore-line</span></pre>
+<pre><span class="lineno"><a href="#line_4724" id="line_4724"> 4724.</a></span><span class="count                ">      1</span><span>/*coverage-disable*/</span></pre>
+<pre><span class="lineno"><a href="#line_4725" id="line_4725"> 4725.</a></span><span class="count                ignore">     -0</span><span>        </span><span class="ignore">case 2:</span></pre>
+<pre><span class="lineno"><a href="#line_4726" id="line_4726"> 4726.</a></span><span class="count                ignore">     -0</span><span></span><span class="ignore">            break;</span></pre>
+<pre><span class="lineno"><a href="#line_4727" id="line_4727"> 4727.</a></span><span class="count                ">      1</span><span>/*coverage-enable*/</span></pre>
+<pre><span class="lineno"><a href="#line_4728" id="line_4728"> 4728.</a></span><span class="count                ">      1</span><span>        case undefined:</span></pre>
+<pre><span class="lineno"><a href="#line_4729" id="line_4729"> 4729.</a></span><span class="count                ">      1</span><span>            break;</span></pre>
+<pre><span class="lineno"><a href="#line_4730" id="line_4730"> 4730.</a></span><span class="count                ">      1</span><span>        }</span></pre>
+<pre><span class="lineno"><a href="#line_4731" id="line_4731"> 4731.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4732" id="line_4732"> 4732.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4733" id="line_4733"> 4733.</a></span><span class="count                ">      1</span><span>        "test coverage-report-jslint-mjs handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4734" id="line_4734"> 4734.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4735" id="line_4735"> 4735.</a></span><span class="count                ">      1</span><span>        // test remove-old-coverage handling-behavior</span></pre>
+<pre><span class="lineno"><a href="#line_4736" id="line_4736"> 4736.</a></span><span class="count                ">      1</span><span>        await fsWriteFileWithParents(</span></pre>
+<pre><span class="lineno"><a href="#line_4737" id="line_4737"> 4737.</a></span><span class="count                ">      1</span><span>            ".tmp/coverage_jslint/coverage-0-0-0.json",</span></pre>
+<pre><span class="lineno"><a href="#line_4738" id="line_4738"> 4738.</a></span><span class="count                ">      1</span><span>            ""</span></pre>
+<pre><span class="lineno"><a href="#line_4739" id="line_4739"> 4739.</a></span><span class="count                ">      1</span><span>        );</span></pre>
+<pre><span class="lineno"><a href="#line_4740" id="line_4740"> 4740.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
+<pre><span class="lineno"><a href="#line_4741" id="line_4741"> 4741.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
+<pre><span class="lineno"><a href="#line_4742" id="line_4742"> 4742.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4743" id="line_4743"> 4743.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
+<pre><span class="lineno"><a href="#line_4744" id="line_4744"> 4744.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4745" id="line_4745"> 4745.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_jslint",</span></pre>
+<pre><span class="lineno"><a href="#line_4746" id="line_4746"> 4746.</a></span><span class="count                ">      1</span><span>                "--exclude=aa.js",</span></pre>
+<pre><span class="lineno"><a href="#line_4747" id="line_4747"> 4747.</a></span><span class="count                ">      1</span><span>                "--include-node-modules=1",</span></pre>
+<pre><span class="lineno"><a href="#line_4748" id="line_4748"> 4748.</a></span><span class="count                ">      1</span><span>                "--include=jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4749" id="line_4749"> 4749.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs", "package.json"</span></pre>
+<pre><span class="lineno"><a href="#line_4750" id="line_4750"> 4750.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4751" id="line_4751"> 4751.</a></span><span class="count                ">      1</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_4752" id="line_4752"> 4752.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4753" id="line_4753"> 4753.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4754" id="line_4754"> 4754.</a></span><span class="count                ">      1</span><span>        "test misc handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4755" id="line_4755"> 4755.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4756" id="line_4756"> 4756.</a></span><span class="count                ">      1</span><span>        await Promise.all([</span></pre>
+<pre><span class="lineno"><a href="#line_4757" id="line_4757"> 4757.</a></span><span class="count                ">      1</span><span>            [</span></pre>
+<pre><span class="lineno"><a href="#line_4758" id="line_4758"> 4758.</a></span><span class="count                ">      1</span><span>                ".tmp/coverage_misc/aa.js", "\n".repeat(0x100)</span></pre>
+<pre><span class="lineno"><a href="#line_4759" id="line_4759"> 4759.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
+<pre><span class="lineno"><a href="#line_4760" id="line_4760"> 4760.</a></span><span class="count                ">      1</span><span>                ".tmp/coverage_misc/coverage-0-0-0.json", JSON.stringify({</span></pre>
+<pre><span class="lineno"><a href="#line_4761" id="line_4761"> 4761.</a></span><span class="count                ">      1</span><span>                    "result": [</span></pre>
+<pre><span class="lineno"><a href="#line_4762" id="line_4762"> 4762.</a></span><span class="count                ">      1</span><span>                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4763" id="line_4763"> 4763.</a></span><span class="count                ">      1</span><span>                            "functions": [</span></pre>
+<pre><span class="lineno"><a href="#line_4764" id="line_4764"> 4764.</a></span><span class="count                ">      1</span><span>                                {</span></pre>
+<pre><span class="lineno"><a href="#line_4765" id="line_4765"> 4765.</a></span><span class="count                ">      1</span><span>                                    "functionName": "",</span></pre>
+<pre><span class="lineno"><a href="#line_4766" id="line_4766"> 4766.</a></span><span class="count                ">      1</span><span>                                    "isBlockCoverage": true,</span></pre>
+<pre><span class="lineno"><a href="#line_4767" id="line_4767"> 4767.</a></span><span class="count                ">      1</span><span>                                    "ranges": [</span></pre>
+<pre><span class="lineno"><a href="#line_4768" id="line_4768"> 4768.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4769" id="line_4769"> 4769.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
+<pre><span class="lineno"><a href="#line_4770" id="line_4770"> 4770.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0xf0,</span></pre>
+<pre><span class="lineno"><a href="#line_4771" id="line_4771"> 4771.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x10</span></pre>
+<pre><span class="lineno"><a href="#line_4772" id="line_4772"> 4772.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
+<pre><span class="lineno"><a href="#line_4773" id="line_4773"> 4773.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4774" id="line_4774"> 4774.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
+<pre><span class="lineno"><a href="#line_4775" id="line_4775"> 4775.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x40,</span></pre>
+<pre><span class="lineno"><a href="#line_4776" id="line_4776"> 4776.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x20</span></pre>
+<pre><span class="lineno"><a href="#line_4777" id="line_4777"> 4777.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
+<pre><span class="lineno"><a href="#line_4778" id="line_4778"> 4778.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4779" id="line_4779"> 4779.</a></span><span class="count                ">      1</span><span>                                            "count": 1,</span></pre>
+<pre><span class="lineno"><a href="#line_4780" id="line_4780"> 4780.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x80,</span></pre>
+<pre><span class="lineno"><a href="#line_4781" id="line_4781"> 4781.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x60</span></pre>
+<pre><span class="lineno"><a href="#line_4782" id="line_4782"> 4782.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
+<pre><span class="lineno"><a href="#line_4783" id="line_4783"> 4783.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4784" id="line_4784"> 4784.</a></span><span class="count                ">      1</span><span>                                            "count": 0,</span></pre>
+<pre><span class="lineno"><a href="#line_4785" id="line_4785"> 4785.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x45,</span></pre>
+<pre><span class="lineno"><a href="#line_4786" id="line_4786"> 4786.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x25</span></pre>
+<pre><span class="lineno"><a href="#line_4787" id="line_4787"> 4787.</a></span><span class="count                ">      1</span><span>                                        },</span></pre>
+<pre><span class="lineno"><a href="#line_4788" id="line_4788"> 4788.</a></span><span class="count                ">      1</span><span>                                        {</span></pre>
+<pre><span class="lineno"><a href="#line_4789" id="line_4789"> 4789.</a></span><span class="count                ">      1</span><span>                                            "count": 0,</span></pre>
+<pre><span class="lineno"><a href="#line_4790" id="line_4790"> 4790.</a></span><span class="count                ">      1</span><span>                                            "endOffset": 0x85,</span></pre>
+<pre><span class="lineno"><a href="#line_4791" id="line_4791"> 4791.</a></span><span class="count                ">      1</span><span>                                            "startOffset": 0x65</span></pre>
+<pre><span class="lineno"><a href="#line_4792" id="line_4792"> 4792.</a></span><span class="count                ">      1</span><span>                                        }</span></pre>
+<pre><span class="lineno"><a href="#line_4793" id="line_4793"> 4793.</a></span><span class="count                ">      1</span><span>                                    ]</span></pre>
+<pre><span class="lineno"><a href="#line_4794" id="line_4794"> 4794.</a></span><span class="count                ">      1</span><span>                                }</span></pre>
+<pre><span class="lineno"><a href="#line_4795" id="line_4795"> 4795.</a></span><span class="count                ">      1</span><span>                            ],</span></pre>
+<pre><span class="lineno"><a href="#line_4796" id="line_4796"> 4796.</a></span><span class="count                ">      1</span><span>                            "scriptId": "0",</span></pre>
+<pre><span class="lineno"><a href="#line_4797" id="line_4797"> 4797.</a></span><span class="count                ">      1</span><span>                            "url": "file:///" + modulePath.resolve(</span></pre>
+<pre><span class="lineno"><a href="#line_4798" id="line_4798"> 4798.</a></span><span class="count                ">      1</span><span>                                ".tmp/coverage_misc/aa.js"</span></pre>
+<pre><span class="lineno"><a href="#line_4799" id="line_4799"> 4799.</a></span><span class="count                ">      1</span><span>                            )</span></pre>
+<pre><span class="lineno"><a href="#line_4800" id="line_4800"> 4800.</a></span><span class="count                ">      1</span><span>                        }</span></pre>
+<pre><span class="lineno"><a href="#line_4801" id="line_4801"> 4801.</a></span><span class="count                ">      1</span><span>                    ]</span></pre>
+<pre><span class="lineno"><a href="#line_4802" id="line_4802"> 4802.</a></span><span class="count                ">      1</span><span>                }, undefined, 4)</span></pre>
+<pre><span class="lineno"><a href="#line_4803" id="line_4803"> 4803.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4804" id="line_4804"> 4804.</a></span><span class="count                ">      2</span><span>        ].map(async function ([</span></pre>
+<pre><span class="lineno"><a href="#line_4805" id="line_4805"> 4805.</a></span><span class="count                ">      2</span><span>            file, data</span></pre>
+<pre><span class="lineno"><a href="#line_4806" id="line_4806"> 4806.</a></span><span class="count                ">      2</span><span>        ]) {</span></pre>
+<pre><span class="lineno"><a href="#line_4807" id="line_4807"> 4807.</a></span><span class="count                ">      2</span><span>            await fsWriteFileWithParents(file, data);</span></pre>
+<pre><span class="lineno"><a href="#line_4808" id="line_4808"> 4808.</a></span><span class="count                ">      2</span><span>        }));</span></pre>
+<pre><span class="lineno"><a href="#line_4809" id="line_4809"> 4809.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
+<pre><span class="lineno"><a href="#line_4810" id="line_4810"> 4810.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
+<pre><span class="lineno"><a href="#line_4811" id="line_4811"> 4811.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4812" id="line_4812"> 4812.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
+<pre><span class="lineno"><a href="#line_4813" id="line_4813"> 4813.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4814" id="line_4814"> 4814.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_misc"</span></pre>
+<pre><span class="lineno"><a href="#line_4815" id="line_4815"> 4815.</a></span><span class="count                ">      1</span><span>                // "node", ".tmp/coverage_misc/aa.js"</span></pre>
+<pre><span class="lineno"><a href="#line_4816" id="line_4816"> 4816.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4817" id="line_4817"> 4817.</a></span><span class="count                ">      1</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_4818" id="line_4818"> 4818.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4819" id="line_4819"> 4819.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4820" id="line_4820"> 4820.</a></span><span class="count                ">      1</span><span>        "test npm handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4821" id="line_4821"> 4821.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4822" id="line_4822"> 4822.</a></span><span class="count                ">      1</span><span>        await jslint.jslint_cli({</span></pre>
+<pre><span class="lineno"><a href="#line_4823" id="line_4823"> 4823.</a></span><span class="count                ">      1</span><span>            console_error: noop, // comment to debug</span></pre>
+<pre><span class="lineno"><a href="#line_4824" id="line_4824"> 4824.</a></span><span class="count                ">      1</span><span>            mode_cli: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4825" id="line_4825"> 4825.</a></span><span class="count                ">      1</span><span>            process_argv: [</span></pre>
+<pre><span class="lineno"><a href="#line_4826" id="line_4826"> 4826.</a></span><span class="count                ">      1</span><span>                "node", "jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4827" id="line_4827"> 4827.</a></span><span class="count                ">      1</span><span>                "v8_coverage_report=.tmp/coverage_npm",</span></pre>
+<pre><span class="lineno"><a href="#line_4828" id="line_4828"> 4828.</a></span><span class="count                ">      1</span><span>                "npm", "--version"</span></pre>
+<pre><span class="lineno"><a href="#line_4829" id="line_4829"> 4829.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4830" id="line_4830"> 4830.</a></span><span class="count                ">      1</span><span>        });</span></pre>
+<pre><span class="lineno"><a href="#line_4831" id="line_4831"> 4831.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4832" id="line_4832"> 4832.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4833" id="line_4833"> 4833.</a></span><span class="count                ">      1</span><span>        "test null-case handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4834" id="line_4834"> 4834.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4835" id="line_4835"> 4835.</a></span><span class="count                ">      1</span><span>        await assertErrorThrownAsync(function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4836" id="line_4836"> 4836.</a></span><span class="count                ">      1</span><span>            return v8CoverageReportCreate({});</span></pre>
+<pre><span class="lineno"><a href="#line_4837" id="line_4837"> 4837.</a></span><span class="count                ">      1</span><span>        }, "invalid coverageDir");</span></pre>
+<pre><span class="lineno"><a href="#line_4838" id="line_4838"> 4838.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4839" id="line_4839"> 4839.</a></span><span class="count                ">      1</span><span>    jstestIt((</span></pre>
+<pre><span class="lineno"><a href="#line_4840" id="line_4840"> 4840.</a></span><span class="count                ">      1</span><span>        "test report-fixture handling-behavior"</span></pre>
+<pre><span class="lineno"><a href="#line_4841" id="line_4841"> 4841.</a></span><span class="count                ">      1</span><span>    ), async function () {</span></pre>
+<pre><span class="lineno"><a href="#line_4842" id="line_4842"> 4842.</a></span><span class="count                ">      1</span><span>        const fixtureList = [</span></pre>
+<pre><span class="lineno"><a href="#line_4843" id="line_4843"> 4843.</a></span><span class="count                ">      1</span><span>            [</span></pre>
+<pre><span class="lineno"><a href="#line_4844" id="line_4844"> 4844.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_high.js", (</span></pre>
+<pre><span class="lineno"><a href="#line_4845" id="line_4845"> 4845.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4846" id="line_4846"> 4846.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4847" id="line_4847"> 4847.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
+<pre><span class="lineno"><a href="#line_4848" id="line_4848"> 4848.</a></span><span class="count                ">      1</span><span>                )</span></pre>
+<pre><span class="lineno"><a href="#line_4849" id="line_4849"> 4849.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
+<pre><span class="lineno"><a href="#line_4850" id="line_4850"> 4850.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_ignore.js", (</span></pre>
+<pre><span class="lineno"><a href="#line_4851" id="line_4851"> 4851.</a></span><span class="count                ">      1</span><span>                    "/*coverage-ignore-file*/\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4852" id="line_4852"> 4852.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4853" id="line_4853"> 4853.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4854" id="line_4854"> 4854.</a></span><span class="count                ">      1</span><span>                    "case 1:break;//coverage-ignore-line\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4855" id="line_4855"> 4855.</a></span><span class="count                ">      1</span><span>                    "/*coverage-disable*/\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4856" id="line_4856"> 4856.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4857" id="line_4857"> 4857.</a></span><span class="count                ">      1</span><span>                    "/*coverage-enable*/\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4858" id="line_4858"> 4858.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
+<pre><span class="lineno"><a href="#line_4859" id="line_4859"> 4859.</a></span><span class="count                ">      1</span><span>                )</span></pre>
+<pre><span class="lineno"><a href="#line_4860" id="line_4860"> 4860.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
+<pre><span class="lineno"><a href="#line_4861" id="line_4861"> 4861.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_low.js", (</span></pre>
+<pre><span class="lineno"><a href="#line_4862" id="line_4862"> 4862.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4863" id="line_4863"> 4863.</a></span><span class="count                ">      1</span><span>                    "case 1:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4864" id="line_4864"> 4864.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4865" id="line_4865"> 4865.</a></span><span class="count                ">      1</span><span>                    "case 3:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4866" id="line_4866"> 4866.</a></span><span class="count                ">      1</span><span>                    "case 4:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4867" id="line_4867"> 4867.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
+<pre><span class="lineno"><a href="#line_4868" id="line_4868"> 4868.</a></span><span class="count                ">      1</span><span>                )</span></pre>
+<pre><span class="lineno"><a href="#line_4869" id="line_4869"> 4869.</a></span><span class="count                ">      1</span><span>            ], [</span></pre>
+<pre><span class="lineno"><a href="#line_4870" id="line_4870"> 4870.</a></span><span class="count                ">      1</span><span>                "v8CoverageReportCreate_medium.js", (</span></pre>
+<pre><span class="lineno"><a href="#line_4871" id="line_4871"> 4871.</a></span><span class="count                ">      1</span><span>                    "switch(0){\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4872" id="line_4872"> 4872.</a></span><span class="count                ">      1</span><span>                    "case 0:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4873" id="line_4873"> 4873.</a></span><span class="count                ">      1</span><span>                    "case 1:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4874" id="line_4874"> 4874.</a></span><span class="count                ">      1</span><span>                    "case 2:break;\n" +</span></pre>
+<pre><span class="lineno"><a href="#line_4875" id="line_4875"> 4875.</a></span><span class="count                ">      1</span><span>                    "}\n"</span></pre>
+<pre><span class="lineno"><a href="#line_4876" id="line_4876"> 4876.</a></span><span class="count                ">      1</span><span>                )</span></pre>
+<pre><span class="lineno"><a href="#line_4877" id="line_4877"> 4877.</a></span><span class="count                ">      1</span><span>            ]</span></pre>
+<pre><span class="lineno"><a href="#line_4878" id="line_4878"> 4878.</a></span><span class="count                ">      1</span><span>        ];</span></pre>
+<pre><span class="lineno"><a href="#line_4879" id="line_4879"> 4879.</a></span><span class="count                ">      4</span><span>        await Promise.all(fixtureList.map(async function ([</span></pre>
+<pre><span class="lineno"><a href="#line_4880" id="line_4880"> 4880.</a></span><span class="count                ">      4</span><span>            file, data</span></pre>
+<pre><span class="lineno"><a href="#line_4881" id="line_4881"> 4881.</a></span><span class="count                ">      4</span><span>        ], ii) {</span></pre>
+<pre><span class="lineno"><a href="#line_4882" id="line_4882"> 4882.</a></span><span class="count                ">      4</span><span>            const dir = ".tmp/coverage_" + ii + "/";</span></pre>
+<pre><span class="lineno"><a href="#line_4883" id="line_4883"> 4883.</a></span><span class="count                ">      4</span><span>            file = dir + file;</span></pre>
+<pre><span class="lineno"><a href="#line_4884" id="line_4884"> 4884.</a></span><span class="count                ">      4</span><span>            await fsWriteFileWithParents(file, data);</span></pre>
+<pre><span class="lineno"><a href="#line_4885" id="line_4885"> 4885.</a></span><span class="count                ">      4</span><span>            await jslint.jslint_cli({</span></pre>
+<pre><span class="lineno"><a href="#line_4886" id="line_4886"> 4886.</a></span><span class="count                ">      4</span><span>                console_error: noop, // comment to debug</span></pre>
+<pre><span class="lineno"><a href="#line_4887" id="line_4887"> 4887.</a></span><span class="count                ">      4</span><span>                mode_cli: true,</span></pre>
+<pre><span class="lineno"><a href="#line_4888" id="line_4888"> 4888.</a></span><span class="count                ">      4</span><span>                process_argv: [</span></pre>
+<pre><span class="lineno"><a href="#line_4889" id="line_4889"> 4889.</a></span><span class="count                ">      4</span><span>                    "node", "jslint.mjs",</span></pre>
+<pre><span class="lineno"><a href="#line_4890" id="line_4890"> 4890.</a></span><span class="count                ">      4</span><span>                    "v8_coverage_report=" + dir,</span></pre>
+<pre><span class="lineno"><a href="#line_4891" id="line_4891"> 4891.</a></span><span class="count                ">      4</span><span>                    "node",</span></pre>
+<pre><span class="lineno"><a href="#line_4892" id="line_4892"> 4892.</a></span><span class="count                ">      4</span><span>                    file</span></pre>
+<pre><span class="lineno"><a href="#line_4893" id="line_4893"> 4893.</a></span><span class="count                ">      4</span><span>                ]</span></pre>
+<pre><span class="lineno"><a href="#line_4894" id="line_4894"> 4894.</a></span><span class="count                ">      4</span><span>            });</span></pre>
+<pre><span class="lineno"><a href="#line_4895" id="line_4895"> 4895.</a></span><span class="count                ">      4</span><span>        }));</span></pre>
+<pre><span class="lineno"><a href="#line_4896" id="line_4896"> 4896.</a></span><span class="count                ">      1</span><span>    });</span></pre>
+<pre><span class="lineno"><a href="#line_4897" id="line_4897"> 4897.</a></span><span class="count                ">      1</span><span>});</span></pre>
+<pre><span class="lineno"><a href="#line_4898" id="line_4898"> 4898.</a></span><span class="count                ">      1</span><span></span></pre>
 </div>
 <!-- content end -->
 <div class="footer">

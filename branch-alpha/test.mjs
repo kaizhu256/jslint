@@ -4582,6 +4582,38 @@ jstestDescribe((
         });
     });
     jstestIt((
+        "test merge-two-splits-at-same-offset handling-behavior"
+    ), function () {
+        function rangeListCreate(list) {
+            return list.map(function ([startOffset, endOffset, count]) {
+                return {count, endOffset, startOffset};
+            });
+        }
+        assertJsonEqual(v8CoverageListMerge([
+            [[0, 5, 1], [0, 2, 0]],
+            [[0, 5, 1], [1, 4, 0]],
+            [[0, 5, 1], [1, 3, 0]]
+        ].map(function (list) {
+            return {
+                result: [
+                    {
+                        functions: [
+                            {
+                                functionName: "test",
+                                isBlockCoverage: true,
+                                ranges: rangeListCreate(list)
+                            }
+                        ],
+                        scriptId: "123",
+                        url: "/lib.js"
+                    }
+                ]
+            };
+        })).result[0].functions[0].ranges, rangeListCreate([
+            [0, 5, 3], [0, 4, 2], [1, 2, 0], [2, 3, 1]
+        ]));
+    });
+    jstestIt((
         "test merge-unshared-function handling-behavior"
     ), function () {
         assertJsonEqual(v8CoverageListMerge([
