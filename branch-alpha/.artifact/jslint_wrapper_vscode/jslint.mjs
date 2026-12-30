@@ -11307,21 +11307,45 @@ function jslint_phase5_whitage(state) {
             left.id === ":" ||
             left.id === "async" ||
             (
-                (
-                    left.identifier ||
-                    left.id === "(string)" ||
-                    left.id === "(number)"
-                ) &&
+                left.identifier &&
                 (
                     right.identifier ||
                     right.id === "(string)" ||
-                    right.id === "(number)"
+                    right.id === "(number)" ||
+                    right.id === "{"
+                )
+            ) ||
+            (
+                right.identifier &&
+                (
+                    left.id === "(string)" ||
+                    left.id === "]" ||
+                    left.id === "}"
                 )
             ) ||
             (left.arity === "statement" && right.id !== ";")
         ) {
 
+// PR-xxx - Bugfix - Warn if not 1 space before 'from' and 'of', and after
+// 'with', e.g. '{aa}from', '[aa]of', 'with{'.
+
 // test_cause:
+// ["
+// function aa(){
+//     for(const [bb]of aa){
+//         bb();
+//     }
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "of", 19]
+// ["
+// import aa from "aa" with{};
+// aa();
+// ", "one_space_only", "expected_space_a_b", "{", 25]
+// ["
+// import {aa}from "aa";
+// aa();
+// ", "one_space_only", "expected_space_a_b", "from", 12]
 // ["let aa=0;", "whitage_default", "(live)", "", 0]
 
             one_space();
