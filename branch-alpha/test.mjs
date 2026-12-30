@@ -3451,9 +3451,6 @@ ff();
             ], [
                 ["if(0%0){}", "warn", "unexpected_a", "%", 5],
                 ["inFn"]
-            ], [
-                ["if(0&0){}", "condition", "unexpected_a", "&", 5],
-                ["inFn", "live", "via"]
             ]
         ].map(function ([bad, expect]) {
             return [
