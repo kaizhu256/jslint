@@ -1718,10 +1718,7 @@ function jslint(
             );
             break;
         case "use_open":
-            mm = (
-                `Wrap a ternary expression in parens,` +
-                ` with a line break after the left paren.`
-            );
+            mm = `Wrap a ternary expression in parens.`;
             break;
         case "use_spaces":
             mm = `Use spaces, not tabs.`;
@@ -3692,7 +3689,8 @@ function jslint_phase2_lex(state) {
 
                     warn_at(
                         "expected_a_before_b",
-                        line, column - 1,
+                        line,
+                        column - 1,
                         "\\",
                         char
                     );
@@ -5759,6 +5757,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["0?0:0", "infix_ternary", "use_open", "?", 2]
+// ["`${0?0:0}`", "infix_ternary", "use_open", "?", 5]
 // ["aa=0?aa=0:0", "infix_ternary", "use_open", "?", 5]
 
             warn("use_open", the_token);
@@ -10949,6 +10948,12 @@ function jslint_phase5_whitage(state) {
 
 // test_cause:
 // ["
+// String(
+//     0,
+//   0
+// );
+// ", "expected_at", "expected_a_at_b_c", "4", 3]
+// ["
 // let aa;
 //   aa();
 // ", "expected_at", "expected_a_at_b_c", "aa", 3]
@@ -11136,12 +11141,16 @@ function jslint_phase5_whitage(state) {
                 return;
             }
 
+// PR-xxx - Bugfix - Check the margin of an item after ',' in open form, lost in
+// commit ea37abb5.
+
 // test_cause:
 // ["
 // String(
 // 0,0);
 // ", "whitage_default", "(live)", "", 0]
 
+            at_margin(0);
             return;
         }
 
@@ -11160,10 +11169,12 @@ function jslint_phase5_whitage(state) {
                 return;
             }
 
-// test_cause:
-// ["String(String?0:1);", "whitage_default", "use_open", "?", 14]
+// PR-xxx - Allow a ternary on 1 line in parens, e.g. '(aa ? bb : cc)'.
 
-            warn("use_open", right);
+// test_cause:
+// ["String(String?0:1);", "one_space_only", "expected_space_a_b", "?", 14]
+
+            one_space_only();
             return;
         }
         if (
