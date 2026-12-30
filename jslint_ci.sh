@@ -3756,31 +3756,21 @@ function globExclude({
    }
    return "[" + strClass[ii] + "]";
   });
-  strRegex = new RegExp("^" + strRegex + "$", "gm");
+  strRegex = new RegExp("^" + strRegex + "$");
   return strRegex;
  }
  globAssertNotWeird(excludeList, "pattern");
  globAssertNotWeird(includeList, "pattern");
  globAssertNotWeird(pathnameList, "pathname");
- pathnameList = pathnameList.join("\n");
  if (includeList.length > 0) {
   includeList = includeList.map(globToRegexp);
-  includeList.forEach(function (pattern) {
-   pathnameList = pathnameList.replace(pattern, "\u0000$&");
+  pathnameList = pathnameList.filter(function (pathname) {
+   return includeList.some((rgx) => rgx.test(pathname));
   });
-  pathnameList = pathnameList.replace((
-   /^[^\u0000].*/gm
-  ), "");
-  pathnameList = pathnameList.replace((
-   /^\u0000+/gm
-  ), "");
  }
  excludeList = excludeList.map(globToRegexp);
- excludeList.forEach(function (pattern) {
-  pathnameList = pathnameList.replace(pattern, "");
- });
- pathnameList = pathnameList.split("\n").filter(function (elem) {
-  return elem;
+ pathnameList = pathnameList.filter(function (pathname) {
+  return !excludeList.some((rgx) => rgx.test(pathname));
  });
  return {
   excludeList,
