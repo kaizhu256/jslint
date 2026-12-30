@@ -1719,8 +1719,8 @@ function jslint(
             break;
         case "use_open":
             mm = (
-                `Wrap a ternary expression in parens,` +
-                ` with a line break after the left paren.`
+                `Wrap a ternary expression in parens, on 1 line` +
+                ` or with a line break after the left paren.`
             );
             break;
         case "use_spaces":
@@ -3692,7 +3692,8 @@ function jslint_phase2_lex(state) {
 
                     warn_at(
                         "expected_a_before_b",
-                        line, column - 1,
+                        line,
+                        column - 1,
                         "\\",
                         char
                     );
@@ -5759,6 +5760,7 @@ function jslint_phase3_parse(state) {
 
 // test_cause:
 // ["0?0:0", "infix_ternary", "use_open", "?", 2]
+// ["`${0?0:0}`", "infix_ternary", "use_open", "?", 5]
 // ["aa=0?aa=0:0", "infix_ternary", "use_open", "?", 5]
 
             warn("use_open", the_token);
@@ -10949,6 +10951,17 @@ function jslint_phase5_whitage(state) {
 
 // test_cause:
 // ["
+// String(
+//     0, 0
+// );
+// ", "expected_at", "expected_a_at_b_c", "4", 8]
+// ["
+// String(
+//     0,
+//   0
+// );
+// ", "expected_at", "expected_a_at_b_c", "4", 3]
+// ["
 // let aa;
 //   aa();
 // ", "expected_at", "expected_a_at_b_c", "aa", 3]
@@ -10987,21 +11000,7 @@ function jslint_phase5_whitage(state) {
     }
 
     function one_space() {
-        if (left.line === right.line || !open) {
-            if (left.thru + 1 !== right.from && nr_comments_skipped === 0) {
-
-// test_cause:
-// ["String(0,0);", "one_space", "expected_space_a_b", "0", 10]
-
-                warn(
-                    "expected_space_a_b",
-                    right,
-                    artifact(left),
-                    artifact(right)
-                );
-            }
-            return;
-        }
+        if (left.line !== right.line && open) {
 
 // test_cause:
 // ["
@@ -11010,11 +11009,33 @@ function jslint_phase5_whitage(state) {
 // 0};
 // ", "one_space", "(live)", "", 0]
 
-        expected_at(margin);
+            expected_at(margin);
+            return;
+        }
+
+// PR-xxx - Bugfix - Warn if closed form breaks a line, even if a comment sits
+// between, or <right> starts 1 column past <left>.
+
+        one_space_only();
     }
 
     function one_space_only() {
-        if (left.line !== right.line || left.thru + 1 !== right.from) {
+        if (
+            left.line !== right.line ||
+            (left.thru + 1 !== right.from && nr_comments_skipped === 0)
+        ) {
+
+// test_cause:
+// ["
+// String(0,//
+// 0);
+// ", "one_space_only", "expected_space_a_b", "0", 1]
+// ["String(0,0);", "one_space_only", "expected_space_a_b", "0", 10]
+// ["
+// String(0,
+//           0);
+// ", "one_space_only", "expected_space_a_b", "0", 11]
+
             warn("expected_space_a_b", right, artifact(left), artifact(right));
         }
     }
@@ -11105,9 +11126,6 @@ function jslint_phase5_whitage(state) {
             return;
         }
 
-// If left is ',' or ';' or right is a statement, then if open,
-// right must go at the margin, or if closed, a space between.
-
         if (right.switch) {
             at_margin(-mode_indent);
             return;
@@ -11123,25 +11141,50 @@ function jslint_phase5_whitage(state) {
             expected_at(0);
             return;
         }
-        if (left.id === ",") {
-            if (
-                !open ||
-                (closer === "]" && left.line === right.line)
-            ) {
+
+// If left is ',' or ';', then if open, right must go at the margin, or if
+// closed, a space between.
+
+// PR-xxx - Bugfix - Check space after ';' in 1-line for-header.
+
+        if (left.id === "," || left.id === ";") {
+            if (!open || closer === "]") {
 
 // test_cause:
 // ["String(0,0);", "whitage_default", "(live)", "", 0]
+// ["
+// function aa() {
+//     for (let bb = 0;bb < 0; bb += 1) {
+//         aa(bb);
+//     }
+// }
+// ", "one_space_only", "expected_space_a_b", "bb", 21]
 
                 one_space();
                 return;
             }
+
+// PR-xxx - Bugfix - Check the margin of an item after ',' in open form, lost in
+// commit ea37abb5.
 
 // test_cause:
 // ["
 // String(
 // 0,0);
 // ", "whitage_default", "(live)", "", 0]
+// ["
+// function aa() {
+//     for (
+//         let bb = 0;
+// bb < 0;
+//         bb += 1
+//     ) {
+//         aa(bb);
+//     }
+// }
+// ", "whitage_default", "(live)", "", 0]
 
+            at_margin(0);
             return;
         }
 
@@ -11160,10 +11203,24 @@ function jslint_phase5_whitage(state) {
                 return;
             }
 
-// test_cause:
-// ["String(String?0:1);", "whitage_default", "use_open", "?", 14]
+// PR-xxx - Allow a ternary on 1 line in parens, e.g. '(aa ? bb : cc)'.
 
-            warn("use_open", right);
+            if (left.line !== right.line) {
+
+// test_cause:
+// ["
+// String(String//
+// ?0:1);
+// ", "whitage_default", "use_open", "?", 1]
+
+                warn("use_open", right);
+                return;
+            }
+
+// test_cause:
+// ["String(String?0:1);", "one_space_only", "expected_space_a_b", "?", 14]
+
+            one_space_only();
             return;
         }
         if (
@@ -11197,43 +11254,7 @@ function jslint_phase5_whitage(state) {
             at_margin(mode_indent);
             return;
         }
-        if (left.id === ";") {
-            if (open) {
-
-// test_cause:
-// ["
-// function aa() {
-//     for (
-//         let bb = 0;
-// bb < 0;
-//         bb += 1
-//     ) {
-//         aa(bb);
-//     }
-// }
-// ", "whitage_default", "(live)", "", 0]
-
-                at_margin(0);
-            }
-            return;
-        }
         if (left.getset) {
-
-// PR-514 - Bugfix - On one line, <one_space> still lets a comment sit between
-// the 'get' or 'set' and its name.
-
-            if (left.line === right.line) {
-
-// test_cause:
-// ["
-// /*jslint getset*/
-// String({get aa() {
-//     return;
-// }});
-// ", "whitage_default", "(live)", "", 0]
-
-                one_space();
-            } else {
 
 // test_cause:
 // ["
@@ -11246,8 +11267,7 @@ function jslint_phase5_whitage(state) {
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
 
-                one_space_only();
-            }
+            one_space_only();
             return;
         }
         if (
@@ -11261,6 +11281,10 @@ function jslint_phase5_whitage(state) {
         ) {
 
 // test_cause:
+// ["
+// if(String())//
+// {String();}
+// ", "one_space_only", "expected_space_a_b", "{", 1]
 // ["if(String()){String();}", "whitage_default", "(live)", "", 0]
 
             one_space_only();
@@ -11284,21 +11308,58 @@ function jslint_phase5_whitage(state) {
             left.id === ":" ||
             left.id === "async" ||
             (
-                (
-                    left.identifier ||
-                    left.id === "(string)" ||
-                    left.id === "(number)"
-                ) &&
+                left.identifier &&
                 (
                     right.identifier ||
                     right.id === "(string)" ||
-                    right.id === "(number)"
+                    right.id === "(number)" ||
+                    right.id === "[" ||
+                    right.id === "{"
+                )
+            ) ||
+            (
+                right.identifier &&
+                (
+                    left.id === "(string)" ||
+                    left.id === "]" ||
+                    left.id === "}"
                 )
             ) ||
             (left.arity === "statement" && right.id !== ";")
         ) {
 
+// PR-xxx - Bugfix - Warn if not 1 space before 'from' and 'of', and after 'of'
+// and 'with', e.g. '{aa}from', '[aa]of', 'of[aa]', 'with{'.
+
 // test_cause:
+// ["
+// function aa(){
+//     for(const [bb]of aa){
+//         bb();
+//     }
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "of", 19]
+// ["
+// function aa(bb){
+//     for(const cc of[bb]){
+//         aa(cc);
+//     }
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "[", 20]
+// ["
+// import aa from "aa" with{};
+// aa();
+// ", "one_space_only", "expected_space_a_b", "{", 25]
+// ["
+// import aa from "aa"with {};
+// aa();
+// ", "one_space_only", "expected_space_a_b", "with", 20]
+// ["
+// import {aa}from "aa";
+// aa();
+// ", "one_space_only", "expected_space_a_b", "from", 12]
 // ["let aa=0;", "whitage_default", "(live)", "", 0]
 
             one_space();

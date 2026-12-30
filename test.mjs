@@ -875,7 +875,7 @@ aa("${"a".repeat(80)}");
 // fix_list, so the file must come back byte-identical.
 
         source = (
-            "function aa(bb) {\n    return (bb ? 0 : 1);\n}\n" +
+            "function aa(bb) {\n    return bb ? 0 : 1;\n}\n" +
             "export default Object.freeze(aa);\n"
         );
         await autofixFile({
@@ -883,6 +883,21 @@ aa("${"a".repeat(80)}");
             expect: source,
             name: "autofix_ternary2.mjs",
             source
+        });
+
+// A parenthesised ternary may stay on 1 line, in a megastring too, so autofix
+// only fixes its spaces.
+
+        await autofixFile({
+            expect: (
+                "function aa(bb) {\n    return `${(bb ? 0 : 1)}` + " +
+                "(bb ? 0 : 1);\n}\nexport default Object.freeze(aa);\n"
+            ),
+            name: "autofix_ternary3.mjs",
+            source: (
+                "function aa(bb) {\n    return `${(bb?0:1)}` + " +
+                "(bb?0:1);\n}\nexport default Object.freeze(aa);\n"
+            )
         });
 
 // A CLOSED-FORM statement block - opener and body on ONE line - needs BOTH
@@ -2488,6 +2503,15 @@ String(
     ? String\`$\{0}$\{0}\`
     : String\`$\{0}$\{1}\`
 );
+                `), (`
+let aa = 0;
+
+// PR-xxx - Allow a ternary on 1 line in parens.
+
+aa = (aa ? 0 : 1);
+aa = (aa /* bb */ ? 0 : 1);
+aa(aa ? 0 : 1);
+aa(\`$\{(aa ? 0 : 1)}\`);
                 `)
             ],
             try_catch_finally: [
