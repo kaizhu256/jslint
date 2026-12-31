@@ -1169,18 +1169,18 @@ if (!state.mode_json) {
         token_global,
         warn
     } = state;
+
+// The relational operators.
+
+    const relationop = [
+        "!=", "!==", "&lt;", "&lt;=", "==", "===", "&gt;", "&gt;="
+    ];
     let postaction;
     let postamble;
     let posts = empty();
     let preaction;
     let preamble;
     let pres = empty();
-
-// The relational operators.
-
-    let relationop = object_assign_from_list(empty(), [
-        "!=", "!==", "&lt;", "&lt;=", "==", "===", "&gt;", "&gt;="
-    ], true);
     let scope_block;            // The current block-scope.
     let scope_function;         // The current function-scope.
 
@@ -1217,7 +1217,8 @@ if (!state.mode_json) {
 
         if (!the_variable) {
 
-// PR-514 - An undeclared &lt;name&gt; returns false with ...
+// PR-514 - An undeclared &lt;name&gt; returns false with no warning, since
+// &lt;name_lookup&g...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
@@ -1258,6 +1259,24 @@ if (
         warn
     } = state;
     const indent_stack = [];
+
+// This is the set of infix operators that require a space on each side.
+
+    const spaceop = [
+        "!=", "!==",
+        "%", "%=",
+        "&amp;", "&amp;&amp;", "&amp;&amp;=", "&amp;=",
+        "*", "**", "**=", "*=",
+        "+=",
+        "-=",
+        "/", "/=",
+        "&lt;", "&lt;&lt;", "&lt;&lt;=", "&lt;=",
+        "=", "==", "===", "=&gt;",
+        "&gt;", "&gt;=", "&gt;&gt;", "&gt;&gt;=", "&gt;&gt;&gt;", "&gt;&gt;&gt;=",
+        "??", "??=",
+        "^", "^=",
+        "|", "|=", "||", "||="
+    ];
     let closer = "(end)";
     let dot_depth = 0;
     let indentage;
@@ -1275,24 +1294,6 @@ if (
     let open = true;
     let opening = true;
     let right;
-
-// This is the set of infix operators that require a space on each side.
-
-    let spaceop = object_assign_from_list(empty(), [
-        "!=", "!==",
-        "%", "%=",
-        "&amp;", "&amp;&amp;", "&amp;&amp;=", "&amp;=",
-        "*", "**", "**=", "*=",
-        "+=",
-        "-=",
-        "/", "/=",
-        "&lt;", "&lt;&lt;", "&lt;&lt;=", "&lt;=",
-        "=", "==", "===", "=&gt;",
-        "&gt;", "&gt;=", "&gt;&gt;", "&gt;&gt;=", "&gt;&gt;&gt;", "&gt;&gt;&gt;=",
-        "??", "??=",
-        "^", "^=",
-        "|", "|=", "||", "||="
-    ], true);
 
     function at_margin(fit) {
 
@@ -1317,7 +1318,7 @@ if (
 // ["function aa(bb){return;}", "delve", "unused_a", "bb", 13]
 // ["let aa;", "delve", "unused_a", "aa", 5]
 // ["let aa=0;[aa]=0;", "delve", "unused_a", "aa", 5]
-// ["let aa=0;tr...
+// ["let aa=0;try{aa();}catch(bb){aa();}", "delve", "u...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

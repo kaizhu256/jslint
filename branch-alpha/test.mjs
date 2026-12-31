@@ -2668,6 +2668,20 @@ function aa() {
         return JSON.stringify(option_dict);
     });
     let elemPrv = "";
+    jstestIt((
+        "test global_list handling-behavior"
+    ), function () {
+        assertJsonEqual([[], ["aa"]].map(function (global_list) {
+            return jslint.jslint("aa(bb);", {}, global_list).warnings.map(
+                function ({message}) {
+                    return message;
+                }
+            );
+        }), [
+            ["Undeclared 'aa'.", "Undeclared 'bb'."],
+            ["Undeclared 'bb'."]
+        ]);
+    });
     for (const [key, sampleList] of Object.entries(sampleDict)) {
         jstestIt((
             `test option=${key} handling-behavior`

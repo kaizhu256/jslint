@@ -3556,7 +3556,7 @@ function jslint_phase2_lex(state) {
 
             let modifier_seen;
             let quantifier;
-            if (["", ")"].includes(char)) {
+            if (char === "" || char === ")") {
 
 // test_cause:
 // ["aa=/", "lex_regexp_group", "expected_regexp_factor_a", "", 4]
@@ -3625,7 +3625,12 @@ function jslint_phase2_lex(state) {
 
                         default:
                             modifier_seen = "";
-                            while (["-", "i", "m", "s"].includes(char)) {
+                            while (
+                                char === "-" ||
+                                char === "i" ||
+                                char === "m" ||
+                                char === "s"
+                            ) {
                                 if (modifier_seen.includes(char)) {
 
 // test_cause:
@@ -3732,7 +3737,9 @@ function jslint_phase2_lex(state) {
 
                 quantifier = char;
                 if (
-                    ["*", "+", "?"].includes(char) ||
+                    char === "*" ||
+                    char === "+" ||
+                    char === "?" ||
                     (char === "{" && (/^\d+(?:,\d*)?\}/).test(line_source))
                 ) {
                     while (quantifier === "{" && char !== "}") {
@@ -3875,7 +3882,13 @@ function jslint_phase2_lex(state) {
 
         if (
             [
-                "(global)", "await", "default", "do", "else", "of", "return",
+                "(global)",
+                "await",
+                "default",
+                "do",
+                "else",
+                "of",
+                "return",
                 "throw"
             ].includes(id) ||
             !(/(?:[\w$)\]`]|\+\+|--|^\.)$/).test(id)
@@ -4571,7 +4584,9 @@ function jslint_phase2_lex(state) {
 
         option_set_item(key, option_dict[key] === true);
     });
-    object_assign_from_list(global_dict, global_list, "user-defined");
+    for (const key of global_list) {
+        global_dict[key] = "user-defined";
+    }
 
 // Scan first line for "#!" and ignore it.
 
@@ -9503,18 +9518,18 @@ function jslint_phase4_walk(state) {
         token_global,
         warn
     } = state;
+
+// The relational operators.
+
+    const relationop = [
+        "!=", "!==", "<", "<=", "==", "===", ">", ">="
+    ];
     let postaction;
     let postamble;
     let posts = empty();
     let preaction;
     let preamble;
     let pres = empty();
-
-// The relational operators.
-
-    let relationop = object_assign_from_list(empty(), [
-        "!=", "!==", "<", "<=", "==", "===", ">", ">="
-    ], true);
     let scope_block;            // The current block-scope.
     let scope_function;         // The current function-scope.
 
@@ -9841,7 +9856,7 @@ function jslint_phase4_walk(state) {
 
     function post_b_binary(thing) {
         let right;
-        if (relationop[thing.id]) {
+        if (relationop.includes(thing.id)) {
             if (
                 thing.expression.some(is_weird) ||
                 is_equal(thing.expression[0], thing.expression[1]) ||
@@ -9999,7 +10014,7 @@ function jslint_phase4_walk(state) {
 
 // PR-522 - Bugfix - Warn 'aa === bb ?? cc', since a boolean is never nullish.
 
-            (thing.id === "??" && relationop[left.id])
+            (thing.id === "??" && relationop.includes(left.id))
         ) {
 
 // test_cause:
@@ -10050,7 +10065,11 @@ function jslint_phase4_walk(state) {
             }
         } else if (left.identifier) {
             is_primitive = [
-                "BigInt", "Boolean", "Number", "String", "Symbol"
+                "BigInt",
+                "Boolean",
+                "Number",
+                "String",
+                "Symbol"
             ].includes(left.id);
             if (the_new) {
 
@@ -10433,8 +10452,8 @@ function jslint_phase4_walk(state) {
             Array.isArray(thing.expression) &&
             thing.expression.length === 2 &&
             (
-                relationop[thing.expression[0].id] ||
-                relationop[thing.expression[1].id]
+                relationop.includes(thing.expression[0].id) ||
+                relationop.includes(thing.expression[1].id)
             )
         ) {
 
@@ -10447,7 +10466,7 @@ function jslint_phase4_walk(state) {
 
     function pre_b_binary(thing) {
         pre_a_bitwise(thing);
-        if (relationop[thing.id]) {
+        if (relationop.includes(thing.id)) {
             let [left, right] = thing.expression;
 
 // PR-522 - Bugfix - Check '"aa" === typeof bb' like 'typeof bb === "aa"'.
@@ -10853,6 +10872,24 @@ function jslint_phase5_whitage(state) {
         warn
     } = state;
     const indent_stack = [];
+
+// This is the set of infix operators that require a space on each side.
+
+    const spaceop = [
+        "!=", "!==",
+        "%", "%=",
+        "&", "&&", "&&=", "&=",
+        "*", "**", "**=", "*=",
+        "+=",
+        "-=",
+        "/", "/=",
+        "<", "<<", "<<=", "<=",
+        "=", "==", "===", "=>",
+        ">", ">=", ">>", ">>=", ">>>", ">>>=",
+        "??", "??=",
+        "^", "^=",
+        "|", "|=", "||", "||="
+    ];
     let closer = "(end)";
     let dot_depth = 0;
     let indentage;
@@ -10870,24 +10907,6 @@ function jslint_phase5_whitage(state) {
     let open = true;
     let opening = true;
     let right;
-
-// This is the set of infix operators that require a space on each side.
-
-    let spaceop = object_assign_from_list(empty(), [
-        "!=", "!==",
-        "%", "%=",
-        "&", "&&", "&&=", "&=",
-        "*", "**", "**=", "*=",
-        "+=",
-        "-=",
-        "/", "/=",
-        "<", "<<", "<<=", "<=",
-        "=", "==", "===", "=>",
-        ">", ">=", ">>", ">>=", ">>>", ">>>=",
-        "??", "??=",
-        "^", "^=",
-        "|", "|=", "||", "||="
-    ], true);
 
     function at_margin(fit) {
 
@@ -11254,7 +11273,21 @@ function jslint_phase5_whitage(state) {
             at_margin(mode_indent);
             return;
         }
-        if (left.getset) {
+        if (
+            left.arity === "ternary" ||
+            left.getset ||
+            left.id === "await" ||
+            left.id === "case" ||
+            left.id === "catch" ||
+            left.id === "else" ||
+            left.id === "finally" ||
+            left.id === "while" ||
+            right.id === "catch" ||
+            right.id === "else" ||
+            right.id === "finally" ||
+            (right.id === "while" && !right.statement) ||
+            (left.id === ")" && right.id === "{")
+        ) {
 
 // test_cause:
 // ["
@@ -11266,21 +11299,6 @@ function jslint_phase5_whitage(state) {
 //     }
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
-
-            one_space_only();
-            return;
-        }
-        if (
-            left.arity === "ternary" ||
-            [
-                "await", "case", "catch", "else", "finally", "while"
-            ].includes(left.id) ||
-            ["catch", "else", "finally"].includes(right.id) ||
-            (right.id === "while" && !right.statement) ||
-            (left.id === ")" && right.id === "{")
-        ) {
-
-// test_cause:
 // ["
 // if(String())//
 // {String();}
@@ -11294,8 +11312,8 @@ function jslint_phase5_whitage(state) {
 
 // There is a space between left and right.
 
-            spaceop[left.id] ||
-            spaceop[right.id] ||
+            spaceop.includes(left.id) ||
+            spaceop.includes(right.id) ||
             (
                 left.arity === "binary" &&
                 (left.id === "+" || left.id === "-")
@@ -11313,6 +11331,7 @@ function jslint_phase5_whitage(state) {
                     right.identifier ||
                     right.id === "(string)" ||
                     right.id === "(number)" ||
+                    right.id === "[" ||
                     right.id === "{"
                 )
             ) ||
@@ -11327,8 +11346,8 @@ function jslint_phase5_whitage(state) {
             (left.arity === "statement" && right.id !== ";")
         ) {
 
-// PR-xxx - Bugfix - Warn if not 1 space before 'from' and 'of', and after
-// 'with', e.g. '{aa}from', '[aa]of', 'with{'.
+// PR-xxx - Bugfix - Warn if not 1 space before 'from' and 'of', and after 'of'
+// and 'with', e.g. '{aa}from', '[aa]of', 'of[aa]', 'with{'.
 
 // test_cause:
 // ["
@@ -11340,9 +11359,21 @@ function jslint_phase5_whitage(state) {
 // aa();
 // ", "one_space_only", "expected_space_a_b", "of", 19]
 // ["
+// function aa(bb){
+//     for(const cc of[bb]){
+//         aa(cc);
+//     }
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "[", 20]
+// ["
 // import aa from "aa" with{};
 // aa();
 // ", "one_space_only", "expected_space_a_b", "{", 25]
+// ["
+// import aa from "aa"with {};
+// aa();
+// ", "one_space_only", "expected_space_a_b", "with", 20]
 // ["
 // import {aa}from "aa";
 // aa();
@@ -12632,16 +12663,6 @@ function objectDeepCopyWithKeysSorted(obj) {
         sorted[key] = objectDeepCopyWithKeysSorted(obj[key]);
     });
     return sorted;
-}
-
-function object_assign_from_list(dict, list, value) {
-
-// Assign each property-name from <list> to <dict>.
-
-    list.forEach(function (key) {
-        dict[key] = value;
-    });
-    return dict;
 }
 
 function v8CoverageListMerge(processCovs) {
