@@ -3625,12 +3625,7 @@ function jslint_phase2_lex(state) {
 
                         default:
                             modifier_seen = "";
-                            while (
-                                char === "-" ||
-                                char === "i" ||
-                                char === "m" ||
-                                char === "s"
-                            ) {
+                            while (["-", "i", "m", "s"].includes(char)) {
                                 if (modifier_seen.includes(char)) {
 
 // test_cause:
