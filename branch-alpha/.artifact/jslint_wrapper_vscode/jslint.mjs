@@ -3877,13 +3877,7 @@ function jslint_phase2_lex(state) {
 
         if (
             [
-                "(global)",
-                "await",
-                "default",
-                "do",
-                "else",
-                "of",
-                "return",
+                "(global)", "await", "default", "do", "else", "of", "return",
                 "throw"
             ].includes(id) ||
             !(/(?:[\w$)\]`]|\+\+|--|^\.)$/).test(id)
@@ -10060,11 +10054,7 @@ function jslint_phase4_walk(state) {
             }
         } else if (left.identifier) {
             is_primitive = [
-                "BigInt",
-                "Boolean",
-                "Number",
-                "String",
-                "Symbol"
+                "BigInt", "Boolean", "Number", "String", "Symbol"
             ].includes(left.id);
             if (the_new) {
 
