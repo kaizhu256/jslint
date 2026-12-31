@@ -1278,6 +1278,7 @@ function jslint(
 
 // test_cause:
 // ["+0&&+0", "is_equal", "(live)", "", 0]
+// ["-aa&&aa-aa", "is_equal", "(live)", "", 0]
 // ["aa.bb&&aa.bb", "is_equal", "(live)", "", 0]
 // ["aa=(``?``:``)&&(``?``:``)", "is_equal", "(live)", "", 0]
 // ["aa=(aa=0)&&(aa.aa=0)", "is_equal", "(live)", "", 0]
@@ -3556,7 +3557,7 @@ function jslint_phase2_lex(state) {
 
             let modifier_seen;
             let quantifier;
-            if (["", ")"].includes(char)) {
+            if (char === "" || char === ")") {
 
 // test_cause:
 // ["aa=/", "lex_regexp_group", "expected_regexp_factor_a", "", 4]
@@ -3732,7 +3733,9 @@ function jslint_phase2_lex(state) {
 
                 quantifier = char;
                 if (
-                    ["*", "+", "?"].includes(char) ||
+                    char === "*" ||
+                    char === "+" ||
+                    char === "?" ||
                     (char === "{" && (/^\d+(?:,\d*)?\}/).test(line_source))
                 ) {
                     while (quantifier === "{" && char !== "}") {
@@ -4571,7 +4574,9 @@ function jslint_phase2_lex(state) {
 
         option_set_item(key, option_dict[key] === true);
     });
-    object_assign_from_list(global_dict, global_list, "user-defined");
+    for (const key of global_list) {
+        global_dict[key] = "user-defined";
+    }
 
 // Scan first line for "#!" and ignore it.
 
@@ -4710,6 +4715,8 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // ["`${[0}`", "advance", "expected_a_b", "}", 6]
 // ["aa={};bb}=0", "advance", "expected_a_b", "}", 9]
+// ["const aa;", "advance", "expected_a_b", ";", 9]
+// ["let aa of 0", "advance", "expected_a_b", "of", 8]
 // ["let[...aa=0]=0", "advance", "expected_a_b", "=", 10]
 // ["let{...aa=0}=0", "advance", "expected_a_b", "=", 10]
 // ["let{\"aa\"}=0", "advance", "expected_a_b", "}", 9]
@@ -5005,7 +5012,6 @@ function jslint_phase3_parse(state) {
 //      e[b]
 //      v
 
-        const the_optional = optional_chain(the_thing);
         if (
             the_thing.arity !== "variable" &&
             the_thing.id !== "." &&
@@ -5025,19 +5031,19 @@ function jslint_phase3_parse(state) {
 // [";[null]=0", "check_mutation", "bad_assignment_a", "null", 3]
 
             warn("bad_assignment_a", the_thing);
-        } else if (the_optional) {
+        } else {
 
 // PR-514 - Bugfix - An optional-chain is never an assignment target, so
 // 'aa?.bb.cc = 0' and 'aa?.[bb] = 0' are SyntaxErrors too, even in parens.
 
 // test_cause:
-// [";(aa?.[aa])=0", "check_mutation", "bad_assignment_a", "?.", 7]
-// ["aa?.[aa]=0", "check_mutation", "bad_assignment_a", "?.", 5]
-// ["aa?.aa().aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
-// ["aa?.aa.aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
-// ["aa?.aa[0].aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
+// [";(aa?.[aa])=0", "check_optional", "bad_assignment_a", "?.", 7]
+// ["aa?.[aa]=0", "check_optional", "bad_assignment_a", "?.", 5]
+// ["aa?.aa().aa=0", "check_optional", "bad_assignment_a", "?.", 3]
+// ["aa?.aa.aa=0", "check_optional", "bad_assignment_a", "?.", 3]
+// ["aa?.aa[0].aa=0", "check_optional", "bad_assignment_a", "?.", 3]
 
-            warn("bad_assignment_a", the_optional, "?.");
+            check_optional(the_thing, "bad_assignment_a");
         }
     }
 
@@ -5055,6 +5061,39 @@ function jslint_phase3_parse(state) {
 
             warn("unexpected_at_top_level_a", thing);
         }
+    }
+
+    function check_optional(thing, code = "unexpected_a") {
+
+// PR-514 - This function will warn the '?.', or the '[' or '(' marked optional
+// after it, of an optional-chain ending at <thing>. The spec forbids one as an
+// assignment target, and unless wrapped, as a 'new' callee or a template tag,
+// whose callers pass false for a wrapped one.
+
+        while (thing.id !== "?." && !thing.optional) {
+            if (
+                thing.arity !== "binary" ||
+                !["(", ".", "["].includes(thing.id)
+            ) {
+
+// test_cause:
+// ["aa``", "check_optional", "(live)", "", 0]
+
+                return;
+            }
+            thing = thing.expression[0] || thing.expression;
+
+// Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
+
+            if (thing.wrapped) {
+
+// test_cause:
+// ["(aa?.aa).aa=0", "check_optional", "(live)", "", 0]
+
+                return;
+            }
+        }
+        warn(code, thing, "?.");
     }
 
     function check_ordered(type, token_list) {
@@ -5565,7 +5604,7 @@ function jslint_phase3_parse(state) {
 // ["aa?.[bb]", "infix_dot", "(live)", "", 0]
 
 // PR-514 - Bugfix - The '?.' token leaves the tree here, so mark the '[' or '('
-// that follows it, for <optional_chain>.
+// that follows it, for <check_optional>.
 
             name.optional = true;
             return left;
@@ -5618,15 +5657,12 @@ function jslint_phase3_parse(state) {
     }
 
     function infix_grave(left) {
-        const the_optional = !left.wrapped && optional_chain(left);
         const the_tick = prefix_tick(true);
-        if (the_optional) {
 
 // test_cause:
-// ["aa?.aa``", "infix_grave", "unexpected_a", "?.", 3]
+// ["aa?.aa``", "check_optional", "unexpected_a", "?.", 3]
 
-            warn("unexpected_a", the_optional, "?.");
-        }
+        check_optional(!left.wrapped && left);
 
 // test_cause:
 // ["0``", "check_left", "unexpected_a", "`", 2]
@@ -6020,39 +6056,6 @@ function jslint_phase3_parse(state) {
             warn("redefinition_global_a_b", name, global_dict[id], id);
             return;
         }
-    }
-
-    function optional_chain(thing) {
-
-// PR-514 - This function will return the '?.' token, or the '[' or '(' token
-// marked <optional> after a '?.', of an optional-chain ending at <thing>. The
-// spec forbids such a chain as an assignment target, and unless wrapped, as the
-// callee of 'new' and the tag of a template.
-
-        while (thing.id !== "?." && !thing.optional) {
-            if (
-                thing.arity !== "binary" ||
-                !["(", ".", "["].includes(thing.id)
-            ) {
-
-// test_cause:
-// ["aa+aa=0", "optional_chain", "(live)", "", 0]
-
-                return;
-            }
-            thing = thing.expression[0] || thing.expression;
-
-// Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
-
-            if (thing.wrapped) {
-
-// test_cause:
-// ["(aa?.aa).aa=0", "optional_chain", "(live)", "", 0]
-
-                return;
-            }
-        }
-        return thing;
     }
 
     function parse_comma_list(parse_item) {
@@ -6494,8 +6497,13 @@ function jslint_phase3_parse(state) {
             the_symbol?.fud_stmt &&
 
 // PR-318 - Bugfix - Fixes issues #316, #317 - dynamic-import().
+// PR-xxx - Bugfix - Allow 'import.meta' to start a statement, like
+// 'import.meta.aa();'.
 
-            !(the_symbol.id === "import" && token_nxt.id === "(") &&
+            !(
+                first.id === "import" &&
+                (token_nxt.id === "(" || token_nxt.id === ".")
+            ) &&
 
 // PR-522 - Allow variable named async to start a statement, like 'async.aa();'.
 
@@ -7672,7 +7680,6 @@ function jslint_phase3_parse(state) {
     function prefix_new() {
         const the_new = token_now;
         let right = parse_expression(160);
-        let the_optional;
 
 // PR-514 - Bugfix - In 'new aa`bb`()' the tagged-megastring belongs to the
 // callee, 'new (aa`bb`)()', but '`' shares lbp 160 with the call's '(', so rbp
@@ -7686,22 +7693,19 @@ function jslint_phase3_parse(state) {
                 right = syntax_dict[token_now.id].led_infix(right);
             }
         }
-        the_optional = (
-            token_nxt.optional
-            ? token_nxt
-            : !right.wrapped && optional_chain(right)
-        );
-        if (the_optional) {
 
 // PR-514 - Bugfix - Rbp 160 lets an optional-chain into the callee, since '?.'
 // binds at 170, but leaves the call of 'new aa?.()' in <token_nxt>.
 
 // test_cause:
-// ["new aa?.()", "prefix_new", "unexpected_a", "?.", 9]
-// ["new aa?.aa()", "prefix_new", "unexpected_a", "?.", 7]
+// ["new aa?.()", "check_optional", "unexpected_a", "?.", 9]
+// ["new aa?.aa()", "check_optional", "unexpected_a", "?.", 7]
 
-            warn("unexpected_a", the_optional, "?.");
-        }
+        check_optional(
+            token_nxt.optional
+            ? token_nxt
+            : !right.wrapped && right
+        );
         if (token_nxt.id !== "(") {
 
 // test_cause:
@@ -9036,6 +9040,11 @@ function jslint_phase3_parse(state) {
                     ? the_operator.id
                     : "="
                 );
+
+// PR-xxx - Bugfix - Mark 'of' as an operator, to check space in 'of(aa)'. Beta
+// then also warns a line that starts with this 'of' or '='.
+
+                the_operator.arity = "binary";
             }
         }
         the_variable.name_list = [];    // 5. name_list for "let [aa] = ..."
@@ -9503,18 +9512,18 @@ function jslint_phase4_walk(state) {
         token_global,
         warn
     } = state;
+
+// The relational operators.
+
+    const relationop = [
+        "!=", "!==", "<", "<=", "==", "===", ">", ">="
+    ];
     let postaction;
     let postamble;
     let posts = empty();
     let preaction;
     let preamble;
     let pres = empty();
-
-// The relational operators.
-
-    let relationop = object_assign_from_list(empty(), [
-        "!=", "!==", "<", "<=", "==", "===", ">", ">="
-    ], true);
     let scope_block;            // The current block-scope.
     let scope_function;         // The current function-scope.
 
@@ -9841,7 +9850,7 @@ function jslint_phase4_walk(state) {
 
     function post_b_binary(thing) {
         let right;
-        if (relationop[thing.id]) {
+        if (relationop.includes(thing.id)) {
             if (
                 thing.expression.some(is_weird) ||
                 is_equal(thing.expression[0], thing.expression[1]) ||
@@ -9999,27 +10008,31 @@ function jslint_phase4_walk(state) {
 
 // PR-522 - Bugfix - Warn 'aa === bb ?? cc', since a boolean is never nullish.
 
-            (thing.id === "??" && relationop[left.id])
+            (thing.id === "??" && relationop.includes(left.id))
         ) {
 
 // test_cause:
 // ["aa=(()=>0)&&(()=>0)", "post_b_logical", "weird_condition_a", "&&", 11]
+// ["aa=(()=>0)||bb", "post_b_logical", "weird_condition_a", "||", 11]
 // ["
 // aa=(``?``:``)&&(``?``:``)
 // ", "post_b_logical", "weird_condition_a", "&&", 14]
 // ["aa=/./&&/./", "post_b_logical", "weird_condition_a", "&&", 7]
 // ["aa=0&&0", "post_b_logical", "weird_condition_a", "&&", 5]
 // ["aa=0||0", "post_b_logical", "weird_condition_a", "||", 5]
+// ["aa=0||bb", "post_b_logical", "weird_condition_a", "||", 5]
 // ["aa=[]&&[]", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa=`${0}`&&`${0}`", "post_b_logical", "weird_condition_a", "&&", 10]
 // ["
 // aa=aa.function&&aa.function
 // ", "post_b_logical", "weird_condition_a", "&&", 15]
 // ["aa=aa<bb??0", "post_b_logical", "weird_condition_a", "??", 9]
+// ["aa=bb&&0", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa=bb``&&bb``", "post_b_logical", "weird_condition_a", "&&", 8]
 // ["
 // aa=function aa(){}&&function aa(){}
 // ", "post_b_logical", "weird_condition_a", "&&", 19]
+// ["aa=function(){}||bb", "post_b_logical", "weird_condition_a", "||", 16]
 // ["aa={}&&{}", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa={}??0", "post_b_logical", "weird_condition_a", "??", 6]
 
@@ -10320,6 +10333,7 @@ function jslint_phase4_walk(state) {
 // test_cause:
 // ["(aa&&!aa?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
 // ["(aa??bb?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
+// ["(aa||bb?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
 
             warn("wrap_subexpression_a_b", test, test.id, "?");
         }
@@ -10433,8 +10447,8 @@ function jslint_phase4_walk(state) {
             Array.isArray(thing.expression) &&
             thing.expression.length === 2 &&
             (
-                relationop[thing.expression[0].id] ||
-                relationop[thing.expression[1].id]
+                relationop.includes(thing.expression[0].id) ||
+                relationop.includes(thing.expression[1].id)
             )
         ) {
 
@@ -10447,7 +10461,7 @@ function jslint_phase4_walk(state) {
 
     function pre_b_binary(thing) {
         pre_a_bitwise(thing);
-        if (relationop[thing.id]) {
+        if (relationop.includes(thing.id)) {
             let [left, right] = thing.expression;
 
 // PR-522 - Bugfix - Check '"aa" === typeof bb' like 'typeof bb === "aa"'.
@@ -10755,8 +10769,7 @@ function jslint_phase4_walk(state) {
             }
         } else if (
             thing.arity !== "statement" &&
-            thing.arity !== "assignment" &&
-            thing.id !== "import"
+            thing.arity !== "assignment"
         ) {
 
 // test_cause:
@@ -10871,24 +10884,6 @@ function jslint_phase5_whitage(state) {
     let opening = true;
     let right;
 
-// This is the set of infix operators that require a space on each side.
-
-    let spaceop = object_assign_from_list(empty(), [
-        "!=", "!==",
-        "%", "%=",
-        "&", "&&", "&&=", "&=",
-        "*", "**", "**=", "*=",
-        "+=",
-        "-=",
-        "/", "/=",
-        "<", "<<", "<<=", "<=",
-        "=", "==", "===", "=>",
-        ">", ">=", ">>", ">>=", ">>>", ">>>=",
-        "??", "??=",
-        "^", "^=",
-        "|", "|=", "||", "||="
-    ], true);
-
     function at_margin(fit) {
 
 // PR-522 - Bugfix - Keep the column at 0 or above. Else autofix crashed on a
@@ -10974,6 +10969,19 @@ function jslint_phase5_whitage(state) {
             artifact(right),
             at,
             right.from
+        );
+    }
+
+    function is_spaceop({arity, id}) {
+
+// This function will return true for an operator with a space on each side. The
+// '*' of 'import *' and the '=' of a default value have another arity.
+
+        return (
+            arity === "assignment" ||
+            (arity === "binary" && id !== "`") ||
+            id === "*" ||
+            id === "="
         );
     }
 
@@ -11254,7 +11262,15 @@ function jslint_phase5_whitage(state) {
             at_margin(mode_indent);
             return;
         }
-        if (left.getset) {
+        if (
+            left.arity === "ternary" ||
+            left.getset ||
+            [
+                "await", "case", "catch", "else", "finally", "while"
+            ].includes(left.id) ||
+            ["catch", "else", "finally", "while"].includes(right.id) ||
+            (left.id === ")" && right.id === "{")
+        ) {
 
 // test_cause:
 // ["
@@ -11266,21 +11282,14 @@ function jslint_phase5_whitage(state) {
 //     }
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
-
-            one_space_only();
-            return;
-        }
-        if (
-            left.arity === "ternary" ||
-            [
-                "await", "case", "catch", "else", "finally", "while"
-            ].includes(left.id) ||
-            ["catch", "else", "finally"].includes(right.id) ||
-            (right.id === "while" && !right.statement) ||
-            (left.id === ")" && right.id === "{")
-        ) {
-
-// test_cause:
+// ["
+// function aa() {
+//     do {
+//         aa();
+//     }while (aa);
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "while", 6]
 // ["
 // if(String())//
 // {String();}
@@ -11294,16 +11303,8 @@ function jslint_phase5_whitage(state) {
 
 // There is a space between left and right.
 
-            spaceop[left.id] ||
-            spaceop[right.id] ||
-            (
-                left.arity === "binary" &&
-                (left.id === "+" || left.id === "-")
-            ) ||
-            (
-                right.arity === "binary" &&
-                (right.id === "+" || right.id === "-")
-            ) ||
+            is_spaceop(left) ||
+            is_spaceop(right) ||
             left.id === "function" ||
             left.id === ":" ||
             left.id === "async" ||
@@ -11332,6 +11333,8 @@ function jslint_phase5_whitage(state) {
 // and 'with', e.g. '{aa}from', '[aa]of', 'of[aa]', 'with{'.
 
 // test_cause:
+// ["String((aa)=>aa);", "one_space_only", "expected_space_a_b", "=>", 12]
+// ["String(0+0);", "one_space_only", "expected_space_a_b", "+", 9]
 // ["
 // function aa(){
 //     for(const [bb]of aa){
@@ -11342,12 +11345,12 @@ function jslint_phase5_whitage(state) {
 // ", "one_space_only", "expected_space_a_b", "of", 19]
 // ["
 // function aa(bb){
-//     for(const cc of[bb]){
+//     for(const cc of(bb)){
 //         aa(cc);
 //     }
 // }
 // aa();
-// ", "one_space_only", "expected_space_a_b", "[", 20]
+// ", "one_space_only", "expected_space_a_b", "(", 20]
 // ["
 // import aa from "aa" with{};
 // aa();
@@ -11360,7 +11363,9 @@ function jslint_phase5_whitage(state) {
 // import {aa}from "aa";
 // aa();
 // ", "one_space_only", "expected_space_a_b", "from", 12]
-// ["let aa=0;", "whitage_default", "(live)", "", 0]
+// ["import*as aa from \"aa\";", "one_space_only", "expected_space_a_b", "*", 7]
+// ["let aa=0;", "one_space_only", "expected_space_a_b", "=", 7]
+// ["let aa=0;aa+=aa;", "one_space_only", "expected_space_a_b", "+=", 12]
 
             one_space();
             return;
@@ -12645,16 +12650,6 @@ function objectDeepCopyWithKeysSorted(obj) {
         sorted[key] = objectDeepCopyWithKeysSorted(obj[key]);
     });
     return sorted;
-}
-
-function object_assign_from_list(dict, list, value) {
-
-// Assign each property-name from <list> to <dict>.
-
-    list.forEach(function (key) {
-        dict[key] = value;
-    });
-    return dict;
 }
 
 function v8CoverageListMerge(processCovs) {

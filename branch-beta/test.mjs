@@ -2111,6 +2111,7 @@ aa();
                 `)
             ],
             import: [
+                `import.meta.aa();`,
                 `let aa = 0;\nimport(aa).then(aa).catch(aa).finally(aa);`,
                 `let aa = await import("aa");\naa();`,
                 `let aa = await import("aa", {with: {type: "json"}});\naa();`,
@@ -2246,8 +2247,10 @@ function aa(bb) {
 aa();
                 `),
                 "let aa = 0;\naa &&= 0;",
+                "let aa = 0;\naa &&= undefined;",
                 "let aa = 0;\naa ??= 0;",
-                "let aa = 0;\naa ||= 0;"
+                "let aa = 0;\naa ||= 0;",
+                "let aa = 0;\naa ||= undefined;"
             ],
             loop: [
                 (`
@@ -2329,6 +2332,7 @@ export default Object.freeze(async function () {
 
                 "String(String?.[0] || String[0]);",
                 "String(String?.in / 0);",
+                "String([...String?.aa]);",
                 "String(new(String?.aa)());",
                 "delete String?.[0];",
                 "delete String?.aa;"
@@ -2379,6 +2383,7 @@ String({get [String]() {
 }});
                 `),
                 "String([String, String][0]);",
+                "String(undefined[0] || String);",
                 "String({\"_aa\"() {\n    return;\n}});",
                 "String({\"a-b\"() {\n    return;\n}});",
                 "String({\"function\"() {\n    return;\n}});",
@@ -2547,6 +2552,9 @@ try {
 }
                 `)
             ],
+            typeof: [
+                "String(typeof String === typeof Number);"
+            ],
             use_strict: [
                 (`
 "use strict";
@@ -2668,6 +2676,34 @@ function aa() {
         return JSON.stringify(option_dict);
     });
     let elemPrv = "";
+    jstestIt((
+        "test global_list handling-behavior"
+    ), function () {
+        assertJsonEqual([[], ["aa"]].map(function (global_list) {
+            return jslint.jslint("aa(bb);", {}, global_list).warnings.map(
+                function ({message}) {
+                    return message;
+                }
+            );
+        }), [
+            ["Undeclared 'aa'.", "Undeclared 'bb'."],
+            ["Undeclared 'bb'."]
+        ]);
+    });
+    jstestIt((
+        "test operator-relational handling-behavior"
+    ), function () {
+        ["!==", "<", "<=", "===", ">", ">="].forEach(function (operator) {
+            assertJsonEqual(
+                jslint.jslint(`String(0 ${operator} 0);`).warnings.map(
+                    function ({message}) {
+                        return message;
+                    }
+                ),
+                [`Weird relation '${operator}'.`]
+            );
+        });
+    });
     for (const [key, sampleList] of Object.entries(sampleDict)) {
         jstestIt((
             `test option=${key} handling-behavior`
@@ -3678,8 +3714,10 @@ process.stdout.write(JSON.stringify(resultList));
 // within a known pair is not a review.
 
             assertJsonEqual(Object.keys(hostDict).sort(), [
+                "check_mutation <- check_optional",
                 "infix_dot <- check_left",
                 "infix_grave <- check_left",
+                "infix_grave <- check_optional",
                 "infix_lbracket <- check_left",
                 "infix_lparen <- check_left",
                 "jslint_phase3_parse <- check_ordered",
@@ -3688,6 +3726,7 @@ process.stdout.write(JSON.stringify(resultList));
                 "prefix_destructure <- name_parse",
                 "prefix_function <- check_ordered",
                 "prefix_lbrace <- check_ordered",
+                "prefix_new <- check_optional",
                 "stmt_export <- check_ordered",
                 "stmt_export <- semicolon",
                 "stmt_switch <- check_ordered_case",
