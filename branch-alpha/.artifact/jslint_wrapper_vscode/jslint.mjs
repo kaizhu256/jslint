@@ -9041,7 +9041,8 @@ function jslint_phase3_parse(state) {
                     : "="
                 );
 
-// PR-xxx - Bugfix - Mark 'of' as an operator, to check space in 'of(aa)'.
+// PR-xxx - Bugfix - Mark 'of' as an operator, to check space in 'of(aa)'. Beta
+// then also warns a line that starts with this 'of' or '='.
 
                 the_operator.arity = "binary";
             }
@@ -10974,7 +10975,7 @@ function jslint_phase5_whitage(state) {
     function is_spaceop({arity, id}) {
 
 // This function will return true for an operator with a space on each side. The
-// '*' of 'import *' and the '=' of a declaration or default have another arity.
+// '*' of 'import *' and the '=' of a default value have another arity.
 
         return (
             arity === "assignment" ||
