@@ -11271,15 +11271,11 @@ function jslint_phase5_whitage(state) {
         if (
             left.arity === "ternary" ||
             left.getset ||
-            left.id === "await" ||
-            left.id === "case" ||
-            left.id === "catch" ||
-            left.id === "else" ||
-            left.id === "finally" ||
-            left.id === "while" ||
-            right.id === "catch" ||
-            right.id === "else" ||
-            right.id === "finally" ||
+            left.arity === "ternary" ||
+            [
+                "await", "case", "catch", "else", "finally", "while"
+            ].includes(left.id) ||
+            ["catch", "else", "finally"].includes(right.id) ||
             (right.id === "while" && !right.statement) ||
             (left.id === ")" && right.id === "{")
         ) {

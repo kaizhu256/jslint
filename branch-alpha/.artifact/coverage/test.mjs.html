@@ -3880,16 +3880,16 @@ body {
 <pre><span class="lineno"><a href="#line_3715" id="line_3715"> 3715.</a></span><span class="count                ">      1</span><span>                /^ {4}function (?:stop|warn)(?:_at)?\([\S\s]*?\n {4}\}\n/gm</span></pre>
 <pre><span class="lineno"><a href="#line_3716" id="line_3716"> 3716.</a></span><span class="count                ">      4</span><span>            ), function (match0) {</span></pre>
 <pre><span class="lineno"><a href="#line_3717" id="line_3717"> 3717.</a></span><span class="count                ">      4</span><span>                return match0.replace(/[^\n]/g, "");</span></pre>
-<pre><span class="lineno"><a href="#line_3718" id="line_3718"> 3718.</a></span><span class="count                ">  14021</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
-<pre><span class="lineno"><a href="#line_3719" id="line_3719"> 3719.</a></span><span class="count                ">  14021</span><span>                return [ii + 1, text.trim()];</span></pre>
-<pre><span class="lineno"><a href="#line_3720" id="line_3720"> 3720.</a></span><span class="count                ">  14021</span><span>            }).filter(function ([line, text]) {</span></pre>
-<pre><span class="lineno"><a href="#line_3721" id="line_3721"> 3721.</a></span><span class="count                ">  14021</span><span>                return (</span></pre>
-<pre><span class="lineno"><a href="#line_3722" id="line_3722"> 3722.</a></span><span class="count                ">  10965</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
-<pre><span class="lineno"><a href="#line_3723" id="line_3723"> 3723.</a></span><span class="count                ">  10965</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3718" id="line_3718"> 3718.</a></span><span class="count                ">  14017</span><span>            }).split("\n").map(function (text, ii) {</span></pre>
+<pre><span class="lineno"><a href="#line_3719" id="line_3719"> 3719.</a></span><span class="count                ">  14017</span><span>                return [ii + 1, text.trim()];</span></pre>
+<pre><span class="lineno"><a href="#line_3720" id="line_3720"> 3720.</a></span><span class="count                ">  14017</span><span>            }).filter(function ([line, text]) {</span></pre>
+<pre><span class="lineno"><a href="#line_3721" id="line_3721"> 3721.</a></span><span class="count                ">  14017</span><span>                return (</span></pre>
+<pre><span class="lineno"><a href="#line_3722" id="line_3722"> 3722.</a></span><span class="count                ">  10961</span><span>                    !text.startsWith("//") &amp;&amp;</span></pre>
+<pre><span class="lineno"><a href="#line_3723" id="line_3723"> 3723.</a></span><span class="count                ">  10961</span><span>                    (/(?:^|[^\w.])(?:stop|warn)(?:_at)?\(/m).test(text) &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3724" id="line_3724"> 3724.</a></span><span class="count                ">    279</span><span>                    !text.includes("\"test_unknown_warning_code\"") &amp;&amp;</span></pre>
 <pre><span class="lineno"><a href="#line_3725" id="line_3725"> 3725.</a></span><span class="count                ">    278</span><span>                    !raiseDict[line]</span></pre>
-<pre><span class="lineno"><a href="#line_3726" id="line_3726"> 3726.</a></span><span class="count                ">  14021</span><span>                );</span></pre>
-<pre><span class="lineno"><a href="#line_3727" id="line_3727"> 3727.</a></span><span class="count                ">  14021</span><span>            }), []);</span></pre>
+<pre><span class="lineno"><a href="#line_3726" id="line_3726"> 3726.</a></span><span class="count                ">  14017</span><span>                );</span></pre>
+<pre><span class="lineno"><a href="#line_3727" id="line_3727"> 3727.</a></span><span class="count                ">  14017</span><span>            }), []);</span></pre>
 <pre><span class="lineno"><a href="#line_3728" id="line_3728"> 3728.</a></span><span class="count                ">      1</span><span>        });</span></pre>
 <pre><span class="lineno"><a href="#line_3729" id="line_3729"> 3729.</a></span><span class="count                ">      1</span><span>    });</span></pre>
 <pre><span class="lineno"><a href="#line_3730" id="line_3730"> 3730.</a></span><span class="count                ">      1</span><span>});</span></pre>
