@@ -5065,10 +5065,10 @@ function jslint_phase3_parse(state) {
 
     function check_optional(thing, code = "unexpected_a") {
 
-// PR-514 - This function will warn the '?.' token, or the '[' or '(' token
-// marked <optional> after a '?.', of an optional-chain ending at <thing>. The
-// spec forbids such a chain as an assignment target, the callee of 'new' and
-// the tag of a template. The last two warn in parens too, where they are legal.
+// PR-514 - This function will warn the '?.', or the '[' or '(' marked optional
+// after it, of an optional-chain ending at <thing>. The spec forbids one as an
+// assignment target, and unless wrapped, as a 'new' callee or a template tag,
+// whose callers pass false for a wrapped one.
 
         while (thing.id !== "?." && !thing.optional) {
             if (
@@ -5660,10 +5660,9 @@ function jslint_phase3_parse(state) {
         const the_tick = prefix_tick(true);
 
 // test_cause:
-// ["(aa?.aa)``", "check_optional", "unexpected_a", "?.", 4]
 // ["aa?.aa``", "check_optional", "unexpected_a", "?.", 3]
 
-        check_optional(left);
+        check_optional(!left.wrapped && left);
 
 // test_cause:
 // ["0``", "check_left", "unexpected_a", "`", 2]
@@ -6498,8 +6497,13 @@ function jslint_phase3_parse(state) {
             the_symbol?.fud_stmt &&
 
 // PR-318 - Bugfix - Fixes issues #316, #317 - dynamic-import().
+// PR-xxx - Bugfix - Allow 'import.meta' to start a statement, like
+// 'import.meta.aa();'.
 
-            !(the_symbol.id === "import" && token_nxt.id === "(") &&
+            !(
+                first.id === "import" &&
+                (token_nxt.id === "(" || token_nxt.id === ".")
+            ) &&
 
 // PR-522 - Allow variable named async to start a statement, like 'async.aa();'.
 
@@ -7694,14 +7698,13 @@ function jslint_phase3_parse(state) {
 // binds at 170, but leaves the call of 'new aa?.()' in <token_nxt>.
 
 // test_cause:
-// ["new (aa?.aa)()", "check_optional", "unexpected_a", "?.", 8]
 // ["new aa?.()", "check_optional", "unexpected_a", "?.", 9]
 // ["new aa?.aa()", "check_optional", "unexpected_a", "?.", 7]
 
         check_optional(
             token_nxt.optional
             ? token_nxt
-            : right
+            : !right.wrapped && right
         );
         if (token_nxt.id !== "(") {
 
@@ -10761,8 +10764,7 @@ function jslint_phase4_walk(state) {
             }
         } else if (
             thing.arity !== "statement" &&
-            thing.arity !== "assignment" &&
-            thing.id !== "import"
+            thing.arity !== "assignment"
         ) {
 
 // test_cause:
@@ -10859,24 +10861,6 @@ function jslint_phase5_whitage(state) {
         warn
     } = state;
     const indent_stack = [];
-
-// This is the set of infix operators that require a space on each side.
-
-    const spaceop = [
-        "!=", "!==",
-        "%", "%=",
-        "&", "&&", "&&=", "&=",
-        "*", "**", "**=", "*=",
-        "+=",
-        "-=",
-        "/", "/=",
-        "<", "<<", "<<=", "<=",
-        "=", "==", "===", "=>",
-        ">", ">=", ">>", ">>=", ">>>", ">>>=",
-        "??", "??=",
-        "^", "^=",
-        "|", "|=", "||", "||="
-    ];
     let closer = "(end)";
     let dot_depth = 0;
     let indentage;
@@ -10980,6 +10964,19 @@ function jslint_phase5_whitage(state) {
             artifact(right),
             at,
             right.from
+        );
+    }
+
+    function is_spaceop({arity, id}) {
+
+// This function will return true for an operator with a space on each side. The
+// '*' of 'import *' and the '=' of a declaration or default have another arity.
+
+        return (
+            arity === "assignment" ||
+            (arity === "binary" && id !== "`") ||
+            id === "*" ||
+            id === "="
         );
     }
 
@@ -11266,8 +11263,7 @@ function jslint_phase5_whitage(state) {
             [
                 "await", "case", "catch", "else", "finally", "while"
             ].includes(left.id) ||
-            ["catch", "else", "finally"].includes(right.id) ||
-            (right.id === "while" && !right.statement) ||
+            ["catch", "else", "finally", "while"].includes(right.id) ||
             (left.id === ")" && right.id === "{")
         ) {
 
@@ -11294,16 +11290,8 @@ function jslint_phase5_whitage(state) {
 
 // There is a space between left and right.
 
-            spaceop.includes(left.id) ||
-            spaceop.includes(right.id) ||
-            (
-                left.arity === "binary" &&
-                (left.id === "+" || left.id === "-")
-            ) ||
-            (
-                right.arity === "binary" &&
-                (right.id === "+" || right.id === "-")
-            ) ||
+            is_spaceop(left) ||
+            is_spaceop(right) ||
             left.id === "function" ||
             left.id === ":" ||
             left.id === "async" ||
@@ -11332,6 +11320,8 @@ function jslint_phase5_whitage(state) {
 // and 'with', e.g. '{aa}from', '[aa]of', 'of[aa]', 'with{'.
 
 // test_cause:
+// ["String((aa)=>aa);", "one_space_only", "expected_space_a_b", "=>", 12]
+// ["String(0+0);", "one_space_only", "expected_space_a_b", "+", 9]
 // ["
 // function aa(){
 //     for(const [bb]of aa){
@@ -11360,7 +11350,9 @@ function jslint_phase5_whitage(state) {
 // import {aa}from "aa";
 // aa();
 // ", "one_space_only", "expected_space_a_b", "from", 12]
-// ["let aa=0;", "whitage_default", "(live)", "", 0]
+// ["import*as aa from \"aa\";", "one_space_only", "expected_space_a_b", "*", 7]
+// ["let aa=0;", "one_space_only", "expected_space_a_b", "=", 7]
+// ["let aa=0;aa+=aa;", "one_space_only", "expected_space_a_b", "+=", 12]
 
             one_space();
             return;

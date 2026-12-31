@@ -2111,6 +2111,7 @@ aa();
                 `)
             ],
             import: [
+                `import.meta.aa();`,
                 `let aa = 0;\nimport(aa).then(aa).catch(aa).finally(aa);`,
                 `let aa = await import("aa");\naa();`,
                 `let aa = await import("aa", {with: {type: "json"}});\naa();`,
@@ -2324,6 +2325,7 @@ export default Object.freeze(async function () {
             ],
             optional_chaining: [
                 "(String?.aa).bb = 0;",
+                "String((String?.aa)``);",
                 "String().aa?.bb?.cc();",
 
 // PR-522 - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.
@@ -2331,7 +2333,7 @@ export default Object.freeze(async function () {
                 "String(String?.[0] || String[0]);",
                 "String(String?.in / 0);",
                 "String([...String?.aa]);",
-                "String(new(String?.aa || String)());",
+                "String(new(String?.aa)());",
                 "delete String?.[0];",
                 "delete String?.aa;"
             ],
@@ -2687,6 +2689,20 @@ function aa() {
             ["Undeclared 'aa'.", "Undeclared 'bb'."],
             ["Undeclared 'bb'."]
         ]);
+    });
+    jstestIt((
+        "test operator-relational handling-behavior"
+    ), function () {
+        ["!==", "<", "<=", "===", ">", ">="].forEach(function (operator) {
+            assertJsonEqual(
+                jslint.jslint(`String(0 ${operator} 0);`).warnings.map(
+                    function ({message}) {
+                        return message;
+                    }
+                ),
+                [`Weird relation '${operator}'.`]
+            );
+        });
     });
     for (const [key, sampleList] of Object.entries(sampleDict)) {
         jstestIt((

@@ -1259,24 +1259,6 @@ if (
         warn
     } = state;
     const indent_stack = [];
-
-// This is the set of infix operators that require a space on each side.
-
-    const spaceop = [
-        "!=", "!==",
-        "%", "%=",
-        "&amp;", "&amp;&amp;", "&amp;&amp;=", "&amp;=",
-        "*", "**", "**=", "*=",
-        "+=",
-        "-=",
-        "/", "/=",
-        "&lt;", "&lt;&lt;", "&lt;&lt;=", "&lt;=",
-        "=", "==", "===", "=&gt;",
-        "&gt;", "&gt;=", "&gt;&gt;", "&gt;&gt;=", "&gt;&gt;&gt;", "&gt;&gt;&gt;=",
-        "??", "??=",
-        "^", "^=",
-        "|", "|=", "||", "||="
-    ];
     let closer = "(end)";
     let dot_depth = 0;
     let indentage;
@@ -1318,7 +1300,25 @@ if (
 // ["function aa(bb){return;}", "delve", "unused_a", "bb", 13]
 // ["let aa;", "delve", "unused_a", "aa", 5]
 // ["let aa=0;[aa]=0;", "delve", "unused_a", "aa", 5]
-// ["let aa=0;try{aa();}catch(bb){aa();}", "delve", "u...
+// ["let aa=0;try{aa();}catch(bb){aa();}", "delve", "unused_a", "bb", 26]
+
+                    warn("unused_a", name);
+                } else if (!name.assigned) {
+
+// test_cause:
+// ["let aa;aa&amp;&amp;=0;aa();", "delve", "unassigned_var_a", "aa", 5]
+// ["let aa;aa();", "delve", "unassigned_var_a", "aa", 5]
+
+                    warn("unassigned_var_a", name);
+                }
+            }
+        });
+    }
+
+    function expected_at(at) {
+
+// PR-510 - deadcode-confirmed - &lt;right&gt; is always assigned first. The whitage
+// walk starts in one place, the &lt;tok...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...
