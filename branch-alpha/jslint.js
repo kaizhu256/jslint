@@ -1278,6 +1278,7 @@ function jslint(
 
 // test_cause:
 // ["+0&&+0", "is_equal", "(live)", "", 0]
+// ["-aa&&aa-aa", "is_equal", "(live)", "", 0]
 // ["aa.bb&&aa.bb", "is_equal", "(live)", "", 0]
 // ["aa=(``?``:``)&&(``?``:``)", "is_equal", "(live)", "", 0]
 // ["aa=(aa=0)&&(aa.aa=0)", "is_equal", "(live)", "", 0]
@@ -4714,6 +4715,8 @@ function jslint_phase3_parse(state) {
 // test_cause:
 // ["`${[0}`", "advance", "expected_a_b", "}", 6]
 // ["aa={};bb}=0", "advance", "expected_a_b", "}", 9]
+// ["const aa;", "advance", "expected_a_b", ";", 9]
+// ["let aa of 0", "advance", "expected_a_b", "of", 8]
 // ["let[...aa=0]=0", "advance", "expected_a_b", "=", 10]
 // ["let{...aa=0}=0", "advance", "expected_a_b", "=", 10]
 // ["let{\"aa\"}=0", "advance", "expected_a_b", "}", 9]
@@ -10008,22 +10011,26 @@ function jslint_phase4_walk(state) {
 
 // test_cause:
 // ["aa=(()=>0)&&(()=>0)", "post_b_logical", "weird_condition_a", "&&", 11]
+// ["aa=(()=>0)||bb", "post_b_logical", "weird_condition_a", "||", 11]
 // ["
 // aa=(``?``:``)&&(``?``:``)
 // ", "post_b_logical", "weird_condition_a", "&&", 14]
 // ["aa=/./&&/./", "post_b_logical", "weird_condition_a", "&&", 7]
 // ["aa=0&&0", "post_b_logical", "weird_condition_a", "&&", 5]
 // ["aa=0||0", "post_b_logical", "weird_condition_a", "||", 5]
+// ["aa=0||bb", "post_b_logical", "weird_condition_a", "||", 5]
 // ["aa=[]&&[]", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa=`${0}`&&`${0}`", "post_b_logical", "weird_condition_a", "&&", 10]
 // ["
 // aa=aa.function&&aa.function
 // ", "post_b_logical", "weird_condition_a", "&&", 15]
 // ["aa=aa<bb??0", "post_b_logical", "weird_condition_a", "??", 9]
+// ["aa=bb&&0", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa=bb``&&bb``", "post_b_logical", "weird_condition_a", "&&", 8]
 // ["
 // aa=function aa(){}&&function aa(){}
 // ", "post_b_logical", "weird_condition_a", "&&", 19]
+// ["aa=function(){}||bb", "post_b_logical", "weird_condition_a", "||", 16]
 // ["aa={}&&{}", "post_b_logical", "weird_condition_a", "&&", 6]
 // ["aa={}??0", "post_b_logical", "weird_condition_a", "??", 6]
 
@@ -10324,6 +10331,7 @@ function jslint_phase4_walk(state) {
 // test_cause:
 // ["(aa&&!aa?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
 // ["(aa??bb?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
+// ["(aa||bb?0:1)", "post_t_ternary", "wrap_subexpression_a_b", "?", 4]
 
             warn("wrap_subexpression_a_b", test, test.id, "?");
         }

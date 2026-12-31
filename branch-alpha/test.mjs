@@ -2246,8 +2246,10 @@ function aa(bb) {
 aa();
                 `),
                 "let aa = 0;\naa &&= 0;",
+                "let aa = 0;\naa &&= undefined;",
                 "let aa = 0;\naa ??= 0;",
-                "let aa = 0;\naa ||= 0;"
+                "let aa = 0;\naa ||= 0;",
+                "let aa = 0;\naa ||= undefined;"
             ],
             loop: [
                 (`
@@ -2379,6 +2381,7 @@ String({get [String]() {
 }});
                 `),
                 "String([String, String][0]);",
+                "String(undefined[0] || String);",
                 "String({\"_aa\"() {\n    return;\n}});",
                 "String({\"a-b\"() {\n    return;\n}});",
                 "String({\"function\"() {\n    return;\n}});",
@@ -2546,6 +2549,9 @@ try {
     String(message);
 }
                 `)
+            ],
+            typeof: [
+                "String(typeof String === typeof Number);"
             ],
             use_strict: [
                 (`
