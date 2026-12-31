@@ -9040,6 +9040,10 @@ function jslint_phase3_parse(state) {
                     ? the_operator.id
                     : "="
                 );
+
+// PR-xxx - Bugfix - Mark 'of' as an operator, to check space in 'of(aa)'.
+
+                the_operator.arity = "binary";
             }
         }
         the_variable.name_list = [];    // 5. name_list for "let [aa] = ..."
@@ -11278,6 +11282,14 @@ function jslint_phase5_whitage(state) {
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
 // ["
+// function aa() {
+//     do {
+//         aa();
+//     }while (aa);
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "while", 6]
+// ["
 // if(String())//
 // {String();}
 // ", "one_space_only", "expected_space_a_b", "{", 1]
@@ -11332,12 +11344,12 @@ function jslint_phase5_whitage(state) {
 // ", "one_space_only", "expected_space_a_b", "of", 19]
 // ["
 // function aa(bb){
-//     for(const cc of[bb]){
+//     for(const cc of(bb)){
 //         aa(cc);
 //     }
 // }
 // aa();
-// ", "one_space_only", "expected_space_a_b", "[", 20]
+// ", "one_space_only", "expected_space_a_b", "(", 20]
 // ["
 // import aa from "aa" with{};
 // aa();
