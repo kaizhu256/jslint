@@ -4412,7 +4412,9 @@ function jslint_phase2_lex(state) {
                 "expected_space_a_b",
                 the_token,
                 artifact(token_prv),
-                artifact(the_token)
+                artifact(the_token),
+                token_prv.line,
+                token_prv.thru
             );
         }
 
@@ -11002,7 +11004,9 @@ function jslint_phase5_whitage(state) {
                 "unexpected_space_a_b",
                 right,
                 artifact(left),
-                artifact(right)
+                artifact(right),
+                left.line,
+                left.thru
             );
         }
     }
@@ -11044,7 +11048,14 @@ function jslint_phase5_whitage(state) {
 //           0);
 // ", "one_space_only", "expected_space_a_b", "0", 11]
 
-            warn("expected_space_a_b", right, artifact(left), artifact(right));
+            warn(
+                "expected_space_a_b",
+                right,
+                artifact(left),
+                artifact(right),
+                left.line,
+                nr_comments_skipped === 0 && left.thru
+            );
         }
     }
 
@@ -11263,11 +11274,20 @@ function jslint_phase5_whitage(state) {
             return;
         }
         if (
+
+// PR-xxx - Bugfix - Warn if a line breaks after 'throw', a SyntaxError, or
+// after 'async', which makes it a variable, but not after a property so named,
+// e.g. 'aa.throw'.
+
+            (
+                !left.dot &&
+                [
+                    "async", "await", "case", "catch", "else", "finally",
+                    "throw", "while"
+                ].includes(left.id)
+            ) ||
             left.arity === "ternary" ||
             left.getset ||
-            [
-                "await", "case", "catch", "else", "finally", "while"
-            ].includes(left.id) ||
             ["catch", "else", "finally", "while"].includes(right.id) ||
             (left.id === ")" && right.id === "{")
         ) {
@@ -11283,6 +11303,14 @@ function jslint_phase5_whitage(state) {
 // });
 // ", "one_space_only", "expected_space_a_b", "aa", 5]
 // ["
+// String(
+//     async
+//     function () {
+//         await 0;
+//     }
+// );
+// ", "one_space_only", "expected_space_a_b", "function", 5]
+// ["
 // function aa() {
 //     do {
 //         aa();
@@ -11290,6 +11318,13 @@ function jslint_phase5_whitage(state) {
 // }
 // aa();
 // ", "one_space_only", "expected_space_a_b", "while", 6]
+// ["
+// function aa() {
+//     throw
+//     0;
+// }
+// aa();
+// ", "one_space_only", "expected_space_a_b", "0", 5]
 // ["
 // if(String())//
 // {String();}
@@ -11307,7 +11342,6 @@ function jslint_phase5_whitage(state) {
             is_spaceop(right) ||
             left.id === "function" ||
             left.id === ":" ||
-            left.id === "async" ||
             (
                 left.identifier &&
                 (
@@ -11592,7 +11626,6 @@ function jslint_phase6_autofix(state) {
         const ii = column - 1;
         const line_source = line_list[line];
         let indentage_at;
-        let jj = ii;
         switch (code) {
         case "expected_a_at_b_c":
 
@@ -11655,31 +11688,23 @@ function jslint_phase6_autofix(state) {
             return;
         }
 
-// Walk back over the whitespace-run immediately before the token.
+// PR-xxx - The gap starts where the left token ends, at line <c>, column <d>,
+// so a line break in it is joined. <d> is falsy if a comment sits in the gap,
+// or if the warning is too_long, which is never fixed.
 
-        while (
-            jj > 0 &&
-            (line_source[jj - 1] === " " || line_source[jj - 1] === "\t")
-        ) {
-            jj -= 1;
+        if (d) {
+            line_list.splice(
+                c,
+                line - c + 1,
+                line_list[c].slice(0, d) +
+                (
+                    code === "expected_space_a_b"
+                    ? " "
+                    : ""
+                ) +
+                line_source.slice(ii)
+            );
         }
-
-// A run reaching column 0 is INDENTATION or a line-join, not a gap between
-// two tokens on one line. Leave it to a future jslint_autofix_warning_list
-// entry.
-
-        if (jj === 0) {
-            return;
-        }
-        line_list[line] = (
-            line_source.slice(0, jj) +
-            (
-                code === "expected_space_a_b"
-                ? " "
-                : ""
-            ) +
-            line_source.slice(ii)
-        );
     });
 
 // PR-511 - jslint-autofix - Append <line_crlf> to end of code, if missing.

@@ -1384,7 +1384,6 @@ if (mode_autofix) {
         const ii = column - 1;
         const line_source = line_list[line];
         let indentage_at;
-        let jj = ii;
         switch (code) {
         case "expected_a_at_b_c":
 
@@ -1403,7 +1402,8 @@ if (mode_autofix) {
             if (ii !== indentage_at) {
                 line_list.splice(
                     line,
-               ...
+                    1,
+             ...
 }
 </pre></li>
 <li>Example usage:<pre class="apidocCodePre">...

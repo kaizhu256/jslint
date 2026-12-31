@@ -728,21 +728,32 @@ aa();
             `).trim() + "\n"
         );
 
-// A whitespace-run reaching column 0 is INDENTATION or a line-join, not a gap
-// between two tokens on one line, so the fix is DECLINED and the warning is
-// reported against a byte-identical file. Here the run is the whole indent of
-// a continuation line, which is why the warned column is 9 and not 1.
+// PR-xxx - A line break where one space or none belongs is joined, blank lines
+// too, but not past a comment, which would be lost or swallow the code.
 
-        result = assertAutofix(undefined, (
-            "function aa(bb) {\n    return aa\n        (bb);\n}\naa();\n"
-        ));
-        assertOrThrow(
-            result.warnings.length === 1 &&
-            result.warnings[0].code === "unexpected_space_a_b" &&
-            result.warnings[0].line === 3 &&
-            result.warnings[0].column === 9,
-            JSON.stringify(result.warnings)
-        );
+        [
+            ["String(0,\n    1);\n", "String(0, 1);\n"],
+            ["String(0,\n\n\n    1);\n", "String(0, 1);\n"],
+            ["String\n    (0);\n", "String(0);\n"],
+            ["String(0, // aa\n    1);\n", undefined],
+            ["String(0,\n// aa\n    1);\n", undefined],
+            [
+                "/*jslint getset*/\nString({get\naa() {\n    return;\n}});\n",
+                "/*jslint getset*/\nString({get aa() {\n    return;\n}});\n"
+            ]
+        ].forEach(function ([source_join, expect_join]) {
+            result = assertAutofix(expect_join, source_join);
+            assertOrThrow(
+                result.ok === Boolean(expect_join),
+                JSON.stringify(result.warnings)
+            );
+        });
+
+// A too_long is never fixed, so its line is never joined to the line above.
+
+        assertAutofix((
+            `String(0);\nString("${"a".repeat(80)}");\n`
+        ), `String( 0);\nString("${"a".repeat(80)}");\n`);
 
 // A 'case' in a closed form top-level switch goes to column 0, never below it.
 
@@ -3272,6 +3283,18 @@ ff();
             }).warnings.map(function ({code}) {
                 return code;
             }), ["unexpected_a"], source);
+        });
+    });
+    jstestIt((
+        "test keyword-property handling-behavior"
+    ), function () {
+
+// PR-xxx - Bugfix - A line can break after a property named like a keyword.
+// Without option beta, which wants the '+' at end of line.
+
+        ["async", "await", "throw", "while"].forEach(function (name) {
+            const source = `String(\n    String.${name}\n    + 0\n);`;
+            assertJsonEqual(jslint.jslint(source).warnings, [], source);
         });
     });
     jstestIt((
