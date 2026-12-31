@@ -2324,14 +2324,14 @@ export default Object.freeze(async function () {
             ],
             optional_chaining: [
                 "(String?.aa).bb = 0;",
-                "String((String?.aa)``);",
                 "String().aa?.bb?.cc();",
 
 // PR-522 - Bugfix - Fix jslint treating 'aa[bb]' and 'aa?.[bb]' as equal.
 
                 "String(String?.[0] || String[0]);",
                 "String(String?.in / 0);",
-                "String(new(String?.aa)());",
+                "String([...String?.aa]);",
+                "String(new(String?.aa || String)());",
                 "delete String?.[0];",
                 "delete String?.aa;"
             ],
@@ -3698,8 +3698,10 @@ process.stdout.write(JSON.stringify(resultList));
 // within a known pair is not a review.
 
             assertJsonEqual(Object.keys(hostDict).sort(), [
+                "check_mutation <- check_optional",
                 "infix_dot <- check_left",
                 "infix_grave <- check_left",
+                "infix_grave <- check_optional",
                 "infix_lbracket <- check_left",
                 "infix_lparen <- check_left",
                 "jslint_phase3_parse <- check_ordered",
@@ -3708,6 +3710,7 @@ process.stdout.write(JSON.stringify(resultList));
                 "prefix_destructure <- name_parse",
                 "prefix_function <- check_ordered",
                 "prefix_lbrace <- check_ordered",
+                "prefix_new <- check_optional",
                 "stmt_export <- check_ordered",
                 "stmt_export <- semicolon",
                 "stmt_switch <- check_ordered_case",

@@ -5012,7 +5012,6 @@ function jslint_phase3_parse(state) {
 //      e[b]
 //      v
 
-        const the_optional = optional_chain(the_thing);
         if (
             the_thing.arity !== "variable" &&
             the_thing.id !== "." &&
@@ -5032,19 +5031,19 @@ function jslint_phase3_parse(state) {
 // [";[null]=0", "check_mutation", "bad_assignment_a", "null", 3]
 
             warn("bad_assignment_a", the_thing);
-        } else if (the_optional) {
+        } else {
 
 // PR-514 - Bugfix - An optional-chain is never an assignment target, so
 // 'aa?.bb.cc = 0' and 'aa?.[bb] = 0' are SyntaxErrors too, even in parens.
 
 // test_cause:
-// [";(aa?.[aa])=0", "check_mutation", "bad_assignment_a", "?.", 7]
-// ["aa?.[aa]=0", "check_mutation", "bad_assignment_a", "?.", 5]
-// ["aa?.aa().aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
-// ["aa?.aa.aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
-// ["aa?.aa[0].aa=0", "check_mutation", "bad_assignment_a", "?.", 3]
+// [";(aa?.[aa])=0", "check_optional", "bad_assignment_a", "?.", 7]
+// ["aa?.[aa]=0", "check_optional", "bad_assignment_a", "?.", 5]
+// ["aa?.aa().aa=0", "check_optional", "bad_assignment_a", "?.", 3]
+// ["aa?.aa.aa=0", "check_optional", "bad_assignment_a", "?.", 3]
+// ["aa?.aa[0].aa=0", "check_optional", "bad_assignment_a", "?.", 3]
 
-            warn("bad_assignment_a", the_optional, "?.");
+            check_optional(the_thing, "bad_assignment_a");
         }
     }
 
@@ -5062,6 +5061,39 @@ function jslint_phase3_parse(state) {
 
             warn("unexpected_at_top_level_a", thing);
         }
+    }
+
+    function check_optional(thing, code = "unexpected_a") {
+
+// PR-514 - This function will warn the '?.' token, or the '[' or '(' token
+// marked <optional> after a '?.', of an optional-chain ending at <thing>. The
+// spec forbids such a chain as an assignment target, the callee of 'new' and
+// the tag of a template. The last two warn in parens too, where they are legal.
+
+        while (thing.id !== "?." && !thing.optional) {
+            if (
+                thing.arity !== "binary" ||
+                !["(", ".", "["].includes(thing.id)
+            ) {
+
+// test_cause:
+// ["aa``", "check_optional", "(live)", "", 0]
+
+                return;
+            }
+            thing = thing.expression[0] || thing.expression;
+
+// Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
+
+            if (thing.wrapped) {
+
+// test_cause:
+// ["(aa?.aa).aa=0", "check_optional", "(live)", "", 0]
+
+                return;
+            }
+        }
+        warn(code, thing, "?.");
     }
 
     function check_ordered(type, token_list) {
@@ -5572,7 +5604,7 @@ function jslint_phase3_parse(state) {
 // ["aa?.[bb]", "infix_dot", "(live)", "", 0]
 
 // PR-514 - Bugfix - The '?.' token leaves the tree here, so mark the '[' or '('
-// that follows it, for <optional_chain>.
+// that follows it, for <check_optional>.
 
             name.optional = true;
             return left;
@@ -5625,15 +5657,13 @@ function jslint_phase3_parse(state) {
     }
 
     function infix_grave(left) {
-        const the_optional = !left.wrapped && optional_chain(left);
         const the_tick = prefix_tick(true);
-        if (the_optional) {
 
 // test_cause:
-// ["aa?.aa``", "infix_grave", "unexpected_a", "?.", 3]
+// ["(aa?.aa)``", "check_optional", "unexpected_a", "?.", 4]
+// ["aa?.aa``", "check_optional", "unexpected_a", "?.", 3]
 
-            warn("unexpected_a", the_optional, "?.");
-        }
+        check_optional(left);
 
 // test_cause:
 // ["0``", "check_left", "unexpected_a", "`", 2]
@@ -6027,39 +6057,6 @@ function jslint_phase3_parse(state) {
             warn("redefinition_global_a_b", name, global_dict[id], id);
             return;
         }
-    }
-
-    function optional_chain(thing) {
-
-// PR-514 - This function will return the '?.' token, or the '[' or '(' token
-// marked <optional> after a '?.', of an optional-chain ending at <thing>. The
-// spec forbids such a chain as an assignment target, and unless wrapped, as the
-// callee of 'new' and the tag of a template.
-
-        while (thing.id !== "?." && !thing.optional) {
-            if (
-                thing.arity !== "binary" ||
-                !["(", ".", "["].includes(thing.id)
-            ) {
-
-// test_cause:
-// ["aa+aa=0", "optional_chain", "(live)", "", 0]
-
-                return;
-            }
-            thing = thing.expression[0] || thing.expression;
-
-// Parens end the chain, so '(aa?.bb).cc = 0' is allowed.
-
-            if (thing.wrapped) {
-
-// test_cause:
-// ["(aa?.aa).aa=0", "optional_chain", "(live)", "", 0]
-
-                return;
-            }
-        }
-        return thing;
     }
 
     function parse_comma_list(parse_item) {
@@ -7679,7 +7676,6 @@ function jslint_phase3_parse(state) {
     function prefix_new() {
         const the_new = token_now;
         let right = parse_expression(160);
-        let the_optional;
 
 // PR-514 - Bugfix - In 'new aa`bb`()' the tagged-megastring belongs to the
 // callee, 'new (aa`bb`)()', but '`' shares lbp 160 with the call's '(', so rbp
@@ -7693,22 +7689,20 @@ function jslint_phase3_parse(state) {
                 right = syntax_dict[token_now.id].led_infix(right);
             }
         }
-        the_optional = (
-            token_nxt.optional
-            ? token_nxt
-            : !right.wrapped && optional_chain(right)
-        );
-        if (the_optional) {
 
 // PR-514 - Bugfix - Rbp 160 lets an optional-chain into the callee, since '?.'
 // binds at 170, but leaves the call of 'new aa?.()' in <token_nxt>.
 
 // test_cause:
-// ["new aa?.()", "prefix_new", "unexpected_a", "?.", 9]
-// ["new aa?.aa()", "prefix_new", "unexpected_a", "?.", 7]
+// ["new (aa?.aa)()", "check_optional", "unexpected_a", "?.", 8]
+// ["new aa?.()", "check_optional", "unexpected_a", "?.", 9]
+// ["new aa?.aa()", "check_optional", "unexpected_a", "?.", 7]
 
-            warn("unexpected_a", the_optional, "?.");
-        }
+        check_optional(
+            token_nxt.optional
+            ? token_nxt
+            : right
+        );
         if (token_nxt.id !== "(") {
 
 // test_cause:
