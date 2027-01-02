@@ -1,7 +1,6 @@
 # Changelog
 
 # Todo
-- jslint - Revisit autofix of top-level whitespace, e.g. warning expected_space_a_b on line break inside closed-form expression, and on line break between an accessor's 'get' and its name.
 - jslint-directive - Add new directive 'tab' to support tab-indent.
 - jslint-ecma - Add ES2015-feature generators 'function*'.
 - jslint-ecma - Expand ES2015-feature-support for es-module-export-statement.
