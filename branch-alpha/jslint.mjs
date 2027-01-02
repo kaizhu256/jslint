@@ -10368,6 +10368,17 @@ function jslint_phase4_walk(state) {
     }
 
     function post_u_unary(thing) {
+        const right = thing.expression;
+        if (thing.id === "-" && right.id === "-" && !right.wrapped) {
+
+// PR-xxx - Bugfix - Warn '- -aa' needs parens, like 'bb - -aa'. Its old advice,
+// followed by autofix, was to remove the space, which gives '--aa'.
+
+// test_cause:
+// ["aa=- -0", "post_u_unary", "wrap_subexpression_a_b", "-", 6]
+
+            warn("wrap_subexpression_a_b", right, right.id, thing.id);
+        }
         switch (thing.id) {
         case "!":
             if (thing.expression.constant) {
@@ -11368,6 +11379,7 @@ function jslint_phase5_whitage(state) {
 
 // test_cause:
 // ["String((aa)=>aa);", "one_space_only", "expected_space_a_b", "=>", 12]
+// ["String((aa=0) => aa);", "one_space_only", "expected_space_a_b", "=", 11]
 // ["String(0+0);", "one_space_only", "expected_space_a_b", "+", 9]
 // ["
 // function aa(){
@@ -11385,6 +11397,10 @@ function jslint_phase5_whitage(state) {
 // }
 // aa();
 // ", "one_space_only", "expected_space_a_b", "(", 20]
+// ["
+// import *as aa from "aa";
+// aa();
+// ", "one_space_only", "expected_space_a_b", "as", 9]
 // ["
 // import aa from "aa" with{};
 // aa();
@@ -11664,7 +11680,7 @@ function jslint_phase6_autofix(state) {
             line_list[line] = (
                 line_source.slice(0, ii) +
                 line_source.slice(ii + a.length).replace((/^ /), "")
-            );
+            ).trimEnd();
 
 // An operator left ALONE on its line would leave a blank line behind.
 

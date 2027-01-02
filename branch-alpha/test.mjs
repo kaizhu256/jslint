@@ -737,6 +737,12 @@ aa();
             ["String\n    (0);\n", "String(0);\n"],
             ["String(0, // aa\n    1);\n", undefined],
             ["String(0,\n// aa\n    1);\n", undefined],
+            ["String(0,\r\n    1);\r\n", "String(0, 1);\r\n"],
+            ["String(0);/**//**/\n", "String(0);/**/ /**/\n"],
+            [
+                "/*jslint beta*/\nString /*\n*/ (\n    0\n);\n",
+                "/*jslint beta*/\nString( /*\n*/\n    0\n);\n"
+            ],
             [
                 "/*jslint getset*/\nString({get\naa() {\n    return;\n}});\n",
                 "/*jslint getset*/\nString({get aa() {\n    return;\n}});\n"
@@ -3117,7 +3123,10 @@ jstestDescribe((
 
         for (const [expression, expect] of [
             ["!((dd) => dd)()", ["use_function_immediate"]],
+            ["!-aa", []],
             ["(-aa) ** 2", []],
+            ["- -aa", ["wrap_subexpression_a_b"]],
+            ["-(-aa)", []],
             ["-aa ** 2", ["wrap_subexpression_a_b"]],
             ["-aa++", ["unexpected_a"]],
             ["[aa] ** 2", []],
